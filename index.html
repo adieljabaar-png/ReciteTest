@@ -2775,7 +2775,7 @@ body.light-mode .share-arabic{color:#1a2233;}
 </style>
 
 /* Experimental row-band inversion: difference blend flips text and background pixels. */
-.juz-row-overlay-prototype{mix-blend-mode:difference;background:#fff !important;opacity:1;}
+ .juz-row-overlay-prototype{mix-blend-mode:difference;background:#fff !important;opacity:1;isolation:auto;}
 body.page-light .juz-row-overlay-prototype{background:#000 !important;}
 body.page-dark .juz-row-overlay-prototype{background:#fff !important;}
 
@@ -11498,43 +11498,47 @@ window.addEventListener('orientationchange', scheduleRukuReplace);
 /* EXPERIMENTAL visual-row overlay prototype: text DOM remains untouched.
    Rows are detected from actual Range fragment rectangles and inverted by a
    fixed overlay using mix-blend-mode:difference. This is a prototype only. */
+/* Experimental coordinate-band renderer: leaves Quran text DOM untouched. */
 let __rowOverlayNodes=[];
-function clearJuzRowOverlays(){ __rowOverlayNodes.forEach(n=>n.remove()); __rowOverlayNodes=[]; }
-function __rowRectsForAyah(el){
-  const out=[]; if(!el)return out;
-  const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-  const range=document.createRange(); let n;
-  while((n=walker.nextNode())){
-    if(!n.textContent.trim())continue;
-    for(let i=0;i<n.textContent.length;i++){
-      range.setStart(n,i);range.setEnd(n,i+1);
-      for(const r of range.getClientRects()) if(r.width&&r.height) out.push({top:r.top,bottom:r.bottom,left:r.left,right:r.right,cy:(r.top+r.bottom)/2});
+function clearJuzRowOverlays(){__rowOverlayNodes.forEach(n=>n.remove());__rowOverlayNodes=[];}
+function __rowRectsForAyah(ayah){
+  const out=[], walker=document.createTreeWalker(ayah,NodeFilter.SHOW_TEXT);
+  let n; const range=document.createRange();
+  while(n=walker.nextNode()){
+    if(!n.nodeValue||!n.nodeValue.trim())continue;
+    for(let i=0;i<n.nodeValue.length;i++){
+      if(/\s/.test(n.nodeValue[i]))continue;
+      try{range.setStart(n,i);range.setEnd(n,i+1);}
+      catch(e){continue;}
+      for(const r of range.getClientRects())if(r.width>0&&r.height>0)out.push({top:r.top,bottom:r.bottom,left:r.left,right:r.right,cy:(r.top+r.bottom)/2});
     }
   }
   return out;
 }
-function __lineBandForStart(root, ayah){
-  const glyphs=__rowRectsForAyah(ayah); if(!glyphs.length)return null;
-  const seed=glyphs[0], tol=Math.max(8,seed.bottom-seed.top);
-  const all=[]; let el=ayah, guard=0;
-  while(el&&guard++<12){ all.push(...__rowRectsForAyah(el)); el=el.nextElementSibling;
-    if(!el||!el.classList.contains('ayah')||el.classList.contains('juz-start'))break;
-  }
-  const matched=all.filter(r=>Math.abs(r.cy-seed.cy)<=tol*0.72);
-  if(!matched.length)return null;
-  const slot=root.getBoundingClientRect();
-  return {top:Math.min(...matched.map(r=>r.top))-2,bottom:Math.max(...matched.map(r=>r.bottom))+2,left:slot.left+4,right:slot.right-4};
+function __findVisualLine(root,seedAyah){
+  const seedRects=__rowRectsForAyah(seedAyah);if(!seedRects.length)return null;
+  const seed=seedRects[0], seedCy=seed.cy, tolerance=Math.max(7,seed.bottom-seed.top)*0.50;
+  const candidates=[...root.querySelectorAll('.ayah')].flatMap(el=>__rowRectsForAyah(el));
+  const row=candidates.filter(r=>Math.abs(r.cy-seedCy)<=tolerance);
+  if(!row.length)return null;
+  const page=root.closest('.mushaf')||root, box=page.getBoundingClientRect();
+  /* A line band spans the text viewport, but is vertically clipped to glyph row. */
+  return {top:Math.min(...row.map(r=>r.top))-3,bottom:Math.max(...row.map(r=>r.bottom))+3,left:box.left+3,right:box.right-3};
 }
 function applyJuzFirstVisualLines(root){
-  if(!root)return; clearJuzRowOverlays();
+  if(!root)return;clearJuzRowOverlays();
   root.querySelectorAll('.ayah.juz-start').forEach(ayah=>{
-    const band=__lineBandForStart(root,ayah);if(!band)return;
+    const band=__findVisualLine(root,ayah);if(!band)return;
     const overlay=document.createElement('div');overlay.className='juz-row-overlay-prototype';
-    Object.assign(overlay.style,{position:'fixed',top:band.top+'px',left:band.left+'px',width:(band.right-band.left)+'px',height:(band.bottom-band.top)+'px',pointerEvents:'none',zIndex:'20'});
+    Object.assign(overlay.style,{position:'fixed',top:band.top+'px',left:band.left+'px',width:(band.right-band.left)+'px',height:(band.bottom-band.top)+'px',pointerEvents:'none',zIndex:'1'});
     root.appendChild(overlay);__rowOverlayNodes.push(overlay);
   });
 }
-function reflowJuzFirstRows(){requestAnimationFrame(()=>requestAnimationFrame(()=>{const root=document.querySelector('.qv-slot');if(root)applyJuzFirstVisualLines(root);}));}
+let __bandReflowScheduled=false;
+function reflowJuzFirstRows(){
+  if(__bandReflowScheduled)return;__bandReflowScheduled=true;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{__bandReflowScheduled=false;const root=document.querySelector('.qv-slot');if(root)applyJuzFirstVisualLines(root);}));
+}
 function resetJuzFirstRows(){clearJuzRowOverlays();}
 function scheduleJuzFirstVisualLines(){reflowJuzFirstRows();}
 /* Shrink the Bismillah (if needed) so it always fits inside the Surah rectangle on one line. */
@@ -11558,17 +11562,15 @@ function scheduleReaderLayoutFix(){
 }
 window.addEventListener('resize',()=>{ clearTimeout(readerLayoutTimer); readerLayoutTimer=setTimeout(fitBismillahInHeaders,120); });
 window.addEventListener('orientationchange',()=>{ setTimeout(fitBismillahInHeaders,200); });
-let juzLineFrame=0;
-function scheduleJuzFirstVisualLines(){
-  if(juzLineFrame) cancelAnimationFrame(juzLineFrame);
-  juzLineFrame=requestAnimationFrame(()=>{juzLineFrame=0;if(juzReflowPending)return;const slot=document.querySelector('.qv-slot');if(slot)applyJuzFirstVisualLines(slot);});
-}
 if(!window.__juzLineObserver){
-  window.__juzLineObserver=new MutationObserver(scheduleJuzFirstVisualLines);
+  window.__juzLineObserver=new MutationObserver(records=>{
+    if(records.every(r=>[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList?.contains('juz-row-overlay-prototype'))))return;
+    scheduleJuzFirstVisualLines();
+  });
   window.__juzLineObserver.observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('resize',()=>{ reflowJuzFirstRows(150); });
-  if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ reflowJuzFirstRows(150); });
-  window.addEventListener('orientationchange',()=>{ [200,500,1000,1600].forEach(d=>setTimeout(()=>reflowJuzFirstRows(60),d)); });
+  window.addEventListener('resize',scheduleJuzFirstVisualLines);
+  if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleJuzFirstVisualLines);
+  window.addEventListener('orientationchange',scheduleJuzFirstVisualLines);
   document.addEventListener('DOMContentLoaded',scheduleJuzFirstVisualLines);
 }
 function renderReaderPage(pageNumber, token){
