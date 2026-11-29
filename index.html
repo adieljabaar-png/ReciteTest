@@ -1102,7 +1102,7 @@ body.page-light .qv-slot .juz-first-row{color:#fff !important;background:#000 !i
 body.page-dark  .qv-slot .juz-first-row{color:#000 !important;background:#fff !important;}
 body.page-light .qv-slot .juz-first-row *{color:#fff !important;background:transparent !important;border-color:#fff !important;}
 body.page-dark  .qv-slot .juz-first-row *{color:#000 !important;background:transparent !important;border-color:#000 !important;}
-.juz-first-row{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-inline:.12em;}
+.juz-first-row{-webkit-box-decoration-break:clone;box-decoration-break:clone;}
 body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-book-content .ayah.juz-start::before{content:none !important;}
 body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-book-content .ayah.juz-start .mushaf-ayah-mark{border-color:currentColor !important;}/* The non-Mushaf reading/index view uses block ayah rows too. */
 .qv-slot .ayah.juz-start{background:transparent !important;color:inherit !important;padding:0;margin:0;}
@@ -2773,12 +2773,6 @@ body.light-mode .share-arabic{color:#1a2233;}
     .app{max-width:1200px}
   }
 </style>
-
-/* Experimental row-band inversion: difference blend flips text and background pixels. */
- .juz-row-overlay-prototype{mix-blend-mode:difference;background:#fff !important;opacity:1;isolation:auto;}
-body.page-light .juz-row-overlay-prototype{background:#000 !important;}
-body.page-dark .juz-row-overlay-prototype{background:#fff !important;}
-
 </head>
 <body class="page-dark tajweed-full">
 <script>
@@ -11495,52 +11489,150 @@ function scheduleRukuReplace(){
 }
 window.addEventListener('resize', scheduleRukuReplace);
 window.addEventListener('orientationchange', scheduleRukuReplace);
-/* EXPERIMENTAL visual-row overlay prototype: text DOM remains untouched.
-   Rows are detected from actual Range fragment rectangles and inverted by a
-   fixed overlay using mix-blend-mode:difference. This is a prototype only. */
-/* Experimental coordinate-band renderer: leaves Quran text DOM untouched. */
-let __rowOverlayNodes=[];
-function clearJuzRowOverlays(){__rowOverlayNodes.forEach(n=>n.remove());__rowOverlayNodes=[];}
-function __rowRectsForAyah(ayah){
-  const out=[], walker=document.createTreeWalker(ayah,NodeFilter.SHOW_TEXT);
-  let n; const range=document.createRange();
-  while(n=walker.nextNode()){
-    if(!n.nodeValue||!n.nodeValue.trim())continue;
-    for(let i=0;i<n.nodeValue.length;i++){
-      if(/\s/.test(n.nodeValue[i]))continue;
-      try{range.setStart(n,i);range.setEnd(n,i+1);}
-      catch(e){continue;}
-      for(const r of range.getClientRects())if(r.width>0&&r.height>0)out.push({top:r.top,bottom:r.bottom,left:r.left,right:r.right,cy:(r.top+r.bottom)/2});
+/* Wrap only the first rendered line of each Juz-start ayah. The old ::first-line
+   rule did not work because these ayah elements are inline. */
+/* Walk one host element (an .ayah) from its first child onward and wrap every
+   piece that sits on the SAME visual row as the first measured piece.
+   st = {cy, h, stop}: cy = centre line of the row, h = glyph height, stop = row ended. */
+function juzWrapRowIn(host, st){
+  const nodes = Array.from(host.childNodes), take = [];
+  const range = document.createRange();
+  for(const n of nodes){
+    if(n.nodeType === 3){
+      const value = n.textContent;
+      if(!value.trim()){ if(st.cy !== null) take.push(n); continue; }
+      let end = 0, broke = false;
+      for(let i = 0; i < value.length; i++){
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        const r = range.getBoundingClientRect();
+        if(!r.width || !r.height){ end = i + 1; continue; }   /* combining marks / collapsed chars travel with their letter */
+        const cy = (r.top + r.bottom) / 2;
+        if(st.cy === null){ st.cy = cy; st.h = r.height; }
+        else if(Math.abs(cy - st.cy) > st.h * 0.6){ broke = true; break; }   /* first char of the next visual row */
+        end = i + 1;
+      }
+      if(end > 0){ if(end < value.length) n.splitText(end); take.push(n); }
+      if(broke){ st.stop = true; break; }
+    } else if(n.nodeType === 1){
+      if(n.classList.contains('translation')){ st.stop = true; break; }
+      const r = n.getBoundingClientRect();
+      if(!r.width && !r.height){ if(st.cy !== null) take.push(n); continue; }
+      const cy = (r.top + r.bottom) / 2;
+      if(st.cy === null){ st.cy = cy; st.h = r.height; }
+      else if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
+      take.push(n);
     }
   }
-  return out;
+  if(take.length){
+    const wrap = document.createElement('span'); wrap.className = 'juz-first-row';
+    host.insertBefore(wrap, take[0]);
+    take.forEach(t => wrap.appendChild(t));
+  }
 }
-function __findVisualLine(root,seedAyah){
-  const seedRects=__rowRectsForAyah(seedAyah);if(!seedRects.length)return null;
-  const seed=seedRects[0], seedCy=seed.cy, tolerance=Math.max(7,seed.bottom-seed.top)*0.50;
-  const candidates=[...root.querySelectorAll('.ayah')].flatMap(el=>__rowRectsForAyah(el));
-  const row=candidates.filter(r=>Math.abs(r.cy-seedCy)<=tolerance);
-  if(!row.length)return null;
-  const page=root.closest('.mushaf')||root, box=page.getBoundingClientRect();
-  /* A line band spans the text viewport, but is vertically clipped to glyph row. */
-  return {top:Math.min(...row.map(r=>r.top))-3,bottom:Math.max(...row.map(r=>r.bottom))+3,left:box.left+3,right:box.right-3};
+/* Extend the highlight BACKWARDS over the tail of the preceding ayah(s)
+   that sit on the same visual row as the Juz-start ayah's first letter. */
+function juzWrapRowBackIn(host, st){
+  const nodes = Array.from(host.childNodes), take = [];
+  const range = document.createRange();
+  for(let k = nodes.length - 1; k >= 0 && !st.stop; k--){
+    const n = nodes[k];
+    if(n.nodeType === 3){
+      const value = n.textContent;
+      if(!value.trim()){ st.stop = true; break; }   /* bare whitespace between ayahs: row boundary */
+      let start = value.length;
+      for(let i = value.length - 1; i >= 0; i--){
+        range.setStart(n, i); range.setEnd(n, i + 1);
+        const r = range.getBoundingClientRect();
+        if(!r.width || !r.height){
+          if(/\s/.test(value[i])){ st.stop = true; break; }   /* collapsed space at a line break = row boundary */
+          start = i; continue;   /* combining marks travel with their letter */
+        }
+        const cy = (r.top + r.bottom) / 2;
+        if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
+        start = i;
+      }
+      if(start < value.length){ take.unshift(start > 0 ? n.splitText(start) : n); }
+    } else if(n.nodeType === 1){
+      if(n.classList.contains('juz-first-row')){ st.stop = true; break; }
+      const r = n.getBoundingClientRect();
+      if(!r.width && !r.height){ take.unshift(n); continue; }
+      const cy = (r.top + r.bottom) / 2;
+      if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
+      take.unshift(n);
+    }
+  }
+  if(take.length){
+    const wrap = document.createElement('span'); wrap.className = 'juz-first-row';
+    host.insertBefore(wrap, take[0]);
+    take.forEach(t => wrap.appendChild(t));
+  }
+}
+function extendJuzRowBackwards(el, st){
+  let prev = el.previousElementSibling, guard = 0;
+  while(prev && prev.classList.contains('ayah') && !st.stop && guard++ < 12){
+    juzWrapRowBackIn(prev, st);
+    prev = prev.previousElementSibling;
+  }
+}
+
+/* Invert the WHOLE first visual row of each Juz-start ayah. The row is measured from the
+   Juz-start ayah's first letter and, if that ayah ends before the row does (wider
+   landscape rows), it continues into the following ayah(s) until the row really ends. */
+function juzRowSignature(root){
+  const c = root && root.querySelector('.mushaf-book-content');
+  if(!c) return '';
+  let fs = ''; try{ fs = getComputedStyle(c).fontSize; }catch(e){}
+  return c.clientWidth + '|' + fs;
 }
 function applyJuzFirstVisualLines(root){
-  if(!root)return;clearJuzRowOverlays();
-  root.querySelectorAll('.ayah.juz-start').forEach(ayah=>{
-    const band=__findVisualLine(root,ayah);if(!band)return;
-    const overlay=document.createElement('div');overlay.className='juz-row-overlay-prototype';
-    Object.assign(overlay.style,{position:'fixed',top:band.top+'px',left:band.left+'px',width:(band.right-band.left)+'px',height:(band.bottom-band.top)+'px',pointerEvents:'none',zIndex:'1'});
-    root.appendChild(overlay);__rowOverlayNodes.push(overlay);
+  if(!root) return;
+  /* text area width or text size changed (any scale / viewport change): drop the old rows and re-measure */
+  const sig = juzRowSignature(root);
+  if(sig !== window.__juzRowSig){ window.__juzRowSig = sig; resetJuzFirstRows(); }
+  if(!window.__juzRowRO && window.ResizeObserver){
+    try{
+      let lastW = root.clientWidth;
+      window.__juzRowRO = new ResizeObserver(() => {
+        const w = root.clientWidth;
+        if(Math.abs(w - lastW) > 1){ lastW = w; reflowJuzFirstRows(120); }
+      });
+      window.__juzRowRO.observe(root);
+    }catch(e){}
+  }
+  root.querySelectorAll('.ayah.juz-start:not([data-juz-row-done="1"])').forEach(el => {
+    const st = { cy: null, h: 0, stop: false };
+    let cur = el, guard = 0;
+    while(cur && !st.stop && guard++ < 8){
+      juzWrapRowIn(cur, st);
+      if(st.stop) break;
+      const next = cur.nextElementSibling;
+      if(!next || !next.classList || !next.classList.contains('ayah') || next.classList.contains('juz-start')) break;
+      cur = next;
+    }
+    if(st.cy !== null){
+      /* the Juz-start ayah may begin part-way along its row: also invert the tail of the preceding ayah(s) on that SAME row */
+      extendJuzRowBackwards(el, { cy: st.cy, h: st.h, stop: false });
+      el.dataset.juzRowDone = '1';
+    }   /* nothing measured (hidden view) = try again later */
   });
 }
-let __bandReflowScheduled=false;
-function reflowJuzFirstRows(){
-  if(__bandReflowScheduled)return;__bandReflowScheduled=true;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{__bandReflowScheduled=false;const root=document.querySelector('.qv-slot');if(root)applyJuzFirstVisualLines(root);}));
+let juzReflowPending = false, juzReflowTimer = 0;
+/* Un-invert now, then re-measure once the new width has really been laid out
+   (resize / rotation fire before the browser has finished re-flowing the page). */
+function reflowJuzFirstRows(delay){
+  juzReflowPending = true;
+  resetJuzFirstRows();
+  clearTimeout(juzReflowTimer);
+  juzReflowTimer = setTimeout(() => {
+    juzReflowPending = false;
+    requestAnimationFrame(() => requestAnimationFrame(scheduleJuzFirstVisualLines));
+  }, delay == null ? 120 : delay);
 }
-function resetJuzFirstRows(){clearJuzRowOverlays();}
-function scheduleJuzFirstVisualLines(){reflowJuzFirstRows();}
+/* Remove the wrappers again (used on resize / after fonts load) so the first row is re-measured. */
+function resetJuzFirstRows(){
+  document.querySelectorAll('.juz-first-row').forEach(w=>{const p=w.parentNode;if(p){while(w.firstChild)p.insertBefore(w.firstChild,w);w.remove();p.normalize();}});
+  document.querySelectorAll('.ayah.juz-start').forEach(e=>delete e.dataset.juzRowDone);
+}
 /* Shrink the Bismillah (if needed) so it always fits inside the Surah rectangle on one line. */
 function fitBismillahInHeaders(){
   document.querySelectorAll('.mushaf-book-header .mushaf-bismillah-line').forEach(b=>{
@@ -11562,15 +11654,17 @@ function scheduleReaderLayoutFix(){
 }
 window.addEventListener('resize',()=>{ clearTimeout(readerLayoutTimer); readerLayoutTimer=setTimeout(fitBismillahInHeaders,120); });
 window.addEventListener('orientationchange',()=>{ setTimeout(fitBismillahInHeaders,200); });
+let juzLineFrame=0;
+function scheduleJuzFirstVisualLines(){
+  if(juzLineFrame) cancelAnimationFrame(juzLineFrame);
+  juzLineFrame=requestAnimationFrame(()=>{juzLineFrame=0;if(juzReflowPending)return;const slot=document.querySelector('.qv-slot');if(slot)applyJuzFirstVisualLines(slot);});
+}
 if(!window.__juzLineObserver){
-  window.__juzLineObserver=new MutationObserver(records=>{
-    if(records.every(r=>[...r.addedNodes,...r.removedNodes].every(n=>n.nodeType===1&&n.classList?.contains('juz-row-overlay-prototype'))))return;
-    scheduleJuzFirstVisualLines();
-  });
+  window.__juzLineObserver=new MutationObserver(scheduleJuzFirstVisualLines);
   window.__juzLineObserver.observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('resize',scheduleJuzFirstVisualLines);
-  if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleJuzFirstVisualLines);
-  window.addEventListener('orientationchange',scheduleJuzFirstVisualLines);
+  window.addEventListener('resize',()=>{ reflowJuzFirstRows(150); });
+  if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ reflowJuzFirstRows(150); });
+  window.addEventListener('orientationchange',()=>{ [200,500,1000].forEach(d=>setTimeout(()=>reflowJuzFirstRows(60),d)); });
   document.addEventListener('DOMContentLoaded',scheduleJuzFirstVisualLines);
 }
 function renderReaderPage(pageNumber, token){
@@ -14440,4 +14534,67 @@ window.addEventListener('contextmenu', function(event) {
   if(window.visualViewport)window.visualViewport.addEventListener('resize',sync);
 }catch(e){}})();
 </script>
+<style id="coordinate-row-band-test">
+/* Experimental non-DOM-wrapping visual row inversion */
+.coordinate-row-band-layer{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:visible;}
+.coordinate-row-band{position:absolute;background:#fff;mix-blend-mode:difference;pointer-events:none;}
+</style>
+<script id="coordinate-row-band-engine">
+(()=>{
+ const layers=new WeakMap(); let resizeTimer=0, busy=false;
+ function clear(root){root.querySelectorAll('.coordinate-row-band-layer').forEach(x=>x.remove());}
+ function glyphRects(content){
+   const out=[], walker=document.createTreeWalker(content,NodeFilter.SHOW_TEXT);
+   let node; const range=document.createRange();
+   while(node=walker.nextNode()){
+     const text=node.nodeValue;
+     for(let i=0;i<text.length;i++){
+       if(/\s/.test(text[i]))continue;
+       range.setStart(node,i);range.setEnd(node,i+1);
+       for(const r of range.getClientRects())if(r.width>0&&r.height>0)out.push({left:r.left,right:r.right,top:r.top,bottom:r.bottom,cy:(r.top+r.bottom)/2});
+     }
+   }
+   return out;
+ }
+ function cluster(rects){
+   const lines=[];
+   for(const r of rects.sort((a,b)=>a.cy-b.cy)){
+     let line=lines.find(l=>Math.abs(l.cy-r.cy)<Math.max(8,Math.min(l.h,r.bottom-r.top)*.38));
+     if(!line){line={cy:r.cy,h:r.bottom-r.top,top:r.top,bottom:r.bottom,left:r.left,right:r.right};lines.push(line);}
+     else{line.top=Math.min(line.top,r.top);line.bottom=Math.max(line.bottom,r.bottom);line.left=Math.min(line.left,r.left);line.right=Math.max(line.right,r.right);line.cy=(line.cy+r.cy)/2;line.h=Math.max(line.h,r.bottom-r.top);}
+   }
+   return lines;
+ }
+ function apply(root){
+   if(!root||busy)return;busy=true;
+   try{
+     clear(root); const content=root.querySelector('.mushaf-book-content'); if(!content)return;
+     const anchors=[...content.querySelectorAll('.ayah.juz-start')]; if(!anchors.length)return;
+     const all=cluster(glyphRects(content));
+     const bands=[];
+     anchors.forEach(a=>{
+       const rr=glyphRects(a); if(!rr.length)return;
+       const anchor=rr[0],line=all.find(l=>anchor.cy>=l.top-12&&anchor.cy<=l.bottom+12);
+       if(line)bands.push(line);
+     });
+     const layer=document.createElement('div');layer.className='coordinate-row-band-layer';
+     const cs=getComputedStyle(content); if(cs.position==='static')content.style.position='relative';
+     layer.style.position='absolute';layer.style.left='0';layer.style.top='0';layer.style.width='100%';layer.style.height='100%';
+     const cr=content.getBoundingClientRect();
+     bands.forEach(b=>{const d=document.createElement('div');d.className='coordinate-row-band';
+       d.style.left=(b.left-cr.left)+'px';d.style.top=(b.top-cr.top)+'px';d.style.width=Math.max(0,b.right-b.left)+'px';d.style.height=Math.max(0,b.bottom-b.top)+'px';layer.appendChild(d);});
+     content.appendChild(layer);
+   }finally{busy=false;}
+ }
+ window.resetJuzFirstRows=function(){document.querySelectorAll('.coordinate-row-band-layer').forEach(x=>x.remove());document.querySelectorAll('.juz-first-row').forEach(x=>x.remove());};
+ window.applyJuzFirstVisualLines=apply;
+ window.scheduleJuzFirstVisualLines=function(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const slot=document.querySelector('.qv-slot');if(slot)apply(slot);},180);};
+ window.reflowJuzFirstRows=function(){window.resetJuzFirstRows();window.scheduleJuzFirstVisualLines();};
+ document.addEventListener('DOMContentLoaded',window.scheduleJuzFirstVisualLines);
+ window.addEventListener('resize',window.scheduleJuzFirstVisualLines);
+ window.addEventListener('orientationchange',window.scheduleJuzFirstVisualLines);
+ if(window.visualViewport)window.visualViewport.addEventListener('resize',window.scheduleJuzFirstVisualLines);
+})();
+</script>
+
 </body></html>
