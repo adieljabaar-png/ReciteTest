@@ -11508,7 +11508,7 @@ function juzWrapRowIn(host, st){
         if(!r.width || !r.height){ end = i + 1; continue; }   /* combining marks / collapsed chars travel with their letter */
         const cy = (r.top + r.bottom) / 2;
         if(st.cy === null){ st.cy = cy; st.h = r.height; }
-        else if(Math.abs(cy - st.cy) > st.h * 0.72){ broke = true; break; }   /* first char of the next visual row */
+        else if(Math.abs(cy - st.cy) > st.h * 1.12){ broke = true; break; }   /* first char of the next visual row */
         end = i + 1;
       }
       if(end > 0){ if(end < value.length) n.splitText(end); take.push(n); }
@@ -11519,7 +11519,7 @@ function juzWrapRowIn(host, st){
       if(!r.width && !r.height){ if(st.cy !== null) take.push(n); continue; }
       const cy = (r.top + r.bottom) / 2;
       if(st.cy === null){ st.cy = cy; st.h = r.height; }
-      else if(Math.abs(cy - st.cy) > st.h * 0.72){ st.stop = true; break; }
+      else if(Math.abs(cy - st.cy) > st.h * 1.12){ st.stop = true; break; }
       take.push(n);
     }
   }
@@ -11548,7 +11548,7 @@ function juzWrapRowBackIn(host, st){
           start = i; continue;   /* combining marks travel with their letter */
         }
         const cy = (r.top + r.bottom) / 2;
-        if(Math.abs(cy - st.cy) > st.h * 0.72){ st.stop = true; break; }
+        if(Math.abs(cy - st.cy) > st.h * 1.12){ st.stop = true; break; }
         start = i;
       }
       if(start < value.length){ take.unshift(start > 0 ? n.splitText(start) : n); }
@@ -11557,7 +11557,7 @@ function juzWrapRowBackIn(host, st){
       const r = n.getBoundingClientRect();
       if(!r.width && !r.height){ take.unshift(n); continue; }
       const cy = (r.top + r.bottom) / 2;
-      if(Math.abs(cy - st.cy) > st.h * 0.72){ st.stop = true; break; }
+      if(Math.abs(cy - st.cy) > st.h * 1.12){ st.stop = true; break; }
       take.unshift(n);
     }
   }
@@ -11582,7 +11582,7 @@ function juzRowSignature(root){
   const c = root && root.querySelector('.mushaf-book-content');
   if(!c) return '';
   let fs = ''; try{ fs = getComputedStyle(c).fontSize; }catch(e){}
-  return c.clientWidth + '|' + fs;
+  return c.clientWidth + '|' + fs + '|' + (window.innerWidth || 0) + 'x' + (window.innerHeight || 0);
 }
 function applyJuzFirstVisualLines(root){
   if(!root) return;
