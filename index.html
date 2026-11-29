@@ -14535,11 +14535,15 @@ window.addEventListener('contextmenu', function(event) {
 }catch(e){}})();
 </script>
 <style id="coordinate-row-band-test">
-/* Experimental non-DOM-wrapping visual row inversion */
-/* Theme-aware monochrome inversion: difference blend flips the underlying text/background pixels. Light theme: black band/white text; dark theme: white band/black text. */
-.coordinate-row-band-layer{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:visible;}
-.coordinate-row-band{position:absolute;background-color:#fff;mix-blend-mode:difference;pointer-events:none;border-radius:1px;}
-/* Keep bands strictly monochrome and let difference blending follow the active theme. */
+/* Experimental non-DOM-wrapping visual row inversion. The white source with
+   difference blending mathematically inverts pixels underneath: light-page
+   black ink/white paper becomes white ink/black band; dark-page white ink/black
+   paper becomes black ink/white band. These theme rules explicitly preserve
+   the white blend-source and disable opacity/filters/transitions. */
+.coordinate-row-band-layer{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:visible;opacity:1;filter:none;transition:none;isolation:auto;}
+.coordinate-row-band{position:absolute;background:#fff!important;opacity:1!important;filter:none!important;mix-blend-mode:difference!important;pointer-events:none;border-radius:0;transition:none!important;}
+body.page-light .coordinate-row-band,body.light-mode .coordinate-row-band{background:#fff!important;mix-blend-mode:difference!important;}
+body.page-dark .coordinate-row-band,body.dark-mode .coordinate-row-band{background:#fff!important;mix-blend-mode:difference!important;}
 </style>
 <script id="coordinate-row-band-engine">
 (()=>{
