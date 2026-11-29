@@ -14536,9 +14536,10 @@ window.addEventListener('contextmenu', function(event) {
 </script>
 <style id="coordinate-row-band-test">
 /* Experimental non-DOM-wrapping visual row inversion */
-/* Black-and-white inversion band: white source blended with difference inverts underlying pixels */
+/* Theme-aware monochrome inversion: difference blend flips the underlying text/background pixels. Light theme: black band/white text; dark theme: white band/black text. */
 .coordinate-row-band-layer{position:absolute;inset:0;pointer-events:none;z-index:30;overflow:visible;}
 .coordinate-row-band{position:absolute;background-color:#fff;mix-blend-mode:difference;pointer-events:none;border-radius:1px;}
+/* Keep bands strictly monochrome and let difference blending follow the active theme. */
 </style>
 <script id="coordinate-row-band-engine">
 (()=>{
