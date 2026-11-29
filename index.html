@@ -5447,7 +5447,7 @@ function recPush(newToks){
 }
 function recReset(){
   recTokens = []; recCursor = 0; pendingHeard = []; consecutiveReds = 0;
-  interimProgress.clear(); interimPrev.clear(); paceReset(); followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; cancelFollowPinTimer();
+  interimProgress.clear(); interimPrev.clear(); paceReset(); followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); cancelFollowPinTimer();
   lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1;
   prevWordAudio = null;
   if (typeof resetSpeechPipeline === 'function') resetSpeechPipeline();
@@ -7347,15 +7347,16 @@ function splitSegmentByWords(seg, wordsArr, startIdx, count){
 const FOLLOW_TAU_PLAUSIBLE  = 0.72;
 const FOLLOW_TAU_JUMP       = 0.85;
 const FOLLOW_TAU_EXIT       = 0.68;
-const FOLLOW_MAX_LOOKAHEAD  = 2;
+const FOLLOW_MAX_LOOKAHEAD  = 8;
 const FOLLOW_MAX_SKIPS_PER_AYAH = 3;
 const FOLLOW_MAX_CONSECUTIVE_SKIPS = 2;   // never 3 skipped words in a row
 let followSkipVerseKey = null;
 let followSkippedInAyah = 0;
 let followLastSkipIdx = -2;   // index of the last skipped word in this ayah
 let followSkipRun = 0;        // length of the consecutive skipped run ending at followLastSkipIdx
+const followSkipCountsByVerse = new Map(); // tracks skip allowance independently across ayah boundaries
 function syncFollowSkipBudget(verseKey){
-  if(followSkipVerseKey !== verseKey){ followSkipVerseKey = verseKey; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; }
+  if(followSkipVerseKey !== verseKey){ followSkipVerseKey = verseKey; followSkippedInAyah = followSkipCountsByVerse.get(verseKey) || 0; }
 }
 function markFollowSkippedWord(i){
   const w = words[i]; if(!w || !followOnly) return;
@@ -7993,32 +7994,45 @@ function gradeFollowFast(tokens, startIdx){
       used++; continue;
     }
 
-    /* 4. Same-ayah look-ahead: a jump skips 1 or 2 consecutive target words;
-       at most 3 skipped words per ayah in total, and never 3 skipped words
-       in a row (also across separate jumps). The future word must be a strong
-       match; skipped words are marked correct (same as recited words). */
+    /* 4. Cross-ayah look-ahead (8 words). Search window is NOT skip allowance:
+       still max 3 skips per ayah and max 2 consecutive skipped words. */
     syncFollowSkipBudget(w.verse);
+    if (!followSkipCountsByVerse.has(w.verse)) followSkipCountsByVerse.set(w.verse, followSkippedInAyah);
     let jumped = false;
-    const skipBudget = Math.max(0, FOLLOW_MAX_SKIPS_PER_AYAH - followSkippedInAyah);
-    for (let k = 1; k <= Math.min(FOLLOW_MAX_LOOKAHEAD, skipBudget); k++){
-      if (ptr + k >= words.length) break;
+    const maxAhead = Math.min(FOLLOW_MAX_LOOKAHEAD, words.length - ptr - 1);
+    for (let k = 1; k <= maxAhead; k++){
       const futureW = words[ptr + k];
-      if (futureW.verse !== w.verse) break;
+      if (!futureW || futureW.isMuqattaat) continue;
       const sim = followSimilarity(heard, hPhon, hPhonLoose, futureW);
-      if (sim >= FOLLOW_TAU_JUMP){
-        const runLen = (followLastSkipIdx === ptr - 1 ? followSkipRun : 0) + k;
-        if (runLen > FOLLOW_MAX_CONSECUTIVE_SKIPS) continue;
-        for(let q = 0; q < k; q++) markFollowSkippedWord(ptr + q);
-        commitCorrect(ptr + k, null);
-        followSkippedInAyah += k;
-        followLastSkipIdx = ptr + k - 1;
-        followSkipRun = runLen;
-        advancePast(k + 1);
-        noteFollowProgress();
-        pendingHeard.length = 0;
-        jumped = true;
-        break;
+      if (sim < FOLLOW_TAU_JUMP) continue;
+      const skipped = words.slice(ptr, ptr + k);
+      let runLen = (followLastSkipIdx === ptr - 1 ? followSkipRun : 0) + k;
+      if (runLen > FOLLOW_MAX_CONSECUTIVE_SKIPS) continue;
+      const counts = new Map();
+      let budgetsOk = true;
+      for (const sw of skipped){
+        const key = sw.verse;
+        const existing = followSkipCountsByVerse.has(key) ? followSkipCountsByVerse.get(key) : (key === followSkipVerseKey ? followSkippedInAyah : 0);
+        const added = (counts.get(key) || 0) + 1;
+        if (existing + added > FOLLOW_MAX_SKIPS_PER_AYAH){ budgetsOk = false; break; }
+        counts.set(key, added);
       }
+      if (!budgetsOk) continue;
+      for(let q = 0; q < k; q++) markFollowSkippedWord(ptr + q);
+      for (const [key, added] of counts){
+        const existing = followSkipCountsByVerse.has(key) ? followSkipCountsByVerse.get(key) : (key === followSkipVerseKey ? followSkippedInAyah : 0);
+        followSkipCountsByVerse.set(key, existing + added);
+      }
+      commitCorrect(ptr + k, null);
+      followSkippedInAyah = followSkipCountsByVerse.get(futureW.verse) || 0;
+      followSkipVerseKey = futureW.verse;
+      followLastSkipIdx = ptr + k - 1;
+      followSkipRun = runLen;
+      advancePast(k + 1);
+      noteFollowProgress();
+      pendingHeard.length = 0;
+      jumped = true;
+      break;
     }
     if (jumped){ used++; continue; }
 
@@ -9128,7 +9142,7 @@ function setRecitationMode(modeName){
   pendingHeard.length = 0; consecutiveReds = 0;
   lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false;
   prevWordAudio = null;
-  followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; cancelFollowPinTimer();
+  followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); cancelFollowPinTimer();
   _phrasesRetryDone = false;
   applyMutexUI(); applyFollowOnlyUI();
   if(followOnly){
@@ -10024,7 +10038,7 @@ async function resumeRecitationSession(modeKey){
   try{
     followOnly = (modeKey === 'follow');
     localStorage.setItem('qc.followOnly', followOnly ? '1' : '0');
-    lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false; prevWordAudio = null; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0;
+    lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false; prevWordAudio = null; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear();
     applyMutexUI(); applyFollowOnlyUI();
     showScreen('coach'); coachLoaded = false; coachLoading = true;
     try{ await loadSurah(data.surah, true); coachLoaded = true; }
