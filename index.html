@@ -1098,17 +1098,11 @@ display:inline !important;position:relative;background:transparent !important;co
 padding:0;margin:0;box-shadow:none !important;opacity:1 !important;
 }/* Actual first-visual-line wrapper: contrast follows the active theme. *//* FIX: the wrapper created by applyJuzFirstVisualLines() is a plain <span class="juz-first-row">
    (it is NOT an .ayah), so the old ".ayah.juz-first-row" selectors never matched. */
-/* Theme-aware strict monochrome inversion for the actual line wrapper.
-   Explicitly reset filters/opacity/blend so page fades or theme effects cannot
-   wash out the row. Text remains intact; only the wrapper's visual colours change. */
-body.page-light .qv-slot .juz-first-row,
-body.page-light .qv-slot .juz-first-row *{color:#fff !important;background-color:transparent !important;}
-body.page-light .qv-slot .juz-first-row{background-color:#000 !important;}
-body.page-dark .qv-slot .juz-first-row,
-body.page-dark .qv-slot .juz-first-row *{color:#000 !important;background-color:transparent !important;}
-body.page-dark .qv-slot .juz-first-row{background-color:#fff !important;}
-.qv-slot .juz-first-row{opacity:1 !important;filter:none !important;mix-blend-mode:normal !important;
--webkit-box-decoration-break:clone;box-decoration-break:clone;transition:none !important;}
+body.page-light .qv-slot .juz-first-row{color:#fff !important;background:#000 !important;}
+body.page-dark  .qv-slot .juz-first-row{color:#000 !important;background:#fff !important;}
+body.page-light .qv-slot .juz-first-row *{color:#fff !important;background:transparent !important;border-color:#fff !important;}
+body.page-dark  .qv-slot .juz-first-row *{color:#000 !important;background:transparent !important;border-color:#000 !important;}
+.juz-first-row{-webkit-box-decoration-break:clone;box-decoration-break:clone;}
 body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-book-content .ayah.juz-start::before{content:none !important;}
 body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-book-content .ayah.juz-start .mushaf-ayah-mark{border-color:currentColor !important;}/* The non-Mushaf reading/index view uses block ayah rows too. */
 .qv-slot .ayah.juz-start{background:transparent !important;color:inherit !important;padding:0;margin:0;}
@@ -11501,38 +11495,45 @@ window.addEventListener('orientationchange', scheduleRukuReplace);
    piece that sits on the SAME visual row as the first measured piece.
    st = {cy, h, stop}: cy = centre line of the row, h = glyph height, stop = row ended. */
 function juzWrapRowIn(host, st){
-  const nodes = Array.from(host.childNodes), take = [];
-  const range = document.createRange();
-  for(const n of nodes){
-    if(n.nodeType === 3){
-      const value = n.textContent;
-      if(!value.trim()){ if(st.cy !== null) take.push(n); continue; }
-      let end = 0, broke = false;
-      for(let i = 0; i < value.length; i++){
-        range.setStart(n, i); range.setEnd(n, i + 1);
-        const r = range.getBoundingClientRect();
-        if(!r.width || !r.height){ end = i + 1; continue; }   /* combining marks / collapsed chars travel with their letter */
-        const cy = (r.top + r.bottom) / 2;
-        if(st.cy === null){ st.cy = cy; st.h = r.height; }
-        else if(Math.abs(cy - st.cy) > st.h * 0.6){ broke = true; break; }   /* first char of the next visual row */
-        end = i + 1;
-      }
-      if(end > 0){ if(end < value.length) n.splitText(end); take.push(n); }
-      if(broke){ st.stop = true; break; }
-    } else if(n.nodeType === 1){
-      if(n.classList.contains('translation')){ st.stop = true; break; }
-      const r = n.getBoundingClientRect();
-      if(!r.width && !r.height){ if(st.cy !== null) take.push(n); continue; }
-      const cy = (r.top + r.bottom) / 2;
-      if(st.cy === null){ st.cy = cy; st.h = r.height; }
-      else if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
-      take.push(n);
-    }
+  if(!host || st.stop) return;
+  const range=document.createRange(), textNodes=[];
+  /* Fast recursive collector: measure word-sized ranges, not every glyph. */
+  function collect(node){
+    if(!node || st.stop) return;
+    if(node.nodeType===3){ if(node.textContent && node.textContent.trim()) textNodes.push(node); return; }
+    if(node.nodeType!==1) return;
+    if(node.classList && (node.classList.contains('translation') || node.classList.contains('juz-first-row'))) return;
+    for(let child=node.firstChild; child; child=child.nextSibling) collect(child);
   }
-  if(take.length){
-    const wrap = document.createElement('span'); wrap.className = 'juz-first-row';
-    host.insertBefore(wrap, take[0]);
-    take.forEach(t => wrap.appendChild(t));
+  collect(host);
+  const segments=[];
+  for(const node of textNodes){
+    if(st.stop || !node.parentNode) break;
+    const value=node.textContent||''; let segmentEnd=0;
+    /* Keep punctuation/ayah markers with their adjacent word; spaces remain in
+       the wrapped segment. The regex is Unicode-aware and avoids glyph-by-glyph
+       Range calls, which are expensive on narrow/rotated phone layouts. */
+    const tokens=[...value.matchAll(/\S+/gu)];
+    for(const token of tokens){
+      const a=token.index, b=a+token[0].length;
+      range.setStart(node,a); range.setEnd(node,b);
+      const rects=range.getClientRects(); if(!rects.length){segmentEnd=b;continue;}
+      let rect=null; for(const r of rects){if(r.width && r.height){rect=r;break;}}
+      if(!rect){segmentEnd=b;continue;}
+      const cy=(rect.top+rect.bottom)/2;
+      if(st.cy===null){st.cy=cy;st.h=rect.height;st.top=rect.top;st.bottom=rect.bottom;}
+      const tolerance=Math.max(st.h*0.62,rect.height*0.42,7);
+      if(Math.abs(cy-st.cy)>tolerance){st.stop=true;break;}
+      segmentEnd=b;
+    }
+    if(segmentEnd>0) segments.push({node,end:segmentEnd});
+    if(st.stop) break;
+  }
+  for(const seg of segments){
+    const n=seg.node; if(!n.parentNode) continue;
+    if(seg.end<n.textContent.length) n.splitText(seg.end);
+    const selected=n, wrap=document.createElement('span'); wrap.className='juz-first-row';
+    selected.parentNode.insertBefore(wrap,selected); wrap.appendChild(selected);
   }
 }
 /* Invert the WHOLE first visual row of each Juz-start ayah. The row is measured from the
@@ -11545,7 +11546,7 @@ function applyJuzFirstVisualLines(root){
       let lastW = root.clientWidth;
       window.__juzRowRO = new ResizeObserver(() => {
         const w = root.clientWidth;
-        if(Math.abs(w - lastW) > 1){ lastW = w; reflowJuzFirstRows(120); }
+        if(Math.abs(w - lastW) > 1){ lastW = w; reflowJuzFirstRows(40); }
       });
       window.__juzRowRO.observe(root);
     }catch(e){}
@@ -11553,7 +11554,7 @@ function applyJuzFirstVisualLines(root){
   root.querySelectorAll('.ayah.juz-start:not([data-juz-row-done="1"])').forEach(el => {
     const st = { cy: null, h: 0, stop: false };
     let cur = el, guard = 0;
-    while(cur && !st.stop && guard++ < 8){
+    while(cur && !st.stop && guard++ < 12){
       juzWrapRowIn(cur, st);
       if(st.stop) break;
       const next = cur.nextElementSibling;
@@ -11573,7 +11574,7 @@ function reflowJuzFirstRows(delay){
   juzReflowTimer = setTimeout(() => {
     juzReflowPending = false;
     requestAnimationFrame(() => requestAnimationFrame(scheduleJuzFirstVisualLines));
-  }, delay == null ? 120 : delay);
+  }, delay == null ? 40 : delay);
 }
 /* Remove the wrappers again (used on resize / after fonts load) so the first row is re-measured. */
 function resetJuzFirstRows(){
