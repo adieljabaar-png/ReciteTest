@@ -1102,7 +1102,7 @@ body.page-light .qv-slot .juz-first-row{color:#fff !important;background:#000 !i
 body.page-dark  .qv-slot .juz-first-row{color:#000 !important;background:#fff !important;}
 body.page-light .qv-slot .juz-first-row *{color:#fff !important;background:transparent !important;border-color:#fff !important;}
 body.page-dark  .qv-slot .juz-first-row *{color:#000 !important;background:transparent !important;border-color:#000 !important;}
-.juz-first-row{-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+.juz-first-row{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding-inline:.12em;}
 body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-book-content .ayah.juz-start::before{content:none !important;}
 body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-book-content .ayah.juz-start .mushaf-ayah-mark{border-color:currentColor !important;}/* The non-Mushaf reading/index view uses block ayah rows too. */
 .qv-slot .ayah.juz-start{background:transparent !important;color:inherit !important;padding:0;margin:0;}
@@ -11508,7 +11508,7 @@ function juzWrapRowIn(host, st){
         if(!r.width || !r.height){ end = i + 1; continue; }   /* combining marks / collapsed chars travel with their letter */
         const cy = (r.top + r.bottom) / 2;
         if(st.cy === null){ st.cy = cy; st.h = r.height; }
-        else if(Math.abs(cy - st.cy) > st.h * 0.6){ broke = true; break; }   /* first char of the next visual row */
+        else if(Math.abs(cy - st.cy) > st.h * 0.72){ broke = true; break; }   /* first char of the next visual row */
         end = i + 1;
       }
       if(end > 0){ if(end < value.length) n.splitText(end); take.push(n); }
@@ -11519,7 +11519,7 @@ function juzWrapRowIn(host, st){
       if(!r.width && !r.height){ if(st.cy !== null) take.push(n); continue; }
       const cy = (r.top + r.bottom) / 2;
       if(st.cy === null){ st.cy = cy; st.h = r.height; }
-      else if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
+      else if(Math.abs(cy - st.cy) > st.h * 0.72){ st.stop = true; break; }
       take.push(n);
     }
   }
@@ -11548,7 +11548,7 @@ function juzWrapRowBackIn(host, st){
           start = i; continue;   /* combining marks travel with their letter */
         }
         const cy = (r.top + r.bottom) / 2;
-        if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
+        if(Math.abs(cy - st.cy) > st.h * 0.72){ st.stop = true; break; }
         start = i;
       }
       if(start < value.length){ take.unshift(start > 0 ? n.splitText(start) : n); }
@@ -11557,7 +11557,7 @@ function juzWrapRowBackIn(host, st){
       const r = n.getBoundingClientRect();
       if(!r.width && !r.height){ take.unshift(n); continue; }
       const cy = (r.top + r.bottom) / 2;
-      if(Math.abs(cy - st.cy) > st.h * 0.6){ st.stop = true; break; }
+      if(Math.abs(cy - st.cy) > st.h * 0.72){ st.stop = true; break; }
       take.unshift(n);
     }
   }
@@ -11569,7 +11569,7 @@ function juzWrapRowBackIn(host, st){
 }
 function extendJuzRowBackwards(el, st){
   let prev = el.previousElementSibling, guard = 0;
-  while(prev && prev.classList.contains('ayah') && !st.stop && guard++ < 12){
+  while(prev && prev.classList.contains('ayah') && !st.stop && guard++ < 24){
     juzWrapRowBackIn(prev, st);
     prev = prev.previousElementSibling;
   }
@@ -11602,7 +11602,7 @@ function applyJuzFirstVisualLines(root){
   root.querySelectorAll('.ayah.juz-start:not([data-juz-row-done="1"])').forEach(el => {
     const st = { cy: null, h: 0, stop: false };
     let cur = el, guard = 0;
-    while(cur && !st.stop && guard++ < 8){
+    while(cur && !st.stop && guard++ < 24){
       juzWrapRowIn(cur, st);
       if(st.stop) break;
       const next = cur.nextElementSibling;
@@ -11664,7 +11664,7 @@ if(!window.__juzLineObserver){
   window.__juzLineObserver.observe(document.documentElement,{childList:true,subtree:true});
   window.addEventListener('resize',()=>{ reflowJuzFirstRows(150); });
   if(window.visualViewport) window.visualViewport.addEventListener('resize',()=>{ reflowJuzFirstRows(150); });
-  window.addEventListener('orientationchange',()=>{ [200,500,1000].forEach(d=>setTimeout(()=>reflowJuzFirstRows(60),d)); });
+  window.addEventListener('orientationchange',()=>{ [200,500,1000,1600].forEach(d=>setTimeout(()=>reflowJuzFirstRows(60),d)); });
   document.addEventListener('DOMContentLoaded',scheduleJuzFirstVisualLines);
 }
 function renderReaderPage(pageNumber, token){
