@@ -1461,6 +1461,8 @@ body.listen-mode.hide-text-mode .w{color: var(--text) !important;background: tra
 body.hide-text-mode:not(.viewer-audio-mode) .w:not(.revealed){color: transparent !important;background: transparent !important;box-shadow: none !important;text-decoration-color: transparent !important;text-shadow: none !important;transition: color .25s ease, background .25s ease, box-shadow .25s ease;}
 body.hide-text-mode:not(.viewer-audio-mode) .w.revealed{color: var(--text) !important;background: transparent !important;box-shadow: none !important;text-decoration: none !important;transition: color .3s ease;}
 body.hide-text-mode:not(.viewer-audio-mode) .w.skipped.revealed{color:#ffcf6b !important;background:rgba(255,176,32,.18) !important;box-shadow:none !important;text-decoration:line-through !important;text-decoration-color:var(--warn);border-radius:0.4419rem;}
+body.hide-text-mode:not(.viewer-audio-mode) .w.error.revealed{color:#ff9aa4 !important;background:rgba(255,90,106,.22) !important;box-shadow:none !important;text-decoration:underline wavy var(--bad) !important;text-underline-offset:8px;border-radius:0.4419rem;}
+body.hide-text-mode.reveal-all-text .w.error{color:#ff9aa4 !important;background:rgba(255,90,106,.22) !important;text-decoration:underline wavy var(--bad) !important;text-underline-offset:8px;}
 body.hide-text-mode:not(.viewer-audio-mode) .w.current{color: transparent !important;background: transparent !important;box-shadow: none !important;}
 body.hide-text-mode:not(.viewer-audio-mode) .w.pressing{background: rgba(79,140,255,.3) !important;box-shadow: 0 0 0 3px rgba(79,140,255,.5) !important;}
 body.hide-text-mode:not(.viewer-open) .mushaf::after{content: "🙈 Text hidden — recite from memory. Words appear as you go.";display:block;direction:ltr;font-family:-apple-system,sans-serif;font-size:.72rem;color:var(--muted);text-align:center;padding:16px 8px 4px;letter-spacing:.02em;opacity:.75;}
@@ -3198,6 +3200,9 @@ body.light-mode .share-arabic{color:#1a2233;}
     <label class="toggle hide-text" id="hideTextChip">
       <input type="checkbox" id="chkHideText"> Hide text
     </label>
+    <label class="toggle hide-text" id="errorDetectChip" hidden title="Marks wrong, skipped and extra words. Words only: no tajweed. Keeps listening.">
+      <input type="checkbox" id="chkErrorDetect"> Error detect
+    </label>
   </div>
   <div class="recite-controls">
     <button id="btnStop" class="gold-control-small" aria-label="Pause">⏸</button>
@@ -3446,6 +3451,8 @@ const themeBtn       = document.getElementById('btnTheme');
 const infoBtn        = document.getElementById('btnInfo');
 const chkHideText    = document.getElementById('chkHideText');
 const hideTextChip   = document.getElementById('hideTextChip');
+const chkErrorDetect  = document.getElementById('chkErrorDetect');
+const errorDetectChip = document.getElementById('errorDetectChip');
 const fsRevealBtn    = document.getElementById('fsReveal');
 const modeFollowBtn  = document.getElementById('modeFollowBtn');
 const modeTajweedBtn = document.getElementById('modeTajweedBtn');
@@ -4014,6 +4021,11 @@ function gregorianToHijri(date){
 }
 const matchLevel = 'strict';
 let followOnly   = localStorage.getItem('qc.followOnly') !== '0';
+/* Error detect (Follow add-on): words only (wrong / skipped / extra), never tajweed, never stops listening. */
+let errorDetect  = localStorage.getItem('qc.errorDetect') === '1';
+let fdBypass = false, fdCand = null, fdExtras = 0, fdFlushTimer = null;
+const FD_FLUSH_MS = 1500;
+const FD_LOOKAHEAD = 6;
 let hideText     = localStorage.getItem('qc.hideText') === '1';
 let revealAllText = false;
 let theme        = localStorage.getItem('qc.theme') || 'dark';
@@ -5444,7 +5456,7 @@ function recPush(newToks){
 }
 function recReset(){
   recTokens = []; recCursor = 0; pendingHeard = []; consecutiveReds = 0;
-  interimProgress.clear(); interimPrev.clear(); paceReset(); followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); cancelFollowPinTimer();
+  interimProgress.clear(); interimPrev.clear(); paceReset(); followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); cancelFollowPinTimer(); fdReset();
   lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1;
   prevWordAudio = null;
   if (typeof resetSpeechPipeline === 'function') resetSpeechPipeline();
@@ -7685,6 +7697,7 @@ function interimMatchesPointer(rawTok){
   if(!heard) return false;
   const hPhon = phonArCached(rawTok);
   const hPhonLoose = phonLooseArCached(rawTok);
+  if(errorDetect) return fdMatch(heard, hPhon, hPhonLoose, w);   /* strict matcher in Error detect */
   if(!(isMatchWord(heard, hPhon, hPhonLoose, w) || followAlPrefixMatch(heard, w) || isFollowConfusionMatch(heard, w))) return false;
   const nextW = words[ptr + 1];
   if(!nextW || nextW.verse !== w.verse){
@@ -7780,7 +7793,8 @@ function createSpeechRecognition(forceNoPhrases, forceCloud){
   if(!SPEECH_SUPPORTED) return null;
   const desiredLocal = !!(followOnly && !forceCloud && onDeviceState === 'ready');
   if(speechRecognition && !speechRecognition.__dead &&
-     !!speechRecognition.__local === desiredLocal && speechRecognition.__followMode === followOnly) return speechRecognition;
+     !!speechRecognition.__local === desiredLocal && speechRecognition.__followMode === followOnly &&
+     !!speechRecognition.__detect === !!(followOnly && errorDetect)) return speechRecognition;
   if(speechRecognition){
     try{ const o = speechRecognition; o.onstart = null; o.onresult = null; o.onerror = null; o.onend = null; o.abort(); }catch(_){}
     speechRecognition = null;
@@ -7796,7 +7810,9 @@ function createSpeechRecognition(forceNoPhrases, forceCloud){
   rec.__followMode = followOnly;
   rec.__local = false;
   if(desiredLocal && ('processLocally' in rec)){ try{ rec.processLocally = true; rec.__local = true; }catch(_){ rec.__local = false; } }
-  rec.__noPhrases = !!(followOnly && !rec.__local);
+  rec.__detect = !!(followOnly && errorDetect);
+  /* Error detect: no phrase hints. Hints bias the recogniser toward the expected text and would hide real mistakes. */
+  rec.__noPhrases = !!(followOnly && (!rec.__local || errorDetect));
   const phrasesAttached = (forceNoPhrases || rec.__noPhrases) ? false : buildPhraseObjects(rec);
   rec.__hasPhrases = phrasesAttached;
   rec.onstart = () => {
@@ -7911,6 +7927,7 @@ async function runMFAInference(w, seg, heard) {
 }
 
 function gradeFollowFast(tokens, startIdx){
+  if (errorDetect && !fdBypass) return gradeFollowDetect(tokens, startIdx);
   const start = startIdx || 0;
   let used = 0;
   for (let ti = start; ti < tokens.length; ti++){
@@ -8063,6 +8080,181 @@ function gradeFollowFast(tokens, startIdx){
     if (pendingHeard.length > 4) pendingHeard.shift();
     used++;
   }
+  return used;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   ERROR DETECT (Follow add-on)
+   Words only: wrong, skipped and extra words. No tajweed, no timing, no
+   harakat. The pointer always moves on and listening never stops.
+   • Own strict matcher (Follow's matcher is deliberately forgiving: short
+     words match almost anything, which would hide every mistake).
+   • One-word confirmation: an unmatched word is held until the next word
+     shows whether it was wrong, extra, or a sign that words were skipped.
+   • Silence flushes a held word after FD_FLUSH_MS.
+   ═══════════════════════════════════════════════════════════════════════ */
+/* Silent letters are never counted. A letter carrying the small zero mark (۟ U+06DF, ۠ U+06E0) in the
+   Uthmani text is not pronounced (e.g. the alif of ءَامَنُوا۟, أَنَا۠), so a word is accepted both with
+   and without it. Works in Follow, where the tajweed data (normNoSilent) is not loaded. */
+const FD_LETTER_RE = /[\u0621-\u063F\u0641-\u064A\u0671]/;
+function fdSilentVariant(w){
+  if(!w || w._fdSil !== undefined) return w ? w._fdSil : null;
+  let v = null;
+  try{
+    const raw = String(w.raw || '');
+    let ns = '';
+    if(/[\u06DF\u06E0]/.test(raw)){
+      let kept = '';
+      for(let i = 0; i < raw.length; i++){
+        if(FD_LETTER_RE.test(raw[i])){
+          let j = i + 1, silent = false;
+          while(j < raw.length && !FD_LETTER_RE.test(raw[j])){ if(raw[j] === '\u06DF' || raw[j] === '\u06E0') silent = true; j++; }
+          if(!silent) kept += raw.slice(i, j);
+          i = j - 1;
+        }
+      }
+      ns = normArCached(kept);
+    }
+    if((!ns || ns === w.norm) && w.normNoSilent && w.normNoSilent !== w.norm) ns = w.normNoSilent;
+    if(ns && ns !== w.norm) v = { norm: ns, phon: phonArCached(ns), phonLoose: phonLooseArCached(ns) };
+  }catch(_){ v = null; }
+  if(w.raw !== undefined) w._fdSil = v;
+  return v;
+}
+function fdMatch(h, hp, hl, w){
+  if(fdMatchCore(h, hp, hl, w)) return true;
+  const v = fdSilentVariant(w);
+  return !!v && fdMatchCore(h, hp, hl, v, true);   /* silent-letter form: exact for 4 letters or fewer, so قال is not taken for قالوا */
+}
+function fdMatchCore(h, hp, hl, w, strict){
+  if(!w || !h || !w.norm) return false;
+  const b = w.norm;
+  if(h === b) return true;
+  if(hp === w.phon || hl === w.phonLoose) return true;          /* same sound-alike form (ص/س, ط/ت, ق/ك ...) */
+  const al = h.startsWith('ال'), bl = b.startsWith('ال');        /* "al-" added or dropped by the recogniser */
+  if(al !== bl){
+    const x = al ? h.slice(2) : h, y = bl ? b.slice(2) : b;
+    if(x.length >= 3 && (x === y || phonNormLooseAr(x) === phonNormLooseAr(y))) return true;
+  }
+  const L = Math.max(h.length, b.length);
+  if(L <= 3) return false;                                       /* short words: exact or sound-alike only */
+  if(Math.abs(h.length - b.length) > 2) return false;
+  if(L === 4) return !strict && lev(h, b) <= 1;
+  const tol = L >= 9 ? 2 : 1;
+  return lev(h, b) <= tol || (L >= 6 && lev(hl, w.phonLoose) <= 1);
+}
+function fdFeat(raw){ return { raw: raw, h: normArCached(raw), hp: phonArCached(raw), hl: phonLooseArCached(raw) }; }
+function fdM(f, i){ const w = words[i]; return !!w && !w.isMuqattaat && fdMatch(f.h, f.hp, f.hl, w); }
+function fdPseudo(n){
+  let norm = '', phon = '', phonLoose = '', used = 0;
+  for(let k = 0; k < n && ptr + k < words.length; k++){
+    const w = words[ptr + k]; if(w.isMuqattaat) break;
+    norm += w.norm; phon += w.phon || ''; phonLoose += w.phonLoose || ''; used++;
+  }
+  return { norm: norm, phon: phon, phonLoose: phonLoose, n: used };
+}
+function fdAdvance(n){ advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
+function fdRecord(w, kind, heardRaw){
+  const m = { idx: mistakeCounter++, correct: kind === 'extra' ? '(extra word)' : w.raw.replace(TASHKEEL, ''),
+              heard: heardRaw ? String(heardRaw).replace(TASHKEEL, '') : '', verse: w.verse,
+              kind: kind === 'wrong' ? 'misread' : (kind === 'skip' ? 'skipped' : 'extra') };
+  errors++; mistakes.push(m); appendMistake(m); scheduleHUD();
+  try{ if(navigator.vibrate) navigator.vibrate(kind === 'extra' ? 30 : 60); }catch(_){}
+}
+function fdFlag(i, kind, heardRaw){
+  const w = words[i]; if(!w) return;
+  const c = w.el.classList;
+  if(c.contains('error') || c.contains('skipped')) return;
+  c.remove('current','correct','corrected','model','located','warned');
+  c.add(kind === 'wrong' ? 'error' : 'skipped');
+  if(hideText) c.add('revealed');
+  fdRecord(w, kind, heardRaw);
+}
+function fdFresh(f){
+  if(ptr >= words.length) return;
+  const w = words[ptr];
+  if(fdM(f, ptr)){ commitCorrect(ptr, null); fdAdvance(1); return; }
+  if(f.h.length > w.norm.length){                                 /* one token = 2-3 words run together */
+    for(let n = 2; n <= 3; n++){
+      const p = fdPseudo(n);
+      if(p.n === n && p.norm.length >= 6 && fdMatch(f.h, f.hp, f.hl, p)){ commitManyCorrect(ptr, ptr + n, null); fdAdvance(n); return; }
+    }
+  }
+  let jk = 0;                                                      /* does it match a word further ahead? */
+  if(f.h.length >= 3){
+    const maxK = Math.min(FD_LOOKAHEAD, words.length - ptr - 1);
+    for(let k = 1; k <= maxK; k++){
+      if(k >= 2 && f.h.length < 4) continue;
+      if(fdM(f, ptr + k)){ jk = k; break; }
+    }
+  }
+  fdCand = { f: f, jk: jk };                                       /* hold until the next word confirms */
+  noteFollowWrongToken();
+}
+function fdResolve(f){
+  const c = fdCand;
+  if(c.jk){                                                        /* skip hypothesis, confirmed by the next word */
+    const k = c.jk;
+    if(ptr + k + 1 < words.length && fdM(f, ptr + k + 1)){
+      for(let q = 0; q < k; q++) fdFlag(ptr + q, 'skip');
+      commitManyCorrect(ptr + k, ptr + k + 2, null); fdAdvance(k + 2); fdCand = null; return;
+    }
+  }
+  const ch = fdFeat(c.f.raw + f.raw);                              /* one word split into two tokens */
+  for(let n = 1; n <= 2; n++){
+    const p = fdPseudo(n);
+    if(p.n === n && p.norm.length >= 3 && fdMatch(ch.h, ch.hp, ch.hl, p)){ commitManyCorrect(ptr, ptr + n, null); fdAdvance(n); fdCand = null; return; }
+  }
+  if(fdM(f, ptr)){                                                 /* held word was an extra word */
+    fdCand = null; fdExtras++;
+    fdRecord(words[ptr], 'extra', c.f.raw);
+    commitCorrect(ptr, null); fdAdvance(1); return;
+  }
+  for(let kk = 1; kk <= 3 && ptr + kk < words.length; kk++){       /* held word was the wrong reading of this word */
+    if(f.h.length < 3 && kk > 1) break;
+    if(fdM(f, ptr + kk)){
+      fdFlag(ptr, 'wrong', c.f.raw);
+      for(let q = 1; q < kk; q++) fdFlag(ptr + q, 'skip');
+      commitCorrect(ptr + kk, null); fdAdvance(kk + 1); fdCand = null; return;
+    }
+  }
+  fdFlag(ptr, 'wrong', c.f.raw);                                   /* still no match: mark it, move on, keep listening */
+  fdCand = null; fdAdvance(1);
+  if(ptr >= words.length) return;
+  if(words[ptr].isMuqattaat){ fdBypass = true; try{ gradeFollowFast([f.raw], 0); } finally { fdBypass = false; } return; }
+  fdFresh(f);
+}
+function fdFlush(){
+  clearTimeout(fdFlushTimer); fdFlushTimer = null;
+  const c = fdCand; fdCand = null;
+  if(!c || ptr >= words.length || words[ptr].isMuqattaat) return;
+  if(c.jk){ for(let q = 0; q < c.jk; q++) fdFlag(ptr + q, 'skip'); commitCorrect(ptr + c.jk, null); fdAdvance(c.jk + 1); }
+  else { fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1); }
+  scheduleHUD();
+}
+function fdArmFlush(){
+  clearTimeout(fdFlushTimer); fdFlushTimer = null;
+  if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
+}
+function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdCand = null; fdExtras = 0; }
+function gradeFollowDetect(tokens, startIdx){
+  const start = startIdx || 0;
+  let used = 0;
+  for(let ti = start; ti < tokens.length; ti++){
+    used++;
+    if(ptr >= words.length) continue;
+    const raw = tokens[ti];
+    if(words[ptr].isMuqattaat){                                    /* letter-name openings keep the existing logic */
+      fdCand = null;
+      fdBypass = true; try{ gradeFollowFast([raw], 0); } finally { fdBypass = false; }
+      continue;
+    }
+    const f = fdFeat(raw);
+    if(!f.h) continue;
+    if(ptr > 0 && f.h.length >= 3 && fdM(f, ptr - 1) && !fdM(f, ptr)) continue;   /* repeating the last word = self-correction */
+    if(fdCand) fdResolve(f); else fdFresh(f);
+  }
+  fdArmFlush();
   return used;
 }
 
@@ -9128,6 +9320,9 @@ function applyMutexUI(){
   if(modeFollowBtn){ modeFollowBtn.classList.toggle('active', followOnly); modeFollowBtn.setAttribute('aria-pressed', followOnly ? 'true' : 'false'); }
   if(modeTajweedBtn){ modeTajweedBtn.classList.toggle('active', !followOnly); modeTajweedBtn.setAttribute('aria-pressed', !followOnly ? 'true' : 'false'); }
   if(hideTextChip) hideTextChip.hidden = !followOnly;
+  if(errorDetectChip) errorDetectChip.hidden = !followOnly;
+  if(chkErrorDetect) chkErrorDetect.checked = errorDetect;
+  if(errorDetectChip) errorDetectChip.classList.toggle('active', errorDetect && followOnly);
   if(chkHideText) chkHideText.checked = hideText;
   if(hideTextChip) hideTextChip.classList.toggle('active', hideText && followOnly);
   applyHideTextUI();
@@ -9145,7 +9340,7 @@ function setRecitationMode(modeName){
   pendingHeard.length = 0; consecutiveReds = 0;
   lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false;
   prevWordAudio = null;
-  followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); cancelFollowPinTimer();
+  followWrongTokens = 0; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); cancelFollowPinTimer(); fdReset();
   _phrasesRetryDone = false;
   applyMutexUI(); applyFollowOnlyUI();
   if(followOnly){
@@ -9202,12 +9397,26 @@ function setRecitationMode(modeName){
 if(modeFollowBtn){ modeFollowBtn.addEventListener('click', () => setRecitationMode('follow')); }
 if(modeTajweedBtn){ modeTajweedBtn.addEventListener('click', () => setRecitationMode('tajweed')); }
 if(chkHideText){ chkHideText.addEventListener('change', () => { hideText = chkHideText.checked; try{ localStorage.setItem('qc.hideText', hideText ? '1' : '0'); }catch(e){} if(hideTextChip) hideTextChip.classList.toggle('active', hideText); applyHideTextUI(); }); }
+if(chkErrorDetect){ chkErrorDetect.addEventListener('change', () => {
+  errorDetect = chkErrorDetect.checked;
+  try{ localStorage.setItem('qc.errorDetect', errorDetect ? '1' : '0'); }catch(e){}
+  if(errorDetectChip) errorDetectChip.classList.toggle('active', errorDetect);
+  fdReset();
+  /* start from a clean list either way; red/amber marks from a previous setting are cleared */
+  mistakes = []; mistakeCounter = 0; errors = 0;
+  mistakesList.innerHTML = ''; mistakeCountBadge.textContent = '0'; mistakesPanel.hidden = true;
+  words.forEach(w => { w.el.classList.remove('error','skipped'); });
+  /* new recogniser settings (no phrase hints) apply on the next recogniser start */
+  if(wantMic && speechRecognition){ try{ const o = speechRecognition; o.onstart = null; o.onresult = null; o.onerror = null; o.onend = null; o.__dead = true; o.abort(); }catch(_){} speechRecognition = null; try{ speechRecognition = createSpeechRecognition(); if(speechRecognition){ speechRecognition.maxAlternatives = followOnly ? 3 : 6; speechStarting = true; speechRecognition.start(); } }catch(_){ speechStarting = false; } }
+  updateHUD();
+  addFeedback(errorDetect ? '🔍 <b>Error detect</b> on — wrong, skipped and extra words are marked. Words only, no tajweed. Listening never stops.' : 'Error detect off.', false, true);
+}); }
 function applyHideTextUI(){
   if(hideText && followOnly){
     document.body.classList.add('hide-text-mode');
     words.forEach(w => {
       if(w.el.classList.contains('correct') || w.el.classList.contains('corrected') || w.el.classList.contains('warned')){ w.el.classList.add('revealed'); w.el.classList.remove('correct','corrected','warned'); }
-      else if(w.el.classList.contains('skipped')){ w.el.classList.add('revealed'); }
+      else if(w.el.classList.contains('skipped') || w.el.classList.contains('error')){ w.el.classList.add('revealed'); }
     });
   } else {
     document.body.classList.remove('hide-text-mode');
@@ -9225,7 +9434,7 @@ function applyFollowOnlyUI(){
     words.forEach(w => { w.el.classList.remove('error','skipped','corrected','warned'); });
     updateHUD();
     const e = document.getElementById('statErrors'); const a = document.getElementById('statAcc');
-    if(e) e.textContent = '—'; if(a) a.textContent = '—';
+    if(!errorDetect){ if(e) e.textContent = '—'; if(a) a.textContent = '—'; }
   } else {
     if(mistakes.length > 0) mistakesPanel.hidden = false;
     updateHUD();
@@ -9416,9 +9625,10 @@ function updateHUD(){
   const accEl      = document.getElementById('statAcc');
   if(progressEl) progressEl.textContent=pct+'%';
   if(barEl) barEl.style.width=pct+'%';
-  if(errorsEl) errorsEl.textContent = followOnly ? '—' : errors;
+  const hideStats = followOnly && !errorDetect;
+  if(errorsEl) errorsEl.textContent = hideStats ? '—' : errors;
   const acc = ptr ? Math.max(0,Math.round(((ptr-errors)/ptr)*100)) : 100;
-  if(accEl) accEl.textContent = followOnly ? '—' : (acc+'%');
+  if(accEl) accEl.textContent = hideStats ? '—' : (acc+'%');
 }
 function addFeedback(html,bad,soft,good){
   const d=document.createElement('div');
@@ -9447,7 +9657,7 @@ function jumpToCurrent(){
 }
 
 function appendMistake(m){
-  if(followOnly) return;
+  if(followOnly && !errorDetect) return;
   mistakesPanel.hidden = false;
   mistakeCountBadge.textContent = String(mistakes.length);
   const li = document.createElement('li');
@@ -9471,7 +9681,7 @@ btnClearMistakes.addEventListener('click', () => {
 function completeVerse(verseKey){
   if(!verseKey || completedVerses.has(verseKey)) return;
   completedVerses.add(verseKey);
-  if(followOnly) return;
+  if(followOnly && !errorDetect) return;
   const count = mistakes.filter(m => m.verse === verseKey).length;
   if(count > 0){
     const ayahNum = verseKey.split(':')[1];
@@ -9786,6 +9996,7 @@ function stopReciting(silent){
   syncFsButtons();
 }
 function pauseMic(){
+  try{ fdFlush(); }catch(_){}
   micPaused = true; recRunning = false;
   disarmSpeechKeepalive(); stopMicDiagnostic();
   if(speechRecognition){ try{ speechRecognition.stop(); }catch(e){} }
@@ -10041,7 +10252,7 @@ async function resumeRecitationSession(modeKey){
   try{
     followOnly = (modeKey === 'follow');
     localStorage.setItem('qc.followOnly', followOnly ? '1' : '0');
-    lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false; prevWordAudio = null; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear();
+    lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false; prevWordAudio = null; followSkipVerseKey = null; followSkippedInAyah = 0; followLastSkipIdx = -2; followSkipRun = 0; followSkipCountsByVerse.clear(); fdReset();
     applyMutexUI(); applyFollowOnlyUI();
     showScreen('coach'); coachLoaded = false; coachLoading = true;
     try{ await loadSurah(data.surah, true); coachLoaded = true; }
@@ -12734,7 +12945,12 @@ document.addEventListener('keydown', stopPrayerAlarm, true);
 
 function requestNotificationPermission(){
   if(!('Notification' in window)) return;
-  if(Notification.permission === 'default'){ try{ Notification.requestPermission(); }catch(e){} }
+  if(Notification.permission === 'default'){
+    try{
+      const asked = Notification.requestPermission();
+      if(asked && asked.then) asked.then(r => { if(r === 'granted' && pushSupported()) registerForPush().catch(e => console.debug('[Push] registration deferred', e)); });
+    }catch(e){}
+  }
 }
 function startPrayerAlarmScheduler(){ if(prayerAlarmTimer) return; prayerAlarmTimer = setInterval(checkPrayerAlarms, 15000); checkPrayerAlarms(); }
 function checkPrayerAlarms(){
@@ -12983,7 +13199,7 @@ async function openPrayerScreen(){
   showScreen('prayer');
   if(prayerState.lat === null){
     const ok = await useMyLocation();
-    if(!ok && prayerState.lat === null){ setPrayerLocation('Makkah, SA', 21.4225, 39.8262, true); showToast('📍 Showing Makkah times — tap ⚙️ to set your own location.', 4600); }
+    if(!ok && prayerState.lat === null){ showToast('📍 Tap ⚙️ to use your location or search a city and receive prayer reminders.', 4600); }
   }
   renderPrayerScreen(); startPrayerClock();
 }
@@ -13001,7 +13217,6 @@ function initPrayerTimes(){
   loadPrayerSettings();
   if(prayerState.lat !== null && prayerState.lng !== null) recomputePrayerTimes();
   renderPrayerScreen(); startPrayerClock(); startPrayerAlarmScheduler();
-  if(prayerState.sound !== 'mute' && Object.values(prayerState.alarms).some(Boolean)) requestNotificationPermission();
 }
 initPrayerTimes();
 
@@ -13348,17 +13563,23 @@ function urlBase64ToUint8Array(base64String){
   for(let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
   return out;
 }
-async function enableNotifications(){
-  if(!('serviceWorker' in navigator) || !('PushManager' in window)){ showToast('⚠️ Notifications are not supported in this browser.'); return; }
-  if(IS_IOS && !IS_STANDALONE){ showToast('📲 To enable notifications on iPhone, first add this app to your Home Screen from the Share menu.', 5200); return; }
+const NOTIFY_SNOOZE_KEY = 'qc.notify.snoozeUntil';
+const NOTIFY_SNOOZE_DAYS = 7;
+function pushSupported(){ return ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window); }
+function snoozeNotifyPrompt(){ try{ localStorage.setItem(NOTIFY_SNOOZE_KEY, String(Date.now() + NOTIFY_SNOOZE_DAYS * 86400000)); }catch(e){} }
+function notifyPromptSnoozed(){ try{ return Number(localStorage.getItem(NOTIFY_SNOOZE_KEY)) > Date.now(); }catch(e){ return false; } }
+/* Subscribe this device (permission must already be granted) and save it on the server. */
+let pushRegisterJob = null;
+function registerForPush(){
+  if(!pushRegisterJob) pushRegisterJob = doRegisterForPush().finally(() => { pushRegisterJob = null; });
+  return pushRegisterJob;
+}
+async function doRegisterForPush(){
   let step = 'service worker';
   try{
     let reg = await navigator.serviceWorker.getRegistration();
     if(!reg) reg = await navigator.serviceWorker.register('sw.js', { scope: './' });
     reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('service worker not ready — is sw.js deployed next to index.html?')), 8000))]);
-    step = 'permission';
-    const permission = await Notification.requestPermission();
-    if(permission !== 'granted'){ showToast('Notifications were not allowed.'); return; }
     step = 'push subscription';
     const appKey = urlBase64ToUint8Array(VAPID_PUBLIC_KEY);
     let sub = await reg.pushManager.getSubscription();
@@ -13370,9 +13591,76 @@ async function enableNotifications(){
     step = 'server (/api/subscribe)';
     const res = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({subscription:sub.toJSON(), prayerSettings:{city:prayerState.city,lat:prayerState.lat,lng:prayerState.lng,method:prayerState.method,asr:prayerState.asr,offsets:prayerState.offsets,alarms:prayerState.alarms,sound:prayerState.sound}, timezone:Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'}) });
     if(!res.ok) throw new Error('HTTP ' + res.status);
-    showToast('✅ Notifications enabled and prayer settings synchronised.');
-  }catch(err){ console.warn('[Push] failed at "' + step + '":', err); showToast('⚠️ Could not enable notifications (' + step + ': ' + ((err && err.message) || err) + ').', 6000); }
+    return await res.json().catch(() => ({}));
+  }catch(err){
+    const failure = new Error((err && err.message) || String(err));
+    failure.pushStep = step;
+    throw failure;
+  }
 }
+/* Small pop-up in the app's own style. buttons: [label, class, action] */
+function showNotifyPopup(id, title, text, buttons, onDismiss){
+  if(document.getElementById(id)) return;
+  const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = id;
+  bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true"><div class="grabber"></div><h2></h2><p></p><div style="display:flex;flex-direction:column;gap:8px"></div></div>';
+  bg.querySelector('h2').textContent = title;
+  bg.querySelector('p').textContent = text;
+  const actions = bg.querySelector('.modal > div:last-child');
+  buttons.forEach(([label, cls, action]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label;
+    b.addEventListener('click', () => { bg.remove(); if(action) action(); });
+    actions.appendChild(b);
+  });
+  bg.addEventListener('click', e => { if(e.target === bg){ bg.remove(); if(onDismiss) onDismiss(); } });
+  document.body.appendChild(bg);
+}
+function showNotifyAskPrompt(){
+  showNotifyPopup('notifyAskBg', 'Enable prayer notifications?', 'Allow notifications to receive prayer reminders and app messages.',
+    [['Enable', 'primary', () => enableNotifications()], ['Not now', 'ghost', snoozeNotifyPrompt]], snoozeNotifyPrompt);
+}
+function showNotifyBlockedNote(){
+  showNotifyPopup('notifyBlockedBg', 'Notifications are blocked', 'To allow them, open the site settings for this app in your browser, set Notifications to Allow, then reopen the app.',
+    [['OK', 'primary', snoozeNotifyPrompt]], snoozeNotifyPrompt);
+}
+function showSetLocationPrompt(){
+  showNotifyPopup('notifyLocationBg', 'Set your location to receive prayer reminders', 'Notifications are on. Prayer times are calculated from your location or city.',
+    [['Use my location', 'primary', () => useMyLocation()], ['Search city', 'ghost', () => openPrayerSettings('location')], ['Not now', 'ghost', null]]);
+}
+async function enableNotifications(){
+  if(IS_IOS && !IS_STANDALONE){ showToast('📲 To enable notifications on iPhone, first add this app to your Home Screen from the Share menu.', 5200); return; }
+  if(!pushSupported()){ showToast('⚠️ Notifications are not supported in this browser.'); return; }
+  try{
+    const permission = await Notification.requestPermission();   /* asked first, while still part of the tap */
+    if(permission === 'denied'){ showNotifyBlockedNote(); return; }
+    if(permission !== 'granted'){ snoozeNotifyPrompt(); showToast('Notifications were not allowed.'); return; }
+    const result = await registerForPush();
+    if(prayerState.lat === null || prayerState.lng === null){ showToast('✅ Notifications enabled.'); showSetLocationPrompt(); }
+    else if(result.prayerReminders === false){ showToast('⚠️ Notifications enabled, but prayer reminders were not set up (' + escapeHtml(String(result.reason || 'unknown reason')) + ').', 6000); }
+    else showToast('✅ Notifications enabled and prayer settings synchronised.');
+  }catch(err){
+    const step = (err && err.pushStep) || 'permission';
+    console.warn('[Push] failed at "' + step + '":', err);
+    showToast('⚠️ Could not enable notifications (' + step + ': ' + ((err && err.message) || err) + ').', 6000);
+  }
+}
+/* When the app opens: reconnect quietly if already allowed, otherwise ask (at most once every few days). */
+function reconnectPushQuietly(){
+  if(pushSupported() && Notification.permission === 'granted') registerForPush().catch(e => console.debug('[Push] reconnect deferred', e));
+}
+function initNotificationsOnOpen(){
+  if(!pushSupported() || (IS_IOS && !IS_STANDALONE) || !window.isSecureContext) return;
+  if(Notification.permission === 'granted'){ reconnectPushQuietly(); return; }
+  /* Wait for a quiet Home screen so the pop-up never covers reading or another pop-up. */
+  const timer = setInterval(() => {
+    if(notifyPromptSnoozed()){ clearInterval(timer); return; }
+    if(Notification.permission === 'granted'){ clearInterval(timer); reconnectPushQuietly(); return; }
+    if(document.visibilityState !== 'visible' || currentScreenName !== 'home' || viewerOpen || document.querySelector('.modal-bg')) return;
+    clearInterval(timer);
+    if(Notification.permission === 'denied') showNotifyBlockedNote(); else showNotifyAskPrompt();
+  }, 1500);
+}
+window.addEventListener('load', () => setTimeout(initNotificationsOnOpen, 2500));
+window.addEventListener('online', reconnectPushQuietly);
 hijriCard.addEventListener('click', () => openCalendarModal());
 micButton.addEventListener('click', async () => {
   if(wantMic){ stopReciting(); return; }
