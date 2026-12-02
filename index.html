@@ -1474,6 +1474,8 @@ body.listen-mode.hide-text-mode .w{color: var(--text) !important;background: tra
 .w{display:inline-block;padding:0 0.1894rem;border-radius:0.4419rem;transition:background .1s,color .1s,box-shadow .1s,transform .08s;cursor:pointer;position:relative;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y;}
 .w.pressing{background:rgba(79,140,255,.25) !important;box-shadow:0 0 0 3px rgba(79,140,255,.4);transform:scale(1.06);}
 .w.current{background:linear-gradient(180deg,#5c96ff,#3a72e6);color:#fff;box-shadow:0 0 0 3px rgba(79,140,255,.2),0 4px 12px rgba(79,140,255,.3);}
+.w.fd-waiting{animation:fdPointerBlink .72s steps(2,end) infinite;outline:2px solid var(--warn);outline-offset:3px;}
+@keyframes fdPointerBlink{50%{opacity:.22;}}
 .w.correct{color:var(--good)}
 .w.corrected{color:var(--warn)}
 .w.error{background:rgba(255,90,106,.22);color:#ff9aa4;text-decoration:underline wavy var(--bad);text-underline-offset:8px;animation:shake .32s ease;}
@@ -4065,6 +4067,59 @@ let fdAltSl = null, fdTi = 0, fdLow = false;
 let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the previous final result (window for the speech-energy check) */      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
 const FD_FLUSH_MS = 1500;
 const FD_LOOKAHEAD = 6;
+let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], fdRecoveryTimer = null;
+function fdClearRecoveryTimer(){ if(fdRecoveryTimer){ clearTimeout(fdRecoveryTimer); fdRecoveryTimer = null; } }
+function fdSetWaiting(on){
+  if(lastCurrentEl) lastCurrentEl.classList.toggle('fd-waiting', !!on);
+  if(on && words[ptr] && words[ptr].el) words[ptr].el.classList.add('fd-waiting');
+}
+function fdEnterRecovery(){
+  if(!followOnly || !errorDetect || fdRecovery) return;
+  fdRecovery = { start: Math.max(0, Math.min(fdLastGoodPtr, words.length)), first: null };
+  fdCand = null; fdWrongStreak = 0; fdWrongMarks = [];
+  ptr = fdRecovery.start; updateCurrent(); fdSetWaiting(true);
+  fdClearRecoveryTimer();
+  fdRecoveryTimer = setTimeout(() => {
+    if(!fdRecovery || !wantMic) return;
+    fdRecovery = null; fdSetWaiting(false); fdClearRecoveryTimer();
+    addFeedback('⏹️ No correction heard for 10 seconds. Recitation ended.', false, true);
+    stopReciting(true);
+    setStatus('Recitation ended','idle','Tap Start reciting to begin again');
+  }, 10000);
+}
+function fdRemoveUncertainMarks(){
+  for(const m of fdWrongMarks){
+    const w = words[m.wordIndex];
+    if(w && w.el){ w.el.classList.remove('error','skipped','corrected','warned'); }
+    const li = Array.from(mistakesList.children).find(el => el.querySelector('.idx') && el.querySelector('.idx').textContent === String(m.mistake.idx));
+    if(li) li.remove();
+    const ix = mistakes.indexOf(m.mistake); if(ix >= 0) mistakes.splice(ix,1);
+    errors = Math.max(0, errors - 1);
+  }
+  mistakeCountBadge.textContent = String(mistakes.length);
+  mistakesPanel.hidden = mistakes.length === 0;
+  scheduleHUD();
+}
+function fdTryRecoveryToken(f){
+  if(!fdRecovery) return false;
+  if(!f || !f.h || ptr >= words.length) return true;
+  const matches = (idx) => idx < words.length && (fdM(f, idx) || fdAltHit(idx));
+  if(fdRecovery.first === null){
+    if(matches(ptr)){ fdRecovery.first = ptr; fdRecovery.firstFeat = f; }
+    return true;
+  }
+  if(matches(fdRecovery.first + 1)){
+    const start = fdRecovery.first;
+    fdRecovery = null; fdClearRecoveryTimer(); fdSetWaiting(false);
+    fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = start;
+    commitCorrect(start, null); commitCorrect(start + 1, null);
+    fdLastGoodPtr = start + 2;
+    ptr = start; fdAdvance(2);
+    return true;
+  }
+  fdRecovery.first = matches(ptr) ? ptr : null;
+  return true;
+}
 let hideText     = localStorage.getItem('qc.hideText') === '1';
 let revealAllText = false;
 let theme        = localStorage.getItem('qc.theme') || 'dark';
@@ -8271,7 +8326,7 @@ function fdPseudo(n){
   }
   return { norm: norm, phon: phon, phonLoose: phonLoose, n: used };
 }
-function fdAdvance(n){ advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
+function fdAdvance(n){ if(fdRecovery) return; advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
 function fdPlain(i){ const w = words[i]; return w ? '“' + w.raw.replace(TASHKEEL, '') + '”' : ''; }
 function fdReasonText(kind, heard, i, resume){
   const here = fdPlain(i);
@@ -8321,7 +8376,14 @@ function fdFlag(i, kind, heardRaw, resume){
   c.remove('current','correct','corrected','model','located','warned');
   c.add(kind === 'wrong' ? 'error' : 'skipped');
   if(hideText) c.add('revealed');
+  const before = mistakes.length;
   fdRecord(w, kind, heardRaw, resume);
+  if(followOnly && errorDetect){
+    const m = mistakes[before];
+    if(m) fdWrongMarks.push({ wordIndex: i, mistake: m });
+    fdWrongStreak++;
+    if(fdWrongStreak >= 3){ fdRemoveUncertainMarks(); fdEnterRecovery(); }
+  }
 }
 function fdFresh(f){
   if(ptr >= words.length) return;
@@ -8378,12 +8440,13 @@ function fdResolve(f){
   for(let kk = 1; kk <= 3 && ptr + kk < words.length; kk++){       /* held word was the wrong reading of this word */
     if(f.h.length < 3 && kk > 1) break;
     if(fdM(f, ptr + kk)){
-      fdFlag(ptr, 'wrong', c.f.raw);
-      for(let q = 1; q < kk; q++) fdSkipOrPass(ptr + q, ptr + kk, ptr + kk);
+      fdFlag(ptr, 'wrong', c.f.raw); if(fdRecovery) return;
+      for(let q = 1; q < kk; q++){ fdSkipOrPass(ptr + q, ptr + kk, ptr + kk); if(fdRecovery) return; }
       commitCorrect(ptr + kk, null); fdAdvance(kk + 1); fdCand = null; return;
     }
   }
   fdFlag(ptr, 'wrong', c.f.raw);                                   /* still no match: mark it, move on, keep listening */
+  if(fdRecovery) return;
   fdCand = null; fdAdvance(1);
   if(ptr >= words.length) return;
   if(words[ptr].isMuqattaat){ fdBypass = true; try{ gradeFollowFast([f.raw], 0); } finally { fdBypass = false; } return; }
@@ -8402,7 +8465,7 @@ function fdArmFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
 }
-function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; }
+function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
 function gradeFollowDetect(tokens, startIdx){
   const start = startIdx || 0;
   let used = 0;
@@ -8417,6 +8480,7 @@ function gradeFollowDetect(tokens, startIdx){
     }
     const f = fdFeat(raw);
     if(!f.h) continue;
+    if(fdTryRecoveryToken(f)){ used++; continue; }
     fdTi = ti;
     if(ptr > 0 && f.h.length >= 3 && fdM(f, ptr - 1) && !fdM(f, ptr)) continue;   /* repeating the last word = self-correction */
     if(fdCand) fdResolve(f); else fdFresh(f);
@@ -9816,6 +9880,7 @@ function updateCurrent(){
   const el=words[ptr].el;
   el.classList.add('current');
   lastCurrentEl = el;
+  if(fdRecovery) el.classList.add('fd-waiting');
 }
 function jumpToCurrent(){
   const el = words[ptr] && words[ptr].el; if(!el) return;
@@ -9886,6 +9951,7 @@ function advancePast(n){
 }
 function commitCorrect(i, seg){
   const w = words[i]; if(!w) return;
+  if(followOnly && errorDetect && !fdRecovery){ if(i === ptr) fdLastGoodPtr = Math.max(fdLastGoodPtr, i + 1); fdWrongStreak = 0; fdWrongMarks = []; }
   if (seg) w.audio = seg;
   const warned = w.el.classList.contains('warned');
   const baseCls = (hideText && followOnly) ? 'w revealed' : 'w correct';
@@ -9893,6 +9959,7 @@ function commitCorrect(i, seg){
   maybeExplainRules(w);
 }
 function commitManyCorrect(start, end, seg){
+  if(followOnly && errorDetect && !fdRecovery){ if(start === ptr) fdLastGoodPtr = Math.max(fdLastGoodPtr, end); fdWrongStreak = 0; fdWrongMarks = []; }
   const toReveal = hideText && followOnly;
   const stop = Math.min(end, words.length);
   const baseCls = toReveal ? 'w revealed' : 'w correct';
@@ -10153,6 +10220,7 @@ function stopReciting(silent){
   disarmSpeechKeepalive();
   clearSilenceTimer();
   cancelFollowPinTimer();
+  fdClearRecoveryTimer(); fdRecovery = null; fdSetWaiting(false);
   stopMicDiagnostic();
   resetSpeechPipeline();
   abortCoachSpeechRecognition();
@@ -14064,6 +14132,7 @@ function openCoachInfoModal(){
     '</ul></div>' +
     '<div class="feature"><h3><span class="fnum">3</span> 🔍 Follow with Error detect</h3><ul>' +
       '<li>Marks the words you got wrong while you keep reciting. It never stops listening.</li>' +
+      '<li>When the pointer blinks, it is waiting for you to continue reciting.</li>' +
       '<li><b>Red</b> — a different word was heard.</li>' +
       '<li><b>Amber with a line through it</b> — the word was not heard, so it may have been skipped.</li>' +
       '<li><b>Extra word</b> — an extra word was heard. It is added to the mistakes list.</li>' +
