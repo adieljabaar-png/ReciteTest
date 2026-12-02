@@ -617,6 +617,32 @@ display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
 .pt-text small{font-size:.72rem;color:var(--muted);font-weight:600;}
 .pt-chev{font-size:1rem;color:var(--muted);transition:transform .2s;flex-shrink:0;}
 .progress-section.open .pt-chev{transform:rotate(180deg);}
+/* Coach Menu (Info / Progress / History) */
+.coach-menu{position:relative;flex-shrink:0;}
+.coach-menu .cm-chev{font-size:.7rem;margin-left:0.3157rem;display:inline-block;transition:transform .2s;}
+.coach-menu.open .cm-chev{transform:rotate(180deg);}
+#coachMenuList.coach-menu-list{left:0;right:auto;min-width:15.5rem;width:max-content;max-width:calc(100vw - 2rem);z-index:120;}
+.cm-progress .pt-chev{font-size:.8rem;margin-left:0.1263rem;transition:transform .2s;color:var(--muted);}
+.cm-progress.open .pt-chev{transform:rotate(180deg);}
+.cm-sub{margin:0 0 0.2525rem 1.3rem;padding-left:0.5rem;border-left:2px solid rgba(79,140,255,.25);}
+.cm-sub .progress-item{padding:0.5556rem 0.7576rem;}
+/* History panel */
+.hist-modal .hist-note{color:var(--muted);font-size:.78rem;line-height:1.55;margin:0 0 0.6313rem;}
+.hist-list{display:flex;flex-direction:column;gap:0.5051rem;min-height:6rem;}
+.hist-empty{color:var(--muted);font-size:.84rem;text-align:center;padding:1.6rem 0.8rem;line-height:1.6;}
+.hist-row{background:rgba(79,140,255,.06);border:1px solid rgba(79,140,255,.22);border-radius:0.8207rem;padding:0.6944rem 0.8207rem;}
+.hist-top{display:flex;align-items:center;gap:0.6313rem;}
+.hist-num{min-width:1.7rem;text-align:center;font-size:.72rem;font-weight:800;color:var(--muted);}
+.hist-en{flex:1;min-width:0;font-weight:700;font-size:.9rem;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hist-ar{font-family:'Amiri','Amiri Quran',serif;font-size:1.15rem;color:#9dc0ff;white-space:nowrap;}
+.hist-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0.3788rem;margin-top:0.5682rem;text-align:center;}
+.hist-stat b{display:block;font-size:1rem;font-weight:800;color:var(--text);}
+.hist-stat b.good{color:var(--good);} .hist-stat b.warn{color:var(--warn);} .hist-stat b.bad{color:var(--bad);}
+.hist-stat small{font-size:.6rem;color:var(--muted);font-weight:700;letter-spacing:.05em;text-transform:uppercase;}
+.hist-bar{height:0.2778rem;border-radius:6.25rem;background:rgba(255,255,255,.08);margin-top:0.5051rem;overflow:hidden;}
+.hist-bar > i{display:block;height:100%;background:var(--accent);border-radius:6.25rem;}
+.hist-date{font-size:.64rem;color:var(--muted);margin-top:0.3788rem;text-align:right;}
+body.light-mode .hist-bar{background:rgba(0,0,0,.08);}
 .progress-menu{
 position:absolute;top:calc(100% + 6px);left:0;right:0;
 background:linear-gradient(180deg,var(--panel-2),var(--panel));
@@ -3133,8 +3159,37 @@ body.light-mode .share-arabic{color:#1a2233;}
 <div class="app screen" id="screenCoach" hidden="">
   <header>
     <button id="btnBackHome" class="back-pill" aria-label="Back to home">Back</button>
+    <div class="coach-menu" id="coachMenu">
+      <button id="btnInfo" class="back-pill" type="button" aria-label="Menu" aria-haspopup="menu" aria-expanded="false">Menu <span class="cm-chev" aria-hidden="true">▾</span></button>
+      <div class="progress-menu coach-menu-list" id="coachMenuList" role="menu" hidden="">
+        <button class="progress-item" id="cmInfo" type="button" role="menuitem">
+          <span class="pi-icon">ℹ️</span>
+          <span class="pi-text"><strong>Info</strong><small>How the coach works</small></span>
+        </button>
+        <div class="cm-progress" id="progressSection">
+          <button class="progress-item" id="progressTrigger" type="button" role="menuitem" aria-haspopup="true" aria-expanded="false">
+            <span class="pi-icon">📍</span>
+            <span class="pi-text"><strong>Progress</strong><small>Resume where you stopped</small></span>
+            <span class="pt-chev">▾</span>
+          </button>
+          <div class="cm-sub" id="progressMenu" hidden="">
+            <button class="progress-item" id="progressFollow" type="button" role="menuitem">
+              <span class="pi-icon">👂</span>
+              <span class="pi-text"><strong>Follow</strong><small id="progressFollowSub">No saved session</small></span>
+            </button>
+            <button class="progress-item" id="progressTajweed" type="button" role="menuitem">
+              <span class="pi-icon">🎵</span>
+              <span class="pi-text"><strong>Tajweed</strong><small id="progressTajweedSub">No saved session</small></span>
+            </button>
+          </div>
+        </div>
+        <button class="progress-item" id="cmHistory" type="button" role="menuitem">
+          <span class="pi-icon">📈</span>
+          <span class="pi-text"><strong>History</strong><small>Follow (Error detect) &amp; Tajweed</small></span>
+        </button>
+      </div>
+    </div>
     <span class="coach-title">Quran Recitation Coach</span>
-    <button id="btnInfo" class="back-pill" aria-label="About the Recitation Coach">Info</button>
     <button id="btnTheme" class="iconbtn" aria-label="Toggle theme">🌙</button>
   </header>
   <div id="support" class="warnbox" hidden=""></div>
@@ -3164,25 +3219,6 @@ body.light-mode .share-arabic{color:#1a2233;}
   <div class="toggles hide-immersive">
     <button class="toggle mode-pill active" id="modeFollowBtn" type="button" data-mode="follow" aria-pressed="true">Follow</button>
     <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
-    <div class="progress-section" id="progressSection">
-    <button class="progress-trigger" id="progressTrigger" type="button" aria-expanded="false" aria-haspopup="menu">
-  <span class="pt-text">
-    <strong>Progress</strong>
-    <small style="display:none;">Resume</small>
-  </span>
-  <span class="pt-chev">▾</span>
-</button>
-      <div class="progress-menu" id="progressMenu" role="menu" hidden="">
-        <button class="progress-item" id="progressFollow" type="button" role="menuitem">
-          <span class="pi-icon">👂</span>
-          <span class="pi-text"><strong>Follow</strong><small id="progressFollowSub">No saved session</small></span>
-        </button>
-        <button class="progress-item" id="progressTajweed" type="button" role="menuitem">
-          <span class="pi-icon">🎵</span>
-          <span class="pi-text"><strong>Tajweed</strong><small id="progressTajweedSub">No saved session</small></span>
-        </button>
-      </div>
-    </div>
 <div id="tajweedNotice" class="tajweed-notice" hidden="">
   <b>Limited Tajweed mode:</b> This device doesn't expose the Speech
   Recognition features needed for full Tajweed rule detection, so only
@@ -3820,7 +3856,7 @@ function fallbackFromOnDevice(){
   try{
     speechRecognition = createSpeechRecognition(false, true);
     if(!speechRecognition) return false;
-    speechRecognition.maxAlternatives = followOnly ? 3 : 6;
+    speechRecognition.maxAlternatives = followOnly ? (errorDetect ? 5 : 3) : 6;
     speechStarting = true; speechRecognition.start();
     recRunning = true; lastResultAt = performance.now();
     armSpeechKeepalive();
@@ -4024,6 +4060,8 @@ let followOnly   = localStorage.getItem('qc.followOnly') !== '0';
 /* Error detect (Follow add-on): words only (wrong / skipped / extra), never tajweed, never stops listening. */
 let errorDetect  = localStorage.getItem('qc.errorDetect') === '1';
 let fdBypass = false, fdCand = null, fdExtras = 0, fdFlushTimer = null;
+const fdSens = 2;   /* single setting: relaxed. Fewer false red words; a rare real slip may pass. */
+let fdAltSl = null, fdTi = 0, fdLow = false;      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
 const FD_FLUSH_MS = 1500;
 const FD_LOOKAHEAD = 6;
 let hideText     = localStorage.getItem('qc.hideText') === '1';
@@ -7586,7 +7624,14 @@ async function runSpeechResultProcessing(snap) {
       const newToks = toks.slice(already);
       if (!newToks.length) continue;
       recPush(newToks);
-      let used = await grade(recTokens, recCursor);
+      if (errorDetect && followOnly) {
+        /* Error detect: the other hypotheses of this result are used as benefit of the doubt, and a low-confidence result is judged more gently. */
+        fdAltSl = alternatives.map(a => (a.transcript || '').trim().split(/\s+/).filter(Boolean).slice(already)).filter(a => a.length);
+        const bc = (typeof bestAlt.confidence === 'number') ? bestAlt.confidence : 0;
+        fdLow = bc > 0 && bc < 0.8;
+      }
+      let used;
+      try { used = await grade(recTokens, recCursor); } finally { fdAltSl = null; fdLow = false; }
       recCursor = Math.min(recCursor + used, recTokens.length);
       if (recCursor >= recTokens.length) { recTokens.length = 0; recCursor = 0; }
       /* FOLLOW ONLY (4): best transcript advanced nothing — grade the
@@ -7622,7 +7667,7 @@ async function runSpeechResultProcessing(snap) {
       let stable = 0;
       const stableLim = Math.min(prevToks.length, toks.length);
       while (stable < stableLim && normArCached(prevToks[stable]) === normArCached(toks[stable])) stable++;
-      const canCommitInterim = (bestConf === 0 || bestConf >= floor) && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat);
+      const canCommitInterim = !errorDetect && (bestConf === 0 || bestConf >= floor) && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat);
       if (canCommitInterim) {
         const already = interimProgress.get(i) || 0;
         const safeEnd = Math.max(already, stable);
@@ -8121,6 +8166,18 @@ function fdSilentVariant(w){
   if(w.raw !== undefined) w._fdSil = v;
   return v;
 }
+function fdLvl(){ return 2; }
+function fdAltHit(i){                                              /* does another hypothesis, at about this position, match word i? */
+  if(!fdAltSl) return false;
+  const w = words[i]; if(!w || w.isMuqattaat) return false;
+  for(const a of fdAltSl){
+    for(let k = Math.max(0, fdTi - 1); k <= Math.min(a.length - 1, fdTi + 1); k++){
+      const f = fdFeat(a[k]);
+      if(f.h && fdMatch(f.h, f.hp, f.hl, w)) return true;
+    }
+  }
+  return false;
+}
 function fdMatch(h, hp, hl, w){
   if(fdMatchCore(h, hp, hl, w)) return true;
   const v = fdSilentVariant(w);
@@ -8136,12 +8193,13 @@ function fdMatchCore(h, hp, hl, w, strict){
     const x = al ? h.slice(2) : h, y = bl ? b.slice(2) : b;
     if(x.length >= 3 && (x === y || phonNormLooseAr(x) === phonNormLooseAr(y))) return true;
   }
+  const lvl = fdLvl();                                           /* 0 strict, 1 balanced, 2 relaxed */
   const L = Math.max(h.length, b.length);
   if(L <= 3) return false;                                       /* short words: exact or sound-alike only */
   if(Math.abs(h.length - b.length) > 2) return false;
-  if(L === 4) return !strict && lev(h, b) <= 1;
-  const tol = L >= 9 ? 2 : 1;
-  return lev(h, b) <= tol || (L >= 6 && lev(hl, w.phonLoose) <= 1);
+  if(L === 4) return (!strict || lvl >= 2) && lev(h, b) <= 1;
+  const tol = (L >= 9 || (lvl >= 2 && L >= 7)) ? 2 : 1;
+  return lev(h, b) <= tol || (L >= (lvl >= 1 ? 5 : 6) && lev(hl, w.phonLoose) <= 1);
 }
 function fdFeat(raw){ return { raw: raw, h: normArCached(raw), hp: phonArCached(raw), hl: phonLooseArCached(raw) }; }
 function fdM(f, i){ const w = words[i]; return !!w && !w.isMuqattaat && fdMatch(f.h, f.hp, f.hl, w); }
@@ -8173,7 +8231,7 @@ function fdFlag(i, kind, heardRaw){
 function fdFresh(f){
   if(ptr >= words.length) return;
   const w = words[ptr];
-  if(fdM(f, ptr)){ commitCorrect(ptr, null); fdAdvance(1); return; }
+  if(fdM(f, ptr) || fdAltHit(ptr)){ commitCorrect(ptr, null); fdAdvance(1); return; }
   if(f.h.length > w.norm.length){                                 /* one token = 2-3 words run together */
     for(let n = 2; n <= 3; n++){
       const p = fdPseudo(n);
@@ -8251,6 +8309,7 @@ function gradeFollowDetect(tokens, startIdx){
     }
     const f = fdFeat(raw);
     if(!f.h) continue;
+    fdTi = ti;
     if(ptr > 0 && f.h.length >= 3 && fdM(f, ptr - 1) && !fdM(f, ptr)) continue;   /* repeating the last word = self-correction */
     if(fdCand) fdResolve(f); else fdFresh(f);
   }
@@ -8889,7 +8948,7 @@ function retrySpeechWithoutPhrases(){
   try{
     speechRecognition = createSpeechRecognition(true);
     if(!speechRecognition) return false;
-    speechRecognition.maxAlternatives = followOnly ? 3 : 6;
+    speechRecognition.maxAlternatives = followOnly ? (errorDetect ? 5 : 3) : 6;
     try{ speechRecognition.start(); }catch(_){ return false; }
     recRunning = true;
     lastResultAt = performance.now();
@@ -9407,7 +9466,7 @@ if(chkErrorDetect){ chkErrorDetect.addEventListener('change', () => {
   mistakesList.innerHTML = ''; mistakeCountBadge.textContent = '0'; mistakesPanel.hidden = true;
   words.forEach(w => { w.el.classList.remove('error','skipped'); });
   /* new recogniser settings (no phrase hints) apply on the next recogniser start */
-  if(wantMic && speechRecognition){ try{ const o = speechRecognition; o.onstart = null; o.onresult = null; o.onerror = null; o.onend = null; o.__dead = true; o.abort(); }catch(_){} speechRecognition = null; try{ speechRecognition = createSpeechRecognition(); if(speechRecognition){ speechRecognition.maxAlternatives = followOnly ? 3 : 6; speechStarting = true; speechRecognition.start(); } }catch(_){ speechStarting = false; } }
+  if(wantMic && speechRecognition){ try{ const o = speechRecognition; o.onstart = null; o.onresult = null; o.onerror = null; o.onend = null; o.__dead = true; o.abort(); }catch(_){} speechRecognition = null; try{ speechRecognition = createSpeechRecognition(); if(speechRecognition){ speechRecognition.maxAlternatives = followOnly ? (errorDetect ? 5 : 3) : 6; speechStarting = true; speechRecognition.start(); } }catch(_){ speechStarting = false; } }
   updateHUD();
   addFeedback(errorDetect ? '🔍 <b>Error detect</b> on — wrong, skipped and extra words are marked. Words only, no tajweed. Listening never stops.' : 'Error detect off.', false, true);
 }); }
@@ -9671,6 +9730,7 @@ function appendMistake(m){
   li.innerHTML = '<span class="idx">' + m.idx + '</span>' + kindBadge + '<span class="correct">' + escapeHtml(m.correct) + '</span>' + heardPart + '<span class="meta">' + ayahLabel + '</span>';
   mistakesList.appendChild(li);
   mistakesList.scrollTop = mistakesList.scrollHeight;
+  try{ scheduleSaveProgress(); }catch(_){}
 }
 btnClearMistakes.addEventListener('click', () => {
   mistakes = []; mistakeCounter = 0;
@@ -9919,7 +9979,7 @@ async function startReciting(){
   try{
     speechRecognition = createSpeechRecognition();
     if(!speechRecognition){ addFeedback('⚠️ Could not create speech recognizer.', true); wantMic = false; releaseMicStream(); setMicButton(); return; }
-    speechRecognition.maxAlternatives = followOnly ? 3 : 6;
+    speechRecognition.maxAlternatives = followOnly ? (errorDetect ? 5 : 3) : 6;
     if(speechStarting){}
     else { try{ speechStarting = true; speechRecognition.start(); }catch(e){ speechStarting = false; if(!e || e.name !== 'InvalidStateError') throw e; } }
     recRunning = true; lastResultAt = performance.now(); sessionHadResult = false;
@@ -10220,6 +10280,7 @@ function loadSavedProgress(key){
 function saveProgressNow(){
   if(suppressProgressSave) return;
   if(!words.length) return;
+  try{ histNote(); }catch(_){}
   const key = followOnly ? 'follow' : 'tajweed';
   const idx = Math.min(Math.max(0, ptr), words.length - 1);
   const w = words[idx]; if(!w) return;
@@ -10244,6 +10305,136 @@ function refreshProgressMenu(){
   const fmt = d => d ? ('Surah ' + d.surah + ' · ' + (d.ayah === 0 ? 'Bismillah' : ('ayah ' + d.ayah))) : 'No saved session';
   if(progressFollowSub) progressFollowSub.textContent = fmt(f);
   if(progressTajweedSub) progressTajweedSub.textContent = fmt(t);
+}
+/* ═══ HISTORY — latest result per surah for Follow (Error detect) and Tajweed ═══
+   Stored on this device only (localStorage 'qc.history.v1'). Progress = completed ayahs of the surah.
+   Mistakes = the coach's own mistake count. Accuracy = (words passed - mistakes) / words passed.
+   A new attempt (pointer back near the start) replaces that surah's row; resuming continues it. */
+const HIST_KEY = 'qc.history.v1';
+const histRun = Object.create(null);
+let histChaptersBusy = false, histChaptersFailedAt = 0;
+function histKeyNow(){ return followOnly ? (errorDetect ? 'follow' : null) : 'tajweed'; }
+function histLoad(){
+  try{
+    const d = JSON.parse(localStorage.getItem(HIST_KEY) || 'null');
+    if(d && typeof d === 'object') return { follow: (d.follow && typeof d.follow === 'object') ? d.follow : {}, tajweed: (d.tajweed && typeof d.tajweed === 'object') ? d.tajweed : {} };
+  }catch(_){}
+  return { follow: {}, tajweed: {} };
+}
+function histStore(d){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(d)); }catch(_){} }
+function histSurahInfo(s){
+  let en = '', ar = '', n = 0;
+  if(chaptersCache){ const c = chaptersCache.find(x => x.number === s); if(c){ en = c.englishName || ''; ar = c.name || ''; n = c.numberOfAyahs || 0; } }
+  if((!n || !en) && surahMeta && surahMeta.number === s){ en = en || surahMeta.englishName || ''; ar = ar || surahMeta.name || ''; n = n || surahMeta.numberOfAyahs || 0; }
+  return { en: en, ar: ar, n: n };
+}
+function histNeedChapters(){
+  if(chaptersCache || histChaptersBusy || (Date.now() - histChaptersFailedAt) < 30000) return;
+  histChaptersBusy = true;
+  ensureChapters().then(() => { histChaptersBusy = false; try{ histNote(); }catch(_){} }).catch(() => { histChaptersBusy = false; histChaptersFailedAt = Date.now(); });
+}
+function histNote(){
+  const hk = histKeyNow();
+  if(!hk || !words.length || ptr <= 0) return;
+  const upto = Math.min(ptr, words.length);
+  const per = new Map();
+  for(let i = 0; i < upto; i++){
+    const w = words[i]; if(!w || !w.surah) continue;
+    let g = per.get(w.surah); if(!g){ g = { w: 0, ayah: 0 }; per.set(w.surah, g); }
+    g.w++;
+    const endsVerse = (i + 1 < words.length) ? (words[i + 1].verse !== w.verse) : true;
+    if(endsVerse && w.ayah >= 1 && w.ayah > g.ayah) g.ayah = w.ayah;
+  }
+  let store = null, changed = false;
+  per.forEach((g, s) => {
+    const info = histSurahInfo(s);
+    if(!info.n){ histNeedChapters(); return; }
+    if(!store) store = histLoad();
+    const rec = store[hk][s];
+    let computed = 0;
+    for(let k = 0; k < mistakes.length; k++){
+      const m = mistakes[k];
+      if(m && m.severity !== 'yellow' && m.verse && String(m.verse).split(':')[0] === String(s)) computed++;
+    }
+    const rk = hk + ':' + s;
+    let st = histRun[rk];
+    if(!st) st = histRun[rk] = { base: rec ? (rec.m | 0) : 0, last: 0, lastW: rec ? (rec.w | 0) : 0 };
+    let fresh = false;
+    if(g.w < st.lastW - 3){ st.base = 0; st.last = 0; fresh = true; }           // new attempt at this surah
+    else if(computed < st.last){ st.base += st.last - computed; }                // list was cleared: keep what was counted
+    st.last = computed; st.lastW = g.w;
+    const keep = (!fresh && rec) ? rec : null;
+    const next = {
+      s: s, en: info.en, ar: info.ar, n: info.n,
+      a: Math.min(info.n, Math.max(g.ayah, keep ? (keep.a | 0) : 0)),
+      w: Math.max(g.w, keep ? (keep.w | 0) : 0),
+      m: st.base + computed,
+      ts: Date.now()
+    };
+    store[hk][s] = next; changed = true;
+  });
+  if(changed) histStore(store);
+}
+function histDateLabel(ts){
+  try{
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }catch(_){ return ''; }
+}
+function histRowsHtml(key){
+  const store = histLoad();
+  const rows = Object.keys(store[key]).map(k => store[key][k]).filter(r => r && typeof r.s === 'number' && r.n > 0).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+  if(!rows.length){
+    return '<div class="hist-empty">' + (key === 'follow'
+      ? 'No Follow history yet.<br>Turn on <b>Error detect</b> in Follow mode and recite a surah.'
+      : 'No Tajweed history yet.<br>Recite a surah in Tajweed mode.') + '</div>';
+  }
+  return rows.map(r => {
+    const pct = Math.max(0, Math.min(100, Math.round((r.a / r.n) * 100)));
+    const acc = r.w > 0 ? Math.max(0, Math.min(100, Math.round(((r.w - r.m) / r.w) * 100))) : 100;
+    const accCls = acc >= 90 ? 'good' : (acc >= 75 ? 'warn' : 'bad');
+    return '<div class="hist-row">' +
+      '<div class="hist-top"><span class="hist-num">' + r.s + '</span><span class="hist-en">' + escapeHtml(r.en || ('Surah ' + r.s)) + '</span>' + (r.ar ? '<span class="hist-ar">' + escapeHtml(r.ar) + '</span>' : '') + '</div>' +
+      '<div class="hist-stats">' +
+        '<div class="hist-stat"><b>' + pct + '%</b><small>Progress</small></div>' +
+        '<div class="hist-stat"><b>' + (r.m | 0) + '</b><small>Mistakes</small></div>' +
+        '<div class="hist-stat"><b class="' + accCls + '">' + acc + '%</b><small>Accuracy</small></div>' +
+      '</div>' +
+      '<div class="hist-bar"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="hist-date">' + escapeHtml(histDateLabel(r.ts)) + '</div>' +
+    '</div>';
+  }).join('');
+}
+function openCoachHistoryModal(){
+  try{ histNote(); }catch(_){}
+  let current = followOnly ? 'follow' : 'tajweed';
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal info-modal hist-modal">' +
+    '<div class="grabber"></div>' +
+    '<h2>📈 History</h2>' +
+    '<p class="hist-note">Your latest result for each surah you have recited. Progress counts completed ayahs. Follow is recorded only while <b>Error detect</b> is on. Stored on this device only.</p>' +
+    '<div class="ps-tabs" role="tablist">' +
+      '<button class="ps-tab" type="button" role="tab" data-k="follow">👂 Follow (Error detect)</button>' +
+      '<button class="ps-tab" type="button" role="tab" data-k="tajweed">🎵 Tajweed</button>' +
+    '</div>' +
+    '<div class="hist-list" id="histList"></div>' +
+    '<div class="btn-group"><button class="primary" id="histClose" type="button">Close</button></div>' +
+  '</div>';
+  document.body.appendChild(bg);
+  const listEl = bg.querySelector('#histList');
+  const tabs = Array.prototype.slice.call(bg.querySelectorAll('.ps-tab'));
+  const render = () => {
+    tabs.forEach(t => { const on = t.getAttribute('data-k') === current; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    listEl.innerHTML = histRowsHtml(current);
+  };
+  tabs.forEach(t => t.addEventListener('click', () => { current = t.getAttribute('data-k'); render(); }));
+  const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = (e) => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  bg.addEventListener('click', e => { if(e.target === bg) close(); });
+  bg.querySelector('#histClose').addEventListener('click', close);
+  render();
 }
 async function resumeRecitationSession(modeKey){
   const data = loadSavedProgress(modeKey);
@@ -13485,13 +13676,25 @@ function openCopyrightModal(){
   document.addEventListener('click', (e) => { if(textTranslationMenu.hidden) return; if(textTranslationDropdown.contains(e.target)) return; closeTextTranslationMenu(); });
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !textTranslationMenu.hidden){ closeTextTranslationMenu(); } });
 })();
-(function wireProgressMenu(){
-  if(!progressTrigger || !progressMenu) return;
-  const closeMenu = () => { progressMenu.hidden = true; progressSection.classList.remove('open'); progressTrigger.setAttribute('aria-expanded', 'false'); };
-  const openMenu = () => { refreshProgressMenu(); progressMenu.hidden = false; progressSection.classList.add('open'); progressTrigger.setAttribute('aria-expanded', 'true'); };
-  progressTrigger.addEventListener('click', (e) => { e.stopPropagation(); if(progressMenu.hidden) openMenu(); else closeMenu(); });
-  document.addEventListener('click', (e) => { if(progressMenu.hidden) return; if(progressSection.contains(e.target)) return; closeMenu(); });
-  document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !progressMenu.hidden) closeMenu(); });
+(function wireCoachMenu(){
+  const wrap = document.getElementById('coachMenu');
+  const list = document.getElementById('coachMenuList');
+  const cmInfo = document.getElementById('cmInfo');
+  const cmHistory = document.getElementById('cmHistory');
+  if(!wrap || !list || !infoBtn || !progressTrigger || !progressMenu) return;
+  const closeSub = () => { progressMenu.hidden = true; progressSection.classList.remove('open'); progressTrigger.setAttribute('aria-expanded', 'false'); };
+  const closeMenu = () => { list.hidden = true; wrap.classList.remove('open'); infoBtn.setAttribute('aria-expanded', 'false'); closeSub(); };
+  const openMenu = () => { list.hidden = false; wrap.classList.add('open'); infoBtn.setAttribute('aria-expanded', 'true'); };
+  infoBtn.addEventListener('click', (e) => { e.stopPropagation(); if(list.hidden) openMenu(); else closeMenu(); });
+  document.addEventListener('click', (e) => { if(list.hidden) return; if(wrap.contains(e.target)) return; closeMenu(); });
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !list.hidden){ closeMenu(); try{ infoBtn.focus(); }catch(_){} } });
+  cmInfo.addEventListener('click', () => { closeMenu(); openCoachInfoModal(); });
+  cmHistory.addEventListener('click', () => { closeMenu(); openCoachHistoryModal(); });
+  progressTrigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if(progressMenu.hidden){ refreshProgressMenu(); progressMenu.hidden = false; progressSection.classList.add('open'); progressTrigger.setAttribute('aria-expanded', 'true'); }
+    else closeSub();
+  });
   progressFollow.addEventListener('click', () => { closeMenu(); resumeRecitationSession('follow'); });
   progressTajweed.addEventListener('click', () => { closeMenu(); resumeRecitationSession('tajweed'); });
 })();
@@ -13824,7 +14027,7 @@ function openInfoModal(){
     setTimeout(() => location.reload(), 400);
   });
 }
-if(infoBtn) infoBtn.addEventListener('click', openCoachInfoModal);
+/* The header button is now the Menu; Info opens from the dropdown (see wireCoachMenu). */
 
 async function shareApp(){
   const url = location.href.split('#')[0];
