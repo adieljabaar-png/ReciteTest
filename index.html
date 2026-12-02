@@ -1373,9 +1373,10 @@ body.light-mode .toggle.hide-text.active{background:rgba(198,138,0,.12);border-c
 body.light-mode .toggle.ondevice-chip{color:#1a3f8f}
 body.light-mode .toggle.ondevice-chip[data-state="ready"]{color:#0d6b43}
 .toggles{display:flex;gap:0.4419rem;flex-wrap:wrap;padding-bottom:0.1894rem}
-.follow-option-stack{display:flex;flex-direction:column;align-items:stretch;gap:0.25rem;}
+.follow-option-stack{display:inline-flex;flex-direction:row;align-items:center;gap:0.25rem;flex:0 0 auto;}
 .follow-option-stack[hidden],.follow-option-stack .toggle[hidden]{display:none!important;}
-.follow-option-stack .toggle{min-height:2.2rem;padding:.35rem .65rem;}
+.follow-option-stack .toggle{font-size:.525rem;min-height:1.54rem;padding:.245rem .455rem;gap:.265rem;}
+.follow-option-stack .toggle input{width:.707rem;height:.707rem;}
 .error-detect-notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;z-index:100000;background:#111827;color:#fff;border:1px solid rgba(79,140,255,.7);border-radius:10px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:.88rem;line-height:1.45;text-align:center;}
 .error-detect-notice[hidden]{display:none!important;}
 .barwrap{height:0.3157rem;background:#0b101b;border-radius:6.25rem;overflow:hidden;border:1px solid var(--line)}
@@ -3225,7 +3226,6 @@ body.light-mode .share-arabic{color:#1a2233;}
   <div class="barwrap"><div class="bar" id="bar" style="width: 0%;"></div></div>
   <div class="toggles hide-immersive">
     <button class="toggle mode-pill active" id="modeFollowBtn" type="button" data-mode="follow" aria-pressed="true">Follow</button>
-    <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
 <div id="tajweedNotice" class="tajweed-notice" hidden="">
   <b>Limited Tajweed mode:</b> This device doesn't expose the Speech
   Recognition features needed for full Tajweed rule detection, so only
@@ -3248,6 +3248,7 @@ body.light-mode .share-arabic{color:#1a2233;}
         <input type="checkbox" id="chkErrorDetect"> Error detect
       </label>
     </div>
+    <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
   </div>
   <div id="errorDetectNotice" class="error-detect-notice" role="status" aria-live="polite" aria-atomic="true" hidden>Complete each ayah and pause one second between ayahs for the pointer to process the corrections as it may pause while reciting</div>
   <div class="recite-controls">
