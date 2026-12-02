@@ -3250,7 +3250,7 @@ body.light-mode .share-arabic{color:#1a2233;}
     </div>
     <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
   </div>
-  <div id="errorDetectNotice" class="error-detect-notice" role="status" aria-live="polite" aria-atomic="true" hidden>Complete each ayah and pause one second between ayahs for the pointer to process the corrections as it may pause while reciting</div>
+  <div id="errorDetectNotice" class="error-detect-notice" role="status" aria-live="polite" aria-atomic="true" hidden>Complete each ayah and pause one second between ayahs for the pointer to process the corrections as it may pause while reciting. All History is saved in the menu tab.</div>
   <div class="recite-controls">
     <button id="btnStop" class="gold-control-small" aria-label="Pause">⏸</button>
     <button id="btnMic" class="gold-control-main">Start Reciting 🎤</button>
@@ -9649,7 +9649,7 @@ function showErrorDetectNotice(){
   errorDetectNoticeTimer = setTimeout(() => {
     errorDetectNotice.hidden = true;
     errorDetectNoticeTimer = null;
-  }, 5000);
+  }, 9000);
 }
 function hideErrorDetectNotice(){
   clearTimeout(errorDetectNoticeTimer);
