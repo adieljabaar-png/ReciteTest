@@ -8167,6 +8167,8 @@ function fdSilentVariant(w){
   return v;
 }
 function fdLvl(){ return 2; }
+/* م ن ل are often indistinguishable to the recogniser: treated as one letter in Error detect (loose form only). */
+function fdFold(s){ return s ? s.replace(/[\u0645\u0646\u0644]/g, '\u0645') : s; }
 function fdAltHit(i){                                              /* does another hypothesis, at about this position, match word i? */
   if(!fdAltSl) return false;
   const w = words[i]; if(!w || w.isMuqattaat) return false;
@@ -8188,6 +8190,9 @@ function fdMatchCore(h, hp, hl, w, strict){
   const b = w.norm;
   if(h === b) return true;
   if(hp === w.phon || hl === w.phonLoose) return true;          /* same sound-alike form (ص/س, ط/ت, ق/ك ...) */
+  const fhl = fdFold(hl), fbl = fdFold(w.phonLoose);
+  if(fhl && fhl === fbl) return true;                            /* same apart from م/ن/ل */
+  if(b.startsWith('ال') && !h.startsWith('ال') && b.length >= 5 && h === 'ل' + b.slice(2)) return true;   /* alif of ال not spoken after a vowel */
   const al = h.startsWith('ال'), bl = b.startsWith('ال');        /* "al-" added or dropped by the recogniser */
   if(al !== bl){
     const x = al ? h.slice(2) : h, y = bl ? b.slice(2) : b;
@@ -8199,7 +8204,61 @@ function fdMatchCore(h, hp, hl, w, strict){
   if(Math.abs(h.length - b.length) > 2) return false;
   if(L === 4) return (!strict || lvl >= 2) && lev(h, b) <= 1;
   const tol = (L >= 9 || (lvl >= 2 && L >= 7)) ? 2 : 1;
-  return lev(h, b) <= tol || (L >= (lvl >= 1 ? 5 : 6) && lev(hl, w.phonLoose) <= 1);
+  return lev(h, b) <= tol || (L >= (lvl >= 1 ? 5 : 6) && (lev(hl, w.phonLoose) <= 1 || lev(fhl, fbl) <= 1));
+}
+/* Words joined in recitation (idgham, e.g. هدى مِن -> "دم"): the heard token is the tail of this word run into the
+   first letter of the next one. Returns how many words it covers (1, or 2 when the next word is short), else 0. */
+function fdJoinMatch(f, i){
+  const a = words[i], b = words[i + 1];
+  if(!a || !b || a.isMuqattaat || b.isMuqattaat) return 0;
+  const h = f.h; if(!h || h.length < 2 || h.length > 5) return 0;
+  const x = a.norm, y = b.norm; if(!x || !y) return 0;
+  if(fdFold(h[h.length - 1]) !== fdFold(y[0])) return 0;          /* ends with the next word's first letter */
+  const body = h.slice(0, -1);
+  let k = 0;                                                       /* the rest must be letters of this word, in order */
+  for(let q = 0; q < x.length && k < body.length; q++){ if(fdFold(x[q]) === fdFold(body[k])) k++; }
+  if(k < body.length) return 0;
+  if(body.length < (x.length >= 5 ? 2 : 1)) return 0;             /* longer words: not just one stray letter */
+  return y.length <= 3 ? 2 : 1;
+}
+/* Other ways recited words run together (tajweed linking + hamzat al-wasl). The recogniser returns ONE token for
+   two words, in their spoken form, so the expected spoken forms of "word + next word" are built and compared:
+   - plain run-together                       (a+b)
+   - idgham / ikhfa: final ن or tanween dropped (من ربهم -> مربهم, سميع عليم)
+   - iqlab: ن/tanween + ب -> م                  (من بعد -> مبعد)
+   - same letter merged (mithlain)            (قد دخلوا -> قدخلوا, اضرب بعصاك)
+   - al- after a vowel: alif of ال not spoken  (في الأرض -> فيلأرض, وما في السماوات)  */
+function fdNunLike(w){
+  const raw = String(w.raw || ''), n = w.norm || '';
+  if(/[\u064B-\u064D]/.test(raw.slice(-4))) return true;                    /* tanween */
+  if(n.endsWith('ن')){ const t = raw.replace(/[\u0600-\u061F\u06D6-\u06ED]+$/,''); return /ن[\u0652\u06E1]?$/.test(raw) || t.endsWith('ن'); }
+  return false;
+}
+function fdJoinForms(i){
+  const a = words[i], b = words[i + 1];
+  if(!a || !b || a.isMuqattaat || b.isMuqattaat) return [];
+  const x = a.norm, y = b.norm; if(!x || !y) return [];
+  const out = [x + y];
+  const nun = fdNunLike(a), xs = x.endsWith('ن') ? x.slice(0, -1) : x;
+  if(nun){
+    if('يرملون'.includes(y[0])) out.push(xs + y);                          /* idgham */
+    if(y[0] === 'ب') out.push(xs + 'م' + y);                                /* iqlab */
+    out.push(xs + y);                                                       /* ikhfa: nasal, letter often lost */
+  }
+  if(x[x.length - 1] === y[0]) out.push(x + y.slice(1));                    /* mithlain */
+  if(y.startsWith('ال') && y.length > 3){
+    out.push(x + 'ل' + y.slice(2));                                         /* alif of ال dropped */
+    out.push(x + y.slice(2));                                               /* ال assimilated */
+  }
+  return out.filter((v, k) => v && out.indexOf(v) === k);
+}
+function fdFormMatch(f, i){
+  const forms = fdJoinForms(i);
+  for(const t of forms){
+    const p = { norm: t, phon: phonArCached(t), phonLoose: phonLooseArCached(t) };
+    if(t.length >= 5 && fdMatch(f.h, f.hp, f.hl, p)) return true;
+  }
+  return false;
 }
 function fdFeat(raw){ return { raw: raw, h: normArCached(raw), hp: phonArCached(raw), hl: phonLooseArCached(raw) }; }
 function fdM(f, i){ const w = words[i]; return !!w && !w.isMuqattaat && fdMatch(f.h, f.hp, f.hl, w); }
@@ -8232,7 +8291,12 @@ function fdFresh(f){
   if(ptr >= words.length) return;
   const w = words[ptr];
   if(fdM(f, ptr) || fdAltHit(ptr)){ commitCorrect(ptr, null); fdAdvance(1); return; }
-  if(f.h.length > w.norm.length){                                 /* one token = 2-3 words run together */
+  const jn = fdJoinMatch(f, ptr);
+  if(jn === 2){ commitManyCorrect(ptr, ptr + 2, null); fdAdvance(2); return; }
+  if(jn === 1){ commitCorrect(ptr, null); fdAdvance(1); return; }
+  const exactNext = ptr + 1 < words.length && f.h === words[ptr + 1].norm;   /* exactly the next word alone = a skipped word, not a join */
+  if(!exactNext && ptr + 1 < words.length && fdFormMatch(f, ptr)){ commitManyCorrect(ptr, ptr + 2, null); fdAdvance(2); return; }
+  if(!exactNext && f.h.length > w.norm.length){                  /* one token = 2-3 words run together */
     for(let n = 2; n <= 3; n++){
       const p = fdPseudo(n);
       if(p.n === n && p.norm.length >= 6 && fdMatch(f.h, f.hp, f.hl, p)){ commitManyCorrect(ptr, ptr + n, null); fdAdvance(n); return; }
