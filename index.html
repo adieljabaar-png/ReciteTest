@@ -4061,7 +4061,8 @@ let followOnly   = localStorage.getItem('qc.followOnly') !== '0';
 let errorDetect  = localStorage.getItem('qc.errorDetect') === '1';
 let fdBypass = false, fdCand = null, fdExtras = 0, fdFlushTimer = null;
 const fdSens = 2;   /* single setting: relaxed. Fewer false red words; a rare real slip may pass. */
-let fdAltSl = null, fdTi = 0, fdLow = false;      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
+let fdAltSl = null, fdTi = 0, fdLow = false;
+let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the previous final result (window for the speech-energy check) */      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
 const FD_FLUSH_MS = 1500;
 const FD_LOOKAHEAD = 6;
 let hideText     = localStorage.getItem('qc.hideText') === '1';
@@ -7631,7 +7632,7 @@ async function runSpeechResultProcessing(snap) {
         fdLow = bc > 0 && bc < 0.8;
       }
       let used;
-      try { used = await grade(recTokens, recCursor); } finally { fdAltSl = null; fdLow = false; }
+      try { used = await grade(recTokens, recCursor); } finally { fdAltSl = null; fdLow = false; if (errorDetect && followOnly) { fdWinAt = performance.now(); fdWinPtr = ptr; } }
       recCursor = Math.min(recCursor + used, recTokens.length);
       if (recCursor >= recTokens.length) { recTokens.length = 0; recCursor = 0; }
       /* FOLLOW ONLY (4): best transcript advanced nothing — grade the
@@ -8271,21 +8272,56 @@ function fdPseudo(n){
   return { norm: norm, phon: phon, phonLoose: phonLoose, n: used };
 }
 function fdAdvance(n){ advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
-function fdRecord(w, kind, heardRaw){
+function fdPlain(i){ const w = words[i]; return w ? '“' + w.raw.replace(TASHKEEL, '') + '”' : ''; }
+function fdReasonText(kind, heard, i, resume){
+  const here = fdPlain(i);
+  if(kind === 'wrong'){
+    return 'Wrong word: expected ' + here + (heard ? ', heard “' + heard + '”' : ', a different word was heard') + '. If you said it correctly, the app may have misheard you.';
+  }
+  if(kind === 'skip'){
+    const prev = i > 0 && words[i - 1] && words[i - 1].verse === words[i].verse ? fdPlain(i - 1) : '';
+    const next = (resume !== undefined && words[resume]) ? fdPlain(resume) : '';
+    const path = prev && next ? ' You went from ' + prev + ' to ' + next + '.' : (next ? ' You went on to ' + next + '.' : '');
+    return 'Skipped word: ' + here + ' was not heard.' + path + ' If you said it, the app may have missed it.';
+  }
+  return 'Extra word: “' + heard + '” was heard before ' + here + '.';
+}
+function fdRecord(w, kind, heardRaw, resume){
   const m = { idx: mistakeCounter++, correct: kind === 'extra' ? '(extra word)' : w.raw.replace(TASHKEEL, ''),
               heard: heardRaw ? String(heardRaw).replace(TASHKEEL, '') : '', verse: w.verse,
               kind: kind === 'wrong' ? 'misread' : (kind === 'skip' ? 'skipped' : 'extra') };
+  m.reason = fdReasonText(kind, m.heard, words.indexOf(w), resume);
+  if(kind !== 'extra') w.fdReason = m.reason;
   errors++; mistakes.push(m); appendMistake(m); scheduleHUD();
   try{ if(navigator.vibrate) navigator.vibrate(kind === 'extra' ? 30 : 60); }catch(_){}
 }
-function fdFlag(i, kind, heardRaw){
+/* Skipped words only: if there was clearly enough speech since the last result to cover every word up to 'upTo',
+   the words were spoken, so they are not marked. Does nothing (returns false) when the level data is not available. */
+function fdSpoken(upTo){
+  try{
+    if(typeof rmsAnalyser === 'undefined' || !rmsAnalyser.isRunning() || rmsAnalyser.sampleCount() <= 5 || !rmsAnalyser.hasSignal()) return false;
+    const t1 = performance.now();
+    let t0 = fdWinAt || (t1 - 4000); t0 = Math.max(t0, t1 - 7500);
+    const p0 = Math.max(0, Math.min(fdWinPtr, ptr));
+    const T = (typeof getBaseMsPerLetter === 'function' && getBaseMsPerLetter()) || 100;
+    let need = 0;
+    for(let q = p0; q <= upTo && q < words.length; q++) need += (words[q].norm || '').length * T;
+    if(need <= 0) return false;
+    return rmsAnalyser.voiceDurationMs(t0, t1) >= need;
+  }catch(_){ return false; }
+}
+function fdSkipOrPass(i, upTo, resume){
+  if(fdSpoken(upTo)){ commitCorrect(i, null); return; }
+  fdFlag(i, 'skip', null, resume);
+}
+function fdFlag(i, kind, heardRaw, resume){
   const w = words[i]; if(!w) return;
   const c = w.el.classList;
   if(c.contains('error') || c.contains('skipped')) return;
   c.remove('current','correct','corrected','model','located','warned');
   c.add(kind === 'wrong' ? 'error' : 'skipped');
   if(hideText) c.add('revealed');
-  fdRecord(w, kind, heardRaw);
+  fdRecord(w, kind, heardRaw, resume);
 }
 function fdFresh(f){
   if(ptr >= words.length) return;
@@ -8306,8 +8342,15 @@ function fdFresh(f){
   if(f.h.length >= 3){
     const maxK = Math.min(FD_LOOKAHEAD, words.length - ptr - 1);
     for(let k = 1; k <= maxK; k++){
-      if(k >= 2 && f.h.length < 4) continue;
-      if(fdM(f, ptr + k)){ jk = k; break; }
+      if(k >= 2 && f.h.length < 4) continue;                       /* longer jumps need a longer word ... */
+      if(!fdM(f, ptr + k)) continue;
+      if(k >= 2 && lev(f.h, words[ptr + k].norm) > (f.h.length >= 8 ? 1 : 0)) continue;   /* ... that is a near-exact match */
+      jk = k; break;
+    }
+    /* A word that sounds close to the CURRENT word is a misreading of it, not a jump ahead. */
+    if(jk && f.h !== words[ptr + jk].norm){
+      const L = Math.max(f.h.length, w.norm.length);
+      if(L >= 3 && Math.abs(f.h.length - w.norm.length) <= 2 && lev(f.h, w.norm) <= (L >= 6 ? 2 : 1)) jk = 0;
     }
   }
   fdCand = { f: f, jk: jk };                                       /* hold until the next word confirms */
@@ -8318,7 +8361,7 @@ function fdResolve(f){
   if(c.jk){                                                        /* skip hypothesis, confirmed by the next word */
     const k = c.jk;
     if(ptr + k + 1 < words.length && fdM(f, ptr + k + 1)){
-      for(let q = 0; q < k; q++) fdFlag(ptr + q, 'skip');
+      for(let q = 0; q < k; q++) fdSkipOrPass(ptr + q, ptr + k + 1, ptr + k);
       commitManyCorrect(ptr + k, ptr + k + 2, null); fdAdvance(k + 2); fdCand = null; return;
     }
   }
@@ -8329,14 +8372,14 @@ function fdResolve(f){
   }
   if(fdM(f, ptr)){                                                 /* held word was an extra word */
     fdCand = null; fdExtras++;
-    fdRecord(words[ptr], 'extra', c.f.raw);
+    fdRecord(words[ptr], 'extra', c.f.raw, undefined);
     commitCorrect(ptr, null); fdAdvance(1); return;
   }
   for(let kk = 1; kk <= 3 && ptr + kk < words.length; kk++){       /* held word was the wrong reading of this word */
     if(f.h.length < 3 && kk > 1) break;
     if(fdM(f, ptr + kk)){
       fdFlag(ptr, 'wrong', c.f.raw);
-      for(let q = 1; q < kk; q++) fdFlag(ptr + q, 'skip');
+      for(let q = 1; q < kk; q++) fdSkipOrPass(ptr + q, ptr + kk, ptr + kk);
       commitCorrect(ptr + kk, null); fdAdvance(kk + 1); fdCand = null; return;
     }
   }
@@ -8350,7 +8393,8 @@ function fdFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   const c = fdCand; fdCand = null;
   if(!c || ptr >= words.length || words[ptr].isMuqattaat) return;
-  if(c.jk){ for(let q = 0; q < c.jk; q++) fdFlag(ptr + q, 'skip'); commitCorrect(ptr + c.jk, null); fdAdvance(c.jk + 1); }
+  if(c.jk >= 2) return;                                            /* an unconfirmed long jump is never accepted: wait for the next clear word */
+  if(c.jk){ fdSkipOrPass(ptr, ptr + 1, ptr + 1); commitCorrect(ptr + 1, null); fdAdvance(2); }
   else { fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1); }
   scheduleHUD();
 }
@@ -8358,7 +8402,7 @@ function fdArmFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
 }
-function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdCand = null; fdExtras = 0; }
+function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; }
 function gradeFollowDetect(tokens, startIdx){
   const start = startIdx || 0;
   let used = 0;
@@ -9791,11 +9835,16 @@ function appendMistake(m){
   const heardPart = m.heard ? '<span class="heard">→ ' + escapeHtml(m.heard) + '</span>' : '';
   const ayahPart = m.verse ? m.verse.split(':')[1] : '';
   const ayahLabel = (ayahPart === '0') ? 'Bismillah' : ('Ayah ' + ayahPart);
+  if(m.reason){ li.dataset.reason = m.reason; li.style.cursor = 'pointer'; }
   li.innerHTML = '<span class="idx">' + m.idx + '</span>' + kindBadge + '<span class="correct">' + escapeHtml(m.correct) + '</span>' + heardPart + '<span class="meta">' + ayahLabel + '</span>';
   mistakesList.appendChild(li);
   mistakesList.scrollTop = mistakesList.scrollHeight;
   try{ scheduleSaveProgress(); }catch(_){}
 }
+mistakesList.addEventListener('click', e => {
+  const li = e.target.closest && e.target.closest('li[data-reason]');
+  if(li) showToast('ℹ️ ' + escapeHtml(li.dataset.reason), 5000);
+});
 btnClearMistakes.addEventListener('click', () => {
   mistakes = []; mistakeCounter = 0;
   mistakesList.innerHTML = ''; mistakeCountBadge.textContent = '0'; mistakesPanel.hidden = true;
@@ -9950,7 +9999,17 @@ function installWordDelegates(){
   pageEl.addEventListener('selectstart', e => { if(e.target.closest && e.target.closest('.w')) e.preventDefault(); });
   pageEl.addEventListener('dragstart', e => { if(e.target.closest && e.target.closest('.w')) e.preventDefault(); });
   pageEl.addEventListener('click', (e) => {
-    if(followOnly) return;
+    if(followOnly){
+      if(!errorDetect || longPressTriggered) return;
+      const tg = e.target.closest ? e.target.closest('.w') : null;
+      if(!tg || !pageEl.contains(tg)) return;
+      const wi = parseInt(tg.dataset.idx, 10);
+      const ww = Number.isFinite(wi) ? words[wi] : null;
+      if(ww && ww.fdReason && (tg.classList.contains('error') || tg.classList.contains('skipped'))){
+        showToast((tg.classList.contains('skipped') ? '⏭️ ' : '❗ ') + '<b>' + escapeHtml(ww.raw.replace(TASHKEEL, '')) + '</b><br>' + escapeHtml(ww.fdReason), 5000);
+      }
+      return;
+    }
     if(longPressTriggered) return;
     const target = e.target.closest ? e.target.closest('.w') : null;
     if(!target || !pageEl.contains(target)) return;
@@ -13993,36 +14052,40 @@ function openCoachInfoModal(){
   bg.innerHTML = '<div class="modal info-modal">' +
     '<div class="grabber"></div>' +
     '<h2>ℹ️ Quran Recitation Coach</h2>' +
-    '<p style="color:var(--muted);font-size:.82rem;margin:0 0 14px;line-height:1.55">How the Recitation Coach works — its two modes, the matching rules for each mode, and how progress is remembered. For everything else in the app, tap the ☰ menu on the Home screen and choose <b>About app</b>.</p>' +
-    '<div class="feature"><h3><span class="fnum">1</span> Recitation coach — two modes</h3><ul>' +
-      '<li>The top of the coach screen always shows two pill tabs — <b>Follow</b> and <b>Tajweed</b>. One is always active; tapping the other switches mode instantly.</li>' +
-      '<li>Both modes use your browser\'s <b>built-in speech recognition</b> — no custom model download. An internet connection is required.</li>' +
-      '<li>Hold any word for 3 seconds to start reciting from that point.</li>' +
-      '<li><b>Tap any coloured word</b> to see the Tajweed rule name and a short explanation.</li>' +
-     '<li>On Android phones the coach stays <b>silent and vibration-free while listening</b> so the microphone never picks up its own tones.</li>' +
-              '<li style="color:var(--warn);font-weight:600;margin-top:8px">💡 <b>Tip when reciting in Follow and Tajweed mode:</b> Background noise may affect the Follow and Tajweed accuracy.  Add pauses in between each ayah.</li>' +
-            '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">2</span> 👂 Follow mode (memorisation aid)</h3><ul>' +
-      '<li><b>Follow</b> is designed to assist you with <b>memorisation of the Holy Qur\'an</b>. The highlight moves forward with you as you recite.</li>' +
-      '<li>Follow uses a finite-state gate: <b>τ_plausible = 0.72</b> to advance, and <b>τ_exit = 0.85</b> to leave the current ayah. The pointer never jumps across an ayah boundary unless you fully complete the last word.</li>' +
-      '<li><b>Nothing is marked red and no mistakes are counted</b> in Follow mode.</li>' +
+    '<p style="color:var(--muted);font-size:.82rem;margin:0 0 14px;line-height:1.55">Recite aloud and the coach follows you. Choose <b>Follow</b> or <b>Tajweed</b> at the top of the screen.</p>' +
+    '<div class="feature"><h3><span class="fnum">1</span> 👂 Follow</h3><ul>' +
+      '<li>Made to help you <b>memorise the Holy Qur\'an</b>. The highlight moves forward as you recite.</li>' +
+      '<li>Nothing is marked as a mistake and nothing is counted.</li>' +
+      '<li>Hold any word for 3 seconds to start reciting from that word.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">3</span> 🎵 Tajweed mode (error feedback)</h3><ul>' +
-      '<li><b>Tajweed</b> highlights mispronunciations as you recite, so you can practise and improve.</li>' +
-      '<li>On a mispronounced word the coach <b>marks the word red</b>, then <b>keeps following</b> the reciter.</li>' +
-      '<li><b>What it checks:</b> Madd (prolongation), Ghunnah, Ikhfa, Idghaam, Iqlab, Qalqalah, Laam Shamsiyyah, Hamzat al-Wasl, emphatic letters and silent letters.</li>' +
-      '<li><b>Yellow warnings:</b> where the app is less sure, it shows a yellow warning instead of red. Ikhfa is always shown this way. A warning that is later confirmed turns red.</li>' +
-      '<li><b>Rule-ready chip:</b> shows whether the rule checks are ready — <b>● Loading rules…</b> · <b>● Rules ready</b> · <b>● Rules unavailable</b> · <b>● Rules not ready</b>.</li>' +
-      '<li style="color:var(--warn);font-weight:600;margin-top:8px">⚠️ <b>Guidance only:</b> Tajweed mode is <b>not certified or authoritative</b>. It is a practice aid, not a verdict on whether your recitation is correct. Background noise, your microphone and speech recognition can cause missed or wrong flags. Always have your recitation checked by a qualified teacher.</li>' +
+    '<div class="feature"><h3><span class="fnum">2</span> 🙈 Follow with Hide text</h3><ul>' +
+      '<li>The page is hidden so you can recite from memory. Each word appears as you recite it.</li>' +
+      '<li>Tap <b>Reveal text</b> in the toolbar if you need to see the page.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">4</span> 🙈 Hide text &amp; Reveal text</h3><ul>' +
-      '<li><b>Hide text</b> (available in Follow mode) hides the whole mushaf so you can recite from memory. Words become visible as you recite them.</li>' +
-      '<li>While hidden mode is active, a small <b>Reveal text</b> tab appears inside the fullscreen toolbar (alongside ⏸ ▶ ⏹).</li>' +
+    '<div class="feature"><h3><span class="fnum">3</span> 🔍 Follow with Error detect</h3><ul>' +
+      '<li>Marks the words you got wrong while you keep reciting. It never stops listening.</li>' +
+      '<li><b>Red</b> — a different word was heard.</li>' +
+      '<li><b>Amber with a line through it</b> — the word was not heard, so it may have been skipped.</li>' +
+      '<li><b>Extra word</b> — an extra word was heard. It is added to the mistakes list.</li>' +
+      '<li><b>Tap any marked word</b> (or any item in the mistakes list) to see why it was marked.</li>' +
+      '<li>Error detect checks <b>words only</b>, not Tajweed.</li>' +
+      '<li style="color:var(--warn);font-weight:600;margin-top:8px">⚠️ <b>It may mark some correct words.</b> If the app mishears you, a word you said correctly can still turn red or amber. Use the marks as a guide, not a final verdict.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">5</span> Progress — Follow &amp; Tajweed memory</h3><ul>' +
-      '<li>Whichever mode you are in, the coach automatically remembers the <b>last surah, ayah and word</b> you reached.</li>' +
-      '<li>Tap <b>Progress</b> on the Home screen, then choose <b>Follow</b> or <b>Tajweed</b>.</li>' +
-      '<li>Progress is stored only on your device.</li>' +
+    '<div class="feature"><h3><span class="fnum">4</span> 🎵 Tajweed</h3><ul>' +
+      '<li>Highlights mispronunciations as you recite so you can practise and improve. A mispronounced word is marked <b>red</b> and the coach keeps following you.</li>' +
+      '<li><b>What it looks at:</b> Madd (prolongation), Ghunnah, Ikhfa, Idghaam, Iqlab, Qalqalah, Laam Shamsiyyah, Hamzat al-Wasl, emphatic letters and silent letters.</li>' +
+      '<li><b>Yellow warnings</b> appear where the app is less sure. Ikhfa is always shown this way. A warning that is later confirmed turns red.</li>' +
+      '<li><b>Tap any coloured word</b> to see the Tajweed rule and a short explanation.</li>' +
+      '<li style="color:var(--warn);font-weight:600;margin-top:8px">⚠️ <b>Guidance only:</b> Tajweed mode is <b>not certified or authoritative</b>. It is a practice aid, not a verdict on whether your recitation is correct. Background noise and your microphone can cause missed or wrong marks. Always have your recitation checked by a qualified teacher.</li>' +
+    '</ul></div>' +
+    '<div class="feature"><h3><span class="fnum">5</span> 📍 Progress &amp; 📈 History</h3><ul>' +
+      '<li><b>Progress</b> (in the Menu) takes you back to where you stopped, separately for Follow and Tajweed.</li>' +
+      '<li><b>History</b> (in the Menu) shows each surah you have recited, with its progress, mistakes and accuracy, for Follow with Error detect and for Tajweed.</li>' +
+      '<li>Everything is stored only on your device.</li>' +
+    '</ul></div>' +
+    '<div class="feature"><h3><span class="fnum">6</span> 💡 Tips</h3><ul>' +
+      '<li>Recite in a quiet place, with the microphone close to you, and pause briefly between ayahs. Background noise lowers accuracy in every mode.</li>' +
+      '<li>An internet connection and microphone permission are needed.</li>' +
     '</ul></div>' +
     '<div class="footer-note">All learning progress stays on your device.</div>' +
     '<div class="btn-group"><button class="primary" id="coachInfoClose">Got it</button></div></div>';
