@@ -4075,11 +4075,9 @@ let fdBypass = false, fdCand = null, fdExtras = 0, fdFlushTimer = null;
 const fdSens = 2;   /* single setting: relaxed. Fewer false red words; a rare real slip may pass. */
 let fdAltSl = null, fdTi = 0, fdLow = false;
 let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the previous final result (window for the speech-energy check) */      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
-const FD_FLUSH_MS = 1500; /* user-selected timeout: finalise unresolved Error detect candidates after 1.5 s */
-const FD_LOOKAHEAD = 8;
+const FD_FLUSH_MS = 1000;
+const FD_LOOKAHEAD = 6;
 let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], fdRecoveryTimer = null;
-/* Error-detect-only visual pointer preview. Never commits colours or changes the real grading pointer. */
-let fdProvisionalPtr = null;
 function fdClearRecoveryTimer(){ if(fdRecoveryTimer){ clearTimeout(fdRecoveryTimer); fdRecoveryTimer = null; } }
 function fdSetWaiting(on){
   if(lastCurrentEl) lastCurrentEl.classList.toggle('fd-waiting', !!on);
@@ -4088,7 +4086,6 @@ function fdSetWaiting(on){
 function fdEnterRecovery(){
   if(!followOnly || !errorDetect || fdRecovery) return;
   fdRecovery = { start: Math.max(0, Math.min(fdLastGoodPtr, words.length)), first: null };
-  fdProvisionalPtr = null;
   fdCand = null; fdWrongStreak = 0; fdWrongMarks = [];
   ptr = fdRecovery.start; updateCurrent(); fdSetWaiting(true);
   fdClearRecoveryTimer();
@@ -7686,8 +7683,6 @@ async function runSpeechResultProcessing(snap) {
       if (a1 > a0) { interimProgress.set(i, a1); scheduleHUD(); }
     } catch (e) { console.warn('[Muqattaat] fast path error:', e); }
     if (isFinal) {
-      /* Reconcile the visual preview against the authoritative final result before grading. */
-      if(followOnly && errorDetect) fdClearProvisional();
       const already = interimProgress.get(i) || 0;
       interimProgress.delete(i); interimPrev.delete(i);
       if (i <= lastSpeechResultIndex) continue;
@@ -7738,34 +7733,6 @@ async function runSpeechResultProcessing(snap) {
       let stable = 0;
       const stableLim = Math.min(prevToks.length, toks.length);
       while (stable < stableLim && normArCached(prevToks[stable]) === normArCached(toks[stable])) stable++;
-      /* Follow + Error detect: process only the stable ASR prefix through the existing
-         strict grader. Decisive matches are coloured immediately; an unresolved
-         candidate stays uncoloured in fdCand until the next token or final flush.
-         Keep the existing confidence floor and never lower fdMatch thresholds. */
-      if (followOnly && errorDetect && stable > 0 &&
-          (bestConf === 0 || bestConf >= floor) &&
-          !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat)) {
-        const already = interimProgress.get(i) || 0;
-        const safeEnd = Math.max(already, stable);
-        const stableToks = toks.slice(already, safeEnd);
-        if (stableToks.length) {
-          interimProgress.set(i, safeEnd);
-          recPush(stableToks);
-          let used = 0;
-          try { used = await grade(recTokens, recCursor); }
-          finally { /* interim grading uses the same strict Error detect engine */ }
-          recCursor = Math.min(recCursor + used, recTokens.length);
-          if (recCursor >= recTokens.length) { recTokens.length = 0; recCursor = 0; }
-          /* If a stable interim token is still being resolved as a candidate,
-             let the visual pointer keep pace by previewing the next word. The
-             candidate itself remains uncoloured; this does not advance grading ptr. */
-          if (fdCand && ptr + 1 < words.length) {
-            fdProvisionalPtr = ptr + 1;
-            updateCurrent();
-          }
-          scheduleHUD();
-        }
-      }
       const canCommitInterim = !errorDetect && (bestConf === 0 || bestConf >= floor) && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat);
       if (canCommitInterim) {
         const already = interimProgress.get(i) || 0;
@@ -8369,31 +8336,7 @@ function fdPseudo(n){
   }
   return { norm: norm, phon: phon, phonLoose: phonLoose, n: used };
 }
-function fdClearProvisional(){
-  if(fdProvisionalPtr === null) return;
-  fdProvisionalPtr = null;
-  updateCurrent();
-}
-function fdPreviewStableTokens(tokens, confidence){
-  if(!followOnly || !errorDetect || !Array.isArray(tokens) || !tokens.length) return;
-  const floor = confidenceFloor();
-  if(confidence > 0 && confidence < floor) return; /* preserve the existing confidence floor */
-  let p = ptr;
-  for(const raw of tokens){
-    if(p >= words.length || !raw) break;
-    const heard = normArCached(raw);
-    if(!heard) break;
-    const hp = phonArCached(raw), hl = phonLooseArCached(raw);
-    const w = words[p];
-    if(!w || w.isMuqattaat || !fdMatchCore(heard, hp, hl, w)) break;
-    p++;
-  }
-  /* Preview only consecutive strict matches. Uncertain/current word remains uncoloured;
-     the real pointer and all final grading are untouched until the final result arrives. */
-  if(p > ptr && p < words.length){ fdProvisionalPtr = p; updateCurrent(); scheduleHUD(); }
-  else if(fdProvisionalPtr !== null){ fdProvisionalPtr = null; updateCurrent(); }
-}
-function fdAdvance(n){ if(fdRecovery) return; fdProvisionalPtr = null; advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
+function fdAdvance(n){ if(fdRecovery) return; advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
 function fdPlain(i){ const w = words[i]; return w ? '“' + w.raw.replace(TASHKEEL, '') + '”' : ''; }
 function fdReasonText(kind, heard, i, resume){
   const here = fdPlain(i);
@@ -8445,10 +8388,6 @@ function fdFlag(i, kind, heardRaw, resume){
   if(hideText) c.add('revealed');
   const before = mistakes.length;
   fdRecord(w, kind, heardRaw, resume);
-  if(kind === 'skip'){
-    const m = mistakes[before];
-    if(m && m.reason) showToast('⏭️ <b>' + escapeHtml(w.raw.replace(TASHKEEL, '')) + '</b><br>' + escapeHtml(m.reason), 5000);
-  }
   if(followOnly && errorDetect){
     const m = mistakes[before];
     if(m) fdWrongMarks.push({ wordIndex: i, mistake: m });
@@ -8527,32 +8466,16 @@ function fdFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   const c = fdCand; fdCand = null;
   if(!c || ptr >= words.length || words[ptr].isMuqattaat) return;
-  if(c.jk){
-    /* The 1.5 s timeout finalises this forward-match candidate. The heard token
-       is a strict match to a later expected word, so mark only the intervening
-       word(s) as skipped/not heard, then commit the heard target. The live ASR
-       stream continues; subsequent tokens are graded from the new pointer. */
-    const k = Math.max(1, Math.min(c.jk, words.length - ptr - 1));
-    for(let q = 0; q < k; q++){
-      fdFlag(ptr + q, 'skip', null, ptr + k);
-      if(fdRecovery) return;
-    }
-    commitCorrect(ptr + k, null);
-    fdAdvance(k + 1);
-    fdCand = null;
-    scheduleHUD();
-    return;
-  }
-  /* No forward match was found: finalise the unresolved current token as wrong
-     after the same 1.5 s window, without relaxing the strict matcher. */
-  fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1);
+  if(c.jk >= 2) return;                                            /* an unconfirmed long jump is never accepted: wait for the next clear word */
+  if(c.jk){ fdSkipOrPass(ptr, ptr + 1, ptr + 1); commitCorrect(ptr + 1, null); fdAdvance(2); }
+  else { fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1); }
   scheduleHUD();
 }
 function fdArmFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
 }
-function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdProvisionalPtr = null; fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
+function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
 function gradeFollowDetect(tokens, startIdx){
   const start = startIdx || 0;
   let used = 0;
@@ -9937,8 +9860,7 @@ function scrollElementIntoView(el, force){
   try{ pageEl.scrollTo({ top, behavior }); }
   catch(e){ pageEl.scrollTop = top; }
 }
-function displayPointer(){ return followOnly && errorDetect && fdProvisionalPtr !== null ? Math.min(fdProvisionalPtr, words.length) : ptr; }
-function scrollCurrentIntoView(force){ const p = displayPointer(); scrollElementIntoView(words[p] && words[p].el, force); }
+function scrollCurrentIntoView(force){ scrollElementIntoView(words[ptr] && words[ptr].el, force); }
 function scheduleAutoScroll(){
   if(scrollScheduled) return;
   scrollScheduled = true;
@@ -9978,14 +9900,13 @@ function addFeedback(html,bad,soft,good){
 function updateCurrent(){
   if(lastCurrentEl) lastCurrentEl.classList.remove('current');
   if(viewerOpen && viewerMode === 'audio'){ lastCurrentEl = null; return; }
-  const displayPtr = displayPointer();
-  if(displayPtr>=words.length){
+  if(ptr>=words.length){
     const allVerses = new Set(words.map(w => w.verse));
     allVerses.forEach(v => completeVerse(v));
     if(words.length && !finished) finish();
     return;
   }
-  const el=words[displayPtr].el;
+  const el=words[ptr].el;
   el.classList.add('current');
   lastCurrentEl = el;
   if(fdRecovery) el.classList.add('fd-waiting');
