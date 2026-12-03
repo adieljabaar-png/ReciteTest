@@ -4068,6 +4068,10 @@ let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the p
 const FD_FLUSH_MS = 1500;
 const FD_LOOKAHEAD = 6;
 let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], fdRecoveryTimer = null;
+/* Error detect word memory: the last 3 heard tokens (fdHeard) and the recently flagged words (fdRecent). Used to repair a flag
+   when the word shows up late, to ignore echoes of the last 3 words, and to stop one misheard word spoiling the next. */
+const FD_MEM = 3;
+let fdHeard = [], fdRecent = [], fdLastTok = null;
 function fdClearRecoveryTimer(){ if(fdRecoveryTimer){ clearTimeout(fdRecoveryTimer); fdRecoveryTimer = null; } }
 function fdSetWaiting(on){
   if(lastCurrentEl) lastCurrentEl.classList.toggle('fd-waiting', !!on);
@@ -4076,7 +4080,7 @@ function fdSetWaiting(on){
 function fdEnterRecovery(){
   if(!followOnly || !errorDetect || fdRecovery) return;
   fdRecovery = { start: Math.max(0, Math.min(fdLastGoodPtr, words.length)), first: null };
-  fdCand = null; fdWrongStreak = 0; fdWrongMarks = [];
+  fdCand = null; fdWrongStreak = 0; fdWrongMarks = []; fdHeard = []; fdRecent = []; fdLastTok = null;
   ptr = fdRecovery.start; updateCurrent(); fdSetWaiting(true);
   fdClearRecoveryTimer();
   fdRecoveryTimer = setTimeout(() => {
@@ -8225,6 +8229,33 @@ function fdSilentVariant(w){
 function fdLvl(){ return 2; }
 /* م ن ل are often indistinguishable to the recogniser: treated as one letter in Error detect (loose form only). */
 function fdFold(s){ return s ? s.replace(/[\u0645\u0646\u0644]/g, '\u0645') : s; }
+/* Error detect only: extra sound-alike groups the recogniser (and Indo-Pak / Gulf accents) mixes up.
+   ا ء ع | ه ح خ | ت ط | س ث ص ش | ز د ض ذ ظ | ك ق غ گ | م ن ل | و ؤ | ي ى ئ | ب پ.
+   Never used for words of 3 letters or fewer, and never in Tajweed mode. */
+const FD_X = (function(){
+  const m = {}, g = function(to, str){ for(const ch of str) m[ch] = to; };
+  g('ا', 'ءأإآٱع'); g('ه', 'ةحخ'); g('ت', 'ط'); g('س', 'ثصش'); g('ز', 'دضذظ'); g('ك', 'قغگک');
+  g('م', 'نل'); g('و', 'ؤ'); g('ي', 'ئىیے'); g('ب', 'پ');
+  return m;
+})();
+const _fdxCache = new Map();
+function fdx(s){
+  if(!s) return s;
+  let v = _fdxCache.get(s);
+  if(v === undefined){
+    let o = ''; for(const ch of s) o += FD_X[ch] || ch;
+    if(_fdxCache.size > 6000) _fdxCache.clear();
+    _fdxCache.set(s, o); v = o;
+  }
+  return v;
+}
+/* same length: number of letters that differ, or -1 if any differing pair is not a sound-alike pair */
+function fdxDiff(h, b){
+  if(h.length !== b.length) return -1;
+  let d = 0;
+  for(let i = 0; i < h.length; i++){ if(h[i] === b[i]) continue; if(fdx(h[i]) !== fdx(b[i])) return -1; d++; }
+  return d;
+}
 function fdAltHit(i){                                              /* does another hypothesis, at about this position, match word i? */
   if(!fdAltSl) return false;
   const w = words[i]; if(!w || w.isMuqattaat) return false;
@@ -8258,9 +8289,15 @@ function fdMatchCore(h, hp, hl, w, strict){
   const L = Math.max(h.length, b.length);
   if(L <= 3) return false;                                       /* short words: exact or sound-alike only */
   if(Math.abs(h.length - b.length) > 2) return false;
-  if(L === 4) return (!strict || lvl >= 2) && lev(h, b) <= 1;
+  if(L === 4){
+    if(!strict || lvl >= 2){ if(lev(h, b) <= 1) return true; const d4 = fdxDiff(h, b); if(d4 >= 0 && d4 <= 1) return true; }
+    return false;
+  }
+  const hx = fdx(h), bx = fdx(b), dx = fdxDiff(h, b);
   const tol = (L >= 9 || (lvl >= 2 && L >= 7)) ? 2 : 1;
-  return lev(h, b) <= tol || (L >= (lvl >= 1 ? 5 : 6) && (lev(hl, w.phonLoose) <= 1 || lev(fhl, fbl) <= 1));
+  return lev(h, b) <= tol || (L >= (lvl >= 1 ? 5 : 6) && (lev(hl, w.phonLoose) <= 1 || lev(fhl, fbl) <= 1))
+    || (dx >= 0 && dx <= (L >= 6 ? 2 : 1))                           /* only sound-alike letters differ (ع/ا, ح/ه, د/ذ, س/ش ...) */
+    || (L >= 6 && lev(hx, bx) <= (L >= 9 ? 2 : 1));                  /* one dropped / added letter plus sound-alike letters */
 }
 /* Words joined in recitation (idgham, e.g. هدى مِن -> "دم"): the heard token is the tail of this word run into the
    first letter of the next one. Returns how many words it covers (1, or 2 when the next word is short), else 0. */
@@ -8365,8 +8402,9 @@ function fdSpoken(upTo){
     return rmsAnalyser.voiceDurationMs(t0, t1) >= need;
   }catch(_){ return false; }
 }
+function fdHeardHas(i){ for(const e of fdHeard){ if(fdM(e, i)) return true; } return false; }   /* said in the last 3 tokens? */
 function fdSkipOrPass(i, upTo, resume){
-  if(fdSpoken(upTo)){ commitCorrect(i, null); return; }
+  if(fdSpoken(upTo) || fdHeardHas(i)){ commitCorrect(i, null); return; }
   fdFlag(i, 'skip', null, resume);
 }
 function fdFlag(i, kind, heardRaw, resume){
@@ -8380,10 +8418,33 @@ function fdFlag(i, kind, heardRaw, resume){
   fdRecord(w, kind, heardRaw, resume);
   if(followOnly && errorDetect){
     const m = mistakes[before];
-    if(m) fdWrongMarks.push({ wordIndex: i, mistake: m });
+    if(m){ fdWrongMarks.push({ wordIndex: i, mistake: m }); fdRecent.push({ wordIndex: i, mistake: m }); if(fdRecent.length > 8) fdRecent.shift(); }
     fdWrongStreak++;
     if(fdWrongStreak >= 3){ fdRemoveUncertainMarks(); fdEnterRecovery(); }
   }
+}
+/* A flagged word (one of the last 3) turns up late, split, or in another hypothesis: it was said, so the flag is removed. */
+function fdUnflag(r){
+  commitCorrect(r.wordIndex, null);
+  const li = Array.from(mistakesList.children).find(el => el.querySelector('.idx') && el.querySelector('.idx').textContent === String(r.mistake.idx));
+  if(li) li.remove();
+  const ix = mistakes.indexOf(r.mistake); if(ix >= 0){ mistakes.splice(ix, 1); errors = Math.max(0, errors - 1); }
+  fdRecent = fdRecent.filter(x => x !== r); fdWrongMarks = fdWrongMarks.filter(x => x.mistake !== r.mistake);
+  mistakeCountBadge.textContent = String(mistakes.length);
+  mistakesPanel.hidden = mistakes.length === 0;
+  scheduleHUD();
+}
+function fdLateRepair(f){
+  if(!fdRecent.length) return false;
+  const prev = fdHeard.length ? fdHeard[fdHeard.length - 1] : null;
+  const joined = prev ? fdFeat(prev.raw + f.raw) : null;
+  for(let k = 1; k <= FD_MEM; k++){
+    const i = ptr - k; if(i < 0) break;
+    const r = fdRecent.find(x => x.wordIndex === i); if(!r) continue;
+    const w = words[i]; if(!w || !w.el || !(w.el.classList.contains('error') || w.el.classList.contains('skipped'))) continue;
+    if(fdM(f, i) || fdAltHit(i) || (joined && joined.h && fdM(joined, i))){ fdUnflag(r); return true; }
+  }
+  return false;
 }
 function fdFresh(f){
   if(ptr >= words.length) return;
@@ -8437,6 +8498,15 @@ function fdResolve(f){
     fdRecord(words[ptr], 'extra', c.f.raw, undefined);
     commitCorrect(ptr, null); fdAdvance(1); return;
   }
+  if(c.jk === 1 && ptr + 1 < words.length && c.f.h === words[ptr + 1].norm && !fdM(f, ptr + 1)){
+    /* The held word is exactly the NEXT word, so this word was skipped / not heard, it was not misread. Accept the held word
+       and judge the current token against the word after it, so one bad word cannot spoil the next. */
+    fdSkipOrPass(ptr, ptr + 1, ptr + 1); if(fdRecovery) return;
+    commitCorrect(ptr + 1, null); fdAdvance(2); fdCand = null;
+    if(ptr >= words.length) return;
+    if(words[ptr].isMuqattaat){ fdBypass = true; try{ gradeFollowFast([f.raw], 0); } finally { fdBypass = false; } return; }
+    fdFresh(f); return;
+  }
   for(let kk = 1; kk <= 3 && ptr + kk < words.length; kk++){       /* held word was the wrong reading of this word */
     if(f.h.length < 3 && kk > 1) break;
     if(fdM(f, ptr + kk)){
@@ -8465,7 +8535,7 @@ function fdArmFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
 }
-function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
+function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdWrongStreak = 0; fdWrongMarks = []; fdHeard = []; fdRecent = []; fdLastTok = null; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
 function gradeFollowDetect(tokens, startIdx){
   const start = startIdx || 0;
   let used = 0;
@@ -8480,9 +8550,18 @@ function gradeFollowDetect(tokens, startIdx){
     }
     const f = fdFeat(raw);
     if(!f.h) continue;
+    if(fdLastTok){ fdHeard.push(fdLastTok); if(fdHeard.length > FD_MEM) fdHeard.shift(); }   /* 3-token memory: earlier tokens only */
+    fdLastTok = f;
     if(fdTryRecoveryToken(f)){ used++; continue; }
     fdTi = ti;
-    if(ptr > 0 && f.h.length >= 3 && fdM(f, ptr - 1) && !fdM(f, ptr)) continue;   /* repeating the last word = self-correction */
+    if(fdRecent.length && !fdM(f, ptr) && fdLateRepair(f)) continue;               /* a flagged word (last 3) was said after all */
+    if(ptr > 0 && f.h.length >= 3 && !fdM(f, ptr)){                                 /* repeating one of the last 3 words = self-correction */
+      let echo = fdM(f, ptr - 1);
+      for(let k = 2; !echo && k <= FD_MEM && ptr - k >= 0; k++){
+        if(f.h.length >= 4 && fdM(f, ptr - k) && !(ptr + 1 < words.length && fdM(f, ptr + 1))) echo = true;
+      }
+      if(echo) continue;
+    }
     if(fdCand) fdResolve(f); else fdFresh(f);
   }
   fdArmFlush();
