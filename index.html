@@ -1373,12 +1373,6 @@ body.light-mode .toggle.hide-text.active{background:rgba(198,138,0,.12);border-c
 body.light-mode .toggle.ondevice-chip{color:#1a3f8f}
 body.light-mode .toggle.ondevice-chip[data-state="ready"]{color:#0d6b43}
 .toggles{display:flex;gap:0.4419rem;flex-wrap:wrap;padding-bottom:0.1894rem}
-.follow-option-stack{display:inline-flex;flex-direction:row;align-items:center;gap:0.25rem;flex:0 0 auto;}
-.follow-option-stack[hidden],.follow-option-stack .toggle[hidden]{display:none!important;}
-.follow-option-stack .toggle{font-size:.525rem;min-height:1.54rem;padding:.245rem .455rem;gap:.265rem;}
-.follow-option-stack .toggle input{width:.707rem;height:.707rem;}
-.error-detect-notice{position:fixed;top:max(8px,env(safe-area-inset-top));left:10px;right:10px;z-index:100000;background:#111827;color:#fff;border:1px solid rgba(79,140,255,.7);border-radius:10px;padding:12px 14px;box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:.88rem;line-height:1.45;text-align:center;}
-.error-detect-notice[hidden]{display:none!important;}
 .barwrap{height:0.3157rem;background:#0b101b;border-radius:6.25rem;overflow:hidden;border:1px solid var(--line)}
 .bar{height:100%;width:0%;background:linear-gradient(90deg,#4f8cff,#2fd07a);transition:width .3s}
 .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:0.4419rem}
@@ -3226,6 +3220,7 @@ body.light-mode .share-arabic{color:#1a2233;}
   <div class="barwrap"><div class="bar" id="bar" style="width: 0%;"></div></div>
   <div class="toggles hide-immersive">
     <button class="toggle mode-pill active" id="modeFollowBtn" type="button" data-mode="follow" aria-pressed="true">Follow</button>
+    <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
 <div id="tajweedNotice" class="tajweed-notice" hidden="">
   <b>Limited Tajweed mode:</b> This device doesn't expose the Speech
   Recognition features needed for full Tajweed rule detection, so only
@@ -3240,17 +3235,13 @@ body.light-mode .share-arabic{color:#1a2233;}
 </div>
     <button class="toggle ondevice-chip" id="onDeviceChip" type="button" hidden=""></button>
     <span class="toggle" id="tajweedStatusChip" hidden="" role="status" aria-live="polite" aria-atomic="true"></span>
-    <div class="follow-option-stack" id="followOptionStack">
-      <label class="toggle hide-text" id="hideTextChip">
-        <input type="checkbox" id="chkHideText"> Hide text
-      </label>
-      <label class="toggle hide-text" id="errorDetectChip" hidden title="Marks wrong, skipped and extra words. Words only: no tajweed. Keeps listening.">
-        <input type="checkbox" id="chkErrorDetect"> Error detect
-      </label>
-    </div>
-    <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
+    <label class="toggle hide-text" id="hideTextChip">
+      <input type="checkbox" id="chkHideText"> Hide text
+    </label>
+    <label class="toggle hide-text" id="errorDetectChip" hidden title="Marks wrong, skipped and extra words. Words only: no tajweed. Keeps listening.">
+      <input type="checkbox" id="chkErrorDetect"> Error detect
+    </label>
   </div>
-  <div id="errorDetectNotice" class="error-detect-notice" role="status" aria-live="polite" aria-atomic="true" hidden>Complete each ayah and pause one second between ayahs for the pointer to process the corrections as it may pause while reciting. All History is saved in the menu tab.</div>
   <div class="recite-controls">
     <button id="btnStop" class="gold-control-small" aria-label="Pause">⏸</button>
     <button id="btnMic" class="gold-control-main">Start Reciting 🎤</button>
@@ -3500,7 +3491,6 @@ const chkHideText    = document.getElementById('chkHideText');
 const hideTextChip   = document.getElementById('hideTextChip');
 const chkErrorDetect  = document.getElementById('chkErrorDetect');
 const errorDetectChip = document.getElementById('errorDetectChip');
-const followOptionStack = document.getElementById('followOptionStack');
 const fsRevealBtn    = document.getElementById('fsReveal');
 const modeFollowBtn  = document.getElementById('modeFollowBtn');
 const modeTajweedBtn = document.getElementById('modeTajweedBtn');
@@ -4075,7 +4065,7 @@ let fdBypass = false, fdCand = null, fdExtras = 0, fdFlushTimer = null;
 const fdSens = 2;   /* single setting: relaxed. Fewer false red words; a rare real slip may pass. */
 let fdAltSl = null, fdTi = 0, fdLow = false;
 let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the previous final result (window for the speech-energy check) */      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
-const FD_FLUSH_MS = 1000;
+const FD_FLUSH_MS = 1500;
 const FD_LOOKAHEAD = 6;
 let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], fdRecoveryTimer = null;
 function fdClearRecoveryTimer(){ if(fdRecoveryTimer){ clearTimeout(fdRecoveryTimer); fdRecoveryTimer = null; } }
@@ -4283,26 +4273,6 @@ function paceTolBonus(L, w){
   return (followOnly && L >= 4 && words[ptr] === w && followPaceIsFast()) ? 1 : 0;
 }
 const FOLLOW_SIMILAR_CLASSES = [['س','ص'],['ت','ط'],['د','ض'],['ذ','ز','ظ'],['ح','ه','خ'],['ع','غ'],['ق','ك'],['ا','ء','ؤ','ئ'],['ي','ى'],['ة','ه'],['ث','س']];
-/* Targeted confusable consonants: use as low-cost alignment substitutions, not as automatic error decisions. */
-const FOLLOW_CONFUSABLE_PAIRS = [
-  ['ق','ك'], ['ح','ه'], ['ع','أ'], ['س','ص'], ['ت','ط'], ['ذ','ز'],
-  ['ض','د'], ['ظ','ذ'], ['ث','س'], ['ث','ت'], ['ش','س'], ['ش','ج'],
-  ['خ','ح'], ['غ','ع'], ['غ','خ'], ['ء','ه'], ['ب','ت'], ['ب','ن'],
-  ['ف','ث'], ['د','ذ'], ['ز','ظ'], ['ر','ل'], ['م','ن'], ['و','ف'],
-  ['ي','ن'], ['ص','ض'], ['ط','د'], ['ق','غ'], ['ت','د']
-];
-const FOLLOW_CONFUSABLE_SET = new Set(FOLLOW_CONFUSABLE_PAIRS.map(p => p.slice().sort().join('|')));
-function isFollowConfusableChar(a,b){ return FOLLOW_CONFUSABLE_SET.has([a,b].sort().join('|')); }
-function followConfusableDistance(a,b){
-  const m=a.length,n=b.length,dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
-  for(let i=0;i<=m;i++) dp[i][0]=i;
-  for(let j=0;j<=n;j++) dp[0][j]=j;
-  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
-    const sub=a[i-1]===b[j-1]?0:(isFollowConfusableChar(a[i-1],b[j-1])?0.45:1);
-    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+sub);
-  }
-  return dp[m][n];
-}
 const FOLLOW_SIMILAR_MAP = {};
 FOLLOW_SIMILAR_CLASSES.forEach(g => g.forEach(ch => { FOLLOW_SIMILAR_MAP[ch] = g[0]; }));
 function followSimilarCanon(s){ let out=''; for(let i=0;i<(s||'').length;i++) out += FOLLOW_SIMILAR_MAP[s[i]] || s[i]; return out; }
@@ -4310,7 +4280,6 @@ function isFollowSimilarLooseMatch(heard, hPhonLoose, w){
   if(!followOnly || !heard || !w || !w.norm) return false;
   const L = Math.max(heard.length, w.norm.length);
   const tol = toleranceFor(L);
-  if(followConfusableDistance(heard, w.norm) <= tol + 0.5) return true;
   if(lev(followSimilarCanon(heard), followSimilarCanon(w.norm)) <= tol + 1) return true;
   if(hPhonLoose && w.phonLoose && hPhonLoose.length >= 3 && w.phonLoose.length >= 3 &&
      lev(followSimilarCanon(hPhonLoose), followSimilarCanon(w.phonLoose)) <= tol + 1) return true;
@@ -8513,18 +8482,7 @@ function gradeFollowDetect(tokens, startIdx){
     if(!f.h) continue;
     if(fdTryRecoveryToken(f)){ used++; continue; }
     fdTi = ti;
-    /* Error-detect history guard: ASR can emit a delayed/revised token for
-       a word the pointer has already passed. Keep the previous three Quran
-       words eligible as matches so they are never reported as the next word.
-       Check this before resolving a pending candidate, otherwise a stale
-       token could incorrectly confirm a skip/wrong-word hypothesis. */
-    if(f.h.length >= 3 && !fdM(f, ptr)){
-      let wasRecentlyHeard = false;
-      for(let back = 1; back <= 3 && ptr - back >= 0; back++){
-        if(fdM(f, ptr - back)){ wasRecentlyHeard = true; break; }
-      }
-      if(wasRecentlyHeard) continue;
-    }
+    if(ptr > 0 && f.h.length >= 3 && fdM(f, ptr - 1) && !fdM(f, ptr)) continue;   /* repeating the last word = self-correction */
     if(fdCand) fdResolve(f); else fdFresh(f);
   }
   fdArmFlush();
@@ -9592,7 +9550,6 @@ let updatingMutex = false;
 function applyMutexUI(){
   if(modeFollowBtn){ modeFollowBtn.classList.toggle('active', followOnly); modeFollowBtn.setAttribute('aria-pressed', followOnly ? 'true' : 'false'); }
   if(modeTajweedBtn){ modeTajweedBtn.classList.toggle('active', !followOnly); modeTajweedBtn.setAttribute('aria-pressed', !followOnly ? 'true' : 'false'); }
-  if(followOptionStack) followOptionStack.hidden = !followOnly;
   if(hideTextChip) hideTextChip.hidden = !followOnly;
   if(errorDetectChip) errorDetectChip.hidden = !followOnly;
   if(chkErrorDetect) chkErrorDetect.checked = errorDetect;
@@ -9610,7 +9567,6 @@ function setRecitationMode(modeName){
   if(newFollow === followOnly && !updatingMutex) return;
   updatingMutex = true;
   followOnly = newFollow;
-  if(!followOnly) hideErrorDetectNotice();
   try{ localStorage.setItem('qc.followOnly', followOnly ? '1' : '0'); }catch(e){}
   pendingHeard.length = 0; consecutiveReds = 0;
   lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false;
@@ -9672,27 +9628,10 @@ function setRecitationMode(modeName){
 if(modeFollowBtn){ modeFollowBtn.addEventListener('click', () => setRecitationMode('follow')); }
 if(modeTajweedBtn){ modeTajweedBtn.addEventListener('click', () => setRecitationMode('tajweed')); }
 if(chkHideText){ chkHideText.addEventListener('change', () => { hideText = chkHideText.checked; try{ localStorage.setItem('qc.hideText', hideText ? '1' : '0'); }catch(e){} if(hideTextChip) hideTextChip.classList.toggle('active', hideText); applyHideTextUI(); }); }
-const errorDetectNotice = document.getElementById('errorDetectNotice');
-let errorDetectNoticeTimer = null;
-function showErrorDetectNotice(){
-  if(!errorDetectNotice || !followOnly || !errorDetect) return;
-  clearTimeout(errorDetectNoticeTimer);
-  errorDetectNotice.hidden = false;
-  errorDetectNoticeTimer = setTimeout(() => {
-    errorDetectNotice.hidden = true;
-    errorDetectNoticeTimer = null;
-  }, 9000);
-}
-function hideErrorDetectNotice(){
-  clearTimeout(errorDetectNoticeTimer);
-  errorDetectNoticeTimer = null;
-  if(errorDetectNotice) errorDetectNotice.hidden = true;
-}
 if(chkErrorDetect){ chkErrorDetect.addEventListener('change', () => {
   errorDetect = chkErrorDetect.checked;
   try{ localStorage.setItem('qc.errorDetect', errorDetect ? '1' : '0'); }catch(e){}
   if(errorDetectChip) errorDetectChip.classList.toggle('active', errorDetect);
-  if(errorDetect && followOnly) showErrorDetectNotice(); else hideErrorDetectNotice();
   fdReset();
   /* start from a clean list either way; red/amber marks from a previous setting are cleared */
   mistakes = []; mistakeCounter = 0; errors = 0;
