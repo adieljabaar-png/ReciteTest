@@ -7738,9 +7738,33 @@ async function runSpeechResultProcessing(snap) {
       let stable = 0;
       const stableLim = Math.min(prevToks.length, toks.length);
       while (stable < stableLim && normArCached(prevToks[stable]) === normArCached(toks[stable])) stable++;
-      if(followOnly && errorDetect && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat)){
-        const alreadyPreviewed = interimProgress.get(i) || 0;
-        fdPreviewStableTokens(toks.slice(alreadyPreviewed, stable), bestConf);
+      /* Follow + Error detect: process only the stable ASR prefix through the existing
+         strict grader. Decisive matches are coloured immediately; an unresolved
+         candidate stays uncoloured in fdCand until the next token or final flush.
+         Keep the existing confidence floor and never lower fdMatch thresholds. */
+      if (followOnly && errorDetect && stable > 0 &&
+          (bestConf === 0 || bestConf >= floor) &&
+          !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat)) {
+        const already = interimProgress.get(i) || 0;
+        const safeEnd = Math.max(already, stable);
+        const stableToks = toks.slice(already, safeEnd);
+        if (stableToks.length) {
+          interimProgress.set(i, safeEnd);
+          recPush(stableToks);
+          let used = 0;
+          try { used = await grade(recTokens, recCursor); }
+          finally { /* interim grading uses the same strict Error detect engine */ }
+          recCursor = Math.min(recCursor + used, recTokens.length);
+          if (recCursor >= recTokens.length) { recTokens.length = 0; recCursor = 0; }
+          /* If a stable interim token is still being resolved as a candidate,
+             let the visual pointer keep pace by previewing the next word. The
+             candidate itself remains uncoloured; this does not advance grading ptr. */
+          if (fdCand && ptr + 1 < words.length) {
+            fdProvisionalPtr = ptr + 1;
+            updateCurrent();
+          }
+          scheduleHUD();
+        }
       }
       const canCommitInterim = !errorDetect && (bestConf === 0 || bestConf >= floor) && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat);
       if (canCommitInterim) {
@@ -8421,6 +8445,10 @@ function fdFlag(i, kind, heardRaw, resume){
   if(hideText) c.add('revealed');
   const before = mistakes.length;
   fdRecord(w, kind, heardRaw, resume);
+  if(kind === 'skip'){
+    const m = mistakes[before];
+    if(m && m.reason) showToast('⏭️ <b>' + escapeHtml(w.raw.replace(TASHKEEL, '')) + '</b><br>' + escapeHtml(m.reason), 5000);
+  }
   if(followOnly && errorDetect){
     const m = mistakes[before];
     if(m) fdWrongMarks.push({ wordIndex: i, mistake: m });
@@ -8499,7 +8527,22 @@ function fdFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   const c = fdCand; fdCand = null;
   if(!c || ptr >= words.length || words[ptr].isMuqattaat) return;
-  if(c.jk >= 2) return;                                            /* an unconfirmed long jump is never accepted: wait for the next clear word */
+  if(c.jk >= 2){
+    /* A distant match is not accepted without confirmation. Once the pending
+       check times out, finalise the current unheard word as skipped, advance,
+       and re-evaluate the same heard token against the new pointer. This keeps
+       the strict match rule while preventing a pending word from staying blank
+       indefinitely during an active session. */
+    fdFlag(ptr, 'skip', null, ptr + c.jk);
+    if(fdRecovery) return;
+    fdAdvance(1);
+    if(ptr < words.length){
+      fdFresh(c.f);
+      fdArmFlush();
+    }
+    scheduleHUD();
+    return;
+  }
   if(c.jk){ fdSkipOrPass(ptr, ptr + 1, ptr + 1); commitCorrect(ptr + 1, null); fdAdvance(2); }
   else { fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1); }
   scheduleHUD();
