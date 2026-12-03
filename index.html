@@ -4283,6 +4283,26 @@ function paceTolBonus(L, w){
   return (followOnly && L >= 4 && words[ptr] === w && followPaceIsFast()) ? 1 : 0;
 }
 const FOLLOW_SIMILAR_CLASSES = [['س','ص'],['ت','ط'],['د','ض'],['ذ','ز','ظ'],['ح','ه','خ'],['ع','غ'],['ق','ك'],['ا','ء','ؤ','ئ'],['ي','ى'],['ة','ه'],['ث','س']];
+/* Targeted confusable consonants: use as low-cost alignment substitutions, not as automatic error decisions. */
+const FOLLOW_CONFUSABLE_PAIRS = [
+  ['ق','ك'], ['ح','ه'], ['ع','أ'], ['س','ص'], ['ت','ط'], ['ذ','ز'],
+  ['ض','د'], ['ظ','ذ'], ['ث','س'], ['ث','ت'], ['ش','س'], ['ش','ج'],
+  ['خ','ح'], ['غ','ع'], ['غ','خ'], ['ء','ه'], ['ب','ت'], ['ب','ن'],
+  ['ف','ث'], ['د','ذ'], ['ز','ظ'], ['ر','ل'], ['م','ن'], ['و','ف'],
+  ['ي','ن'], ['ص','ض'], ['ط','د'], ['ق','غ'], ['ت','د']
+];
+const FOLLOW_CONFUSABLE_SET = new Set(FOLLOW_CONFUSABLE_PAIRS.map(p => p.slice().sort().join('|')));
+function isFollowConfusableChar(a,b){ return FOLLOW_CONFUSABLE_SET.has([a,b].sort().join('|')); }
+function followConfusableDistance(a,b){
+  const m=a.length,n=b.length,dp=Array.from({length:m+1},()=>Array(n+1).fill(0));
+  for(let i=0;i<=m;i++) dp[i][0]=i;
+  for(let j=0;j<=n;j++) dp[0][j]=j;
+  for(let i=1;i<=m;i++) for(let j=1;j<=n;j++){
+    const sub=a[i-1]===b[j-1]?0:(isFollowConfusableChar(a[i-1],b[j-1])?0.45:1);
+    dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+sub);
+  }
+  return dp[m][n];
+}
 const FOLLOW_SIMILAR_MAP = {};
 FOLLOW_SIMILAR_CLASSES.forEach(g => g.forEach(ch => { FOLLOW_SIMILAR_MAP[ch] = g[0]; }));
 function followSimilarCanon(s){ let out=''; for(let i=0;i<(s||'').length;i++) out += FOLLOW_SIMILAR_MAP[s[i]] || s[i]; return out; }
@@ -4290,6 +4310,7 @@ function isFollowSimilarLooseMatch(heard, hPhonLoose, w){
   if(!followOnly || !heard || !w || !w.norm) return false;
   const L = Math.max(heard.length, w.norm.length);
   const tol = toleranceFor(L);
+  if(followConfusableDistance(heard, w.norm) <= tol + 0.5) return true;
   if(lev(followSimilarCanon(heard), followSimilarCanon(w.norm)) <= tol + 1) return true;
   if(hPhonLoose && w.phonLoose && hPhonLoose.length >= 3 && w.phonLoose.length >= 3 &&
      lev(followSimilarCanon(hPhonLoose), followSimilarCanon(w.phonLoose)) <= tol + 1) return true;
