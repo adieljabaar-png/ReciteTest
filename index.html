@@ -8282,6 +8282,11 @@ function fdMatchCore(h, hp, hl, w, strict){
   if(!w || !h || !w.norm) return false;
   const b = w.norm;
   if(h === b) return true;
+  /* Follow Error detect only: long-vowel letters (ا، و، ي) may be omitted by ASR.
+     Ignore these letters for the match, without changing the displayed Quran text or other modes. */
+  const fdDropLongVowels = s => (s || '').replace(/[اوي]/g, '');
+  const hNoLongVowels = fdDropLongVowels(h), bNoLongVowels = fdDropLongVowels(b);
+  if(hNoLongVowels && hNoLongVowels === bNoLongVowels) return true;
   if(hp === w.phon || hl === w.phonLoose) return true;          /* same sound-alike form (ص/س, ط/ت, ق/ك ...) */
   const fhl = fdFold(hl), fbl = fdFold(w.phonLoose);
   if(fhl && fhl === fbl) return true;                            /* same apart from م/ن/ل */
@@ -9752,6 +9757,7 @@ if(chkErrorDetect){ chkErrorDetect.addEventListener('change', () => {
   errorDetect = chkErrorDetect.checked;
   try{ localStorage.setItem('qc.errorDetect', errorDetect ? '1' : '0'); }catch(e){}
   if(errorDetectChip) errorDetectChip.classList.toggle('active', errorDetect);
+  if(errorDetect && followOnly) showToast('Recite clearly and add one second pauses between ayahs for background processing', 7000);
   fdReset();
   /* start from a clean list either way; red/amber marks from a previous setting are cleared */
   mistakes = []; mistakeCounter = 0; errors = 0;
