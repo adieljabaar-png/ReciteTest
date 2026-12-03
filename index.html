@@ -8492,7 +8492,18 @@ function gradeFollowDetect(tokens, startIdx){
     if(!f.h) continue;
     if(fdTryRecoveryToken(f)){ used++; continue; }
     fdTi = ti;
-    if(ptr > 0 && f.h.length >= 3 && fdM(f, ptr - 1) && !fdM(f, ptr)) continue;   /* repeating the last word = self-correction */
+    /* Error-detect history guard: ASR can emit a delayed/revised token for
+       a word the pointer has already passed. Keep the previous three Quran
+       words eligible as matches so they are never reported as the next word.
+       Check this before resolving a pending candidate, otherwise a stale
+       token could incorrectly confirm a skip/wrong-word hypothesis. */
+    if(f.h.length >= 3 && !fdM(f, ptr)){
+      let wasRecentlyHeard = false;
+      for(let back = 1; back <= 3 && ptr - back >= 0; back++){
+        if(fdM(f, ptr - back)){ wasRecentlyHeard = true; break; }
+      }
+      if(wasRecentlyHeard) continue;
+    }
     if(fdCand) fdResolve(f); else fdFresh(f);
   }
   fdArmFlush();
