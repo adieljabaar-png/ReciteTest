@@ -4075,7 +4075,7 @@ let fdBypass = false, fdCand = null, fdExtras = 0, fdFlushTimer = null;
 const fdSens = 2;   /* single setting: relaxed. Fewer false red words; a rare real slip may pass. */
 let fdAltSl = null, fdTi = 0, fdLow = false;
 let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the previous final result (window for the speech-energy check) */      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
-const FD_FLUSH_MS = 1000;
+const FD_FLUSH_MS = 1500; /* user-selected timeout: finalise unresolved Error detect candidates after 1.5 s */
 const FD_LOOKAHEAD = 8;
 let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], fdRecoveryTimer = null;
 /* Error-detect-only visual pointer preview. Never commits colours or changes the real grading pointer. */
@@ -8527,24 +8527,25 @@ function fdFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   const c = fdCand; fdCand = null;
   if(!c || ptr >= words.length || words[ptr].isMuqattaat) return;
-  if(c.jk >= 2){
-    /* A distant match is not accepted without confirmation. Once the pending
-       check times out, finalise the current unheard word as skipped, advance,
-       and re-evaluate the same heard token against the new pointer. This keeps
-       the strict match rule while preventing a pending word from staying blank
-       indefinitely during an active session. */
-    fdFlag(ptr, 'skip', null, ptr + c.jk);
-    if(fdRecovery) return;
-    fdAdvance(1);
-    if(ptr < words.length){
-      fdFresh(c.f);
-      fdArmFlush();
+  if(c.jk){
+    /* The 1.5 s timeout finalises this forward-match candidate. The heard token
+       is a strict match to a later expected word, so mark only the intervening
+       word(s) as skipped/not heard, then commit the heard target. The live ASR
+       stream continues; subsequent tokens are graded from the new pointer. */
+    const k = Math.max(1, Math.min(c.jk, words.length - ptr - 1));
+    for(let q = 0; q < k; q++){
+      fdFlag(ptr + q, 'skip', null, ptr + k);
+      if(fdRecovery) return;
     }
+    commitCorrect(ptr + k, null);
+    fdAdvance(k + 1);
+    fdCand = null;
     scheduleHUD();
     return;
   }
-  if(c.jk){ fdSkipOrPass(ptr, ptr + 1, ptr + 1); commitCorrect(ptr + 1, null); fdAdvance(2); }
-  else { fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1); }
+  /* No forward match was found: finalise the unresolved current token as wrong
+     after the same 1.5 s window, without relaxing the strict matcher. */
+  fdFlag(ptr, 'wrong', c.f.raw); fdAdvance(1);
   scheduleHUD();
 }
 function fdArmFlush(){
