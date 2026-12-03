@@ -4072,6 +4072,11 @@ let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], 
    when the word shows up late, to ignore echoes of the last 3 words, and to stop one misheard word spoiling the next. */
 const FD_MEM = 3;
 let fdHeard = [], fdRecent = [], fdLastTok = null;
+/* Repair window: a flagged word can be repaired by the reciter saying it again while it is one of the 3 words directly behind the
+   pointer (FD_REPAIR_BACK, the minimum) or one of the 3 most recently flagged words (FD_REPAIR_RECENT), even when that is further back.
+   'words' runs across ayahs, so the window and the lookahead cross an ayah boundary. */
+const FD_REPAIR_BACK = 3, FD_REPAIR_RECENT = 3;
+const FD_FLUSH_AYAH_MS = 5000;   /* a held word at an ayah edge waits longer: the word that confirms it is in the next ayah, after the pause */
 function fdClearRecoveryTimer(){ if(fdRecoveryTimer){ clearTimeout(fdRecoveryTimer); fdRecoveryTimer = null; } }
 function fdSetWaiting(on){
   if(lastCurrentEl) lastCurrentEl.classList.toggle('fd-waiting', !!on);
@@ -4080,7 +4085,7 @@ function fdSetWaiting(on){
 function fdEnterRecovery(){
   if(!followOnly || !errorDetect || fdRecovery) return;
   fdRecovery = { start: Math.max(0, Math.min(fdLastGoodPtr, words.length)), first: null };
-  fdCand = null; fdWrongStreak = 0; fdWrongMarks = []; fdHeard = []; fdRecent = []; fdLastTok = null;
+  fdCand = null; fdWrongStreak = 0; fdWrongMarks = []; fdHeard = []; fdLastTok = null;   /* fdRecent is kept: older flags stay repairable */
   ptr = fdRecovery.start; updateCurrent(); fdSetWaiting(true);
   fdClearRecoveryTimer();
   fdRecoveryTimer = setTimeout(() => {
@@ -4092,6 +4097,7 @@ function fdEnterRecovery(){
   }, 10000);
 }
 function fdRemoveUncertainMarks(){
+  { const gone = new Set(fdWrongMarks.map(m => m.mistake)); fdRecent = fdRecent.filter(r => !gone.has(r.mistake)); }
   for(const m of fdWrongMarks){
     const w = words[m.wordIndex];
     if(w && w.el){ w.el.classList.remove('error','skipped','corrected','warned'); }
@@ -8423,9 +8429,12 @@ function fdFlag(i, kind, heardRaw, resume){
     if(fdWrongStreak >= 3){ fdRemoveUncertainMarks(); fdEnterRecovery(); }
   }
 }
-/* A flagged word (one of the last 3) turns up late, split, or in another hypothesis: it was said, so the flag is removed. */
+/* A flagged word turns up again (repeated, late, split, or in another hypothesis): it was said, so the flag is removed and the word
+   turns green. If its ayah was already completed, the ayah count is corrected and a note is shown. */
 function fdUnflag(r){
-  commitCorrect(r.wordIndex, null);
+  const i = r.wordIndex, w = words[i], vk = r.mistake.verse;
+  commitCorrect(i, null);
+  if(w) delete w.fdReason;
   const li = Array.from(mistakesList.children).find(el => el.querySelector('.idx') && el.querySelector('.idx').textContent === String(r.mistake.idx));
   if(li) li.remove();
   const ix = mistakes.indexOf(r.mistake); if(ix >= 0){ mistakes.splice(ix, 1); errors = Math.max(0, errors - 1); }
@@ -8433,15 +8442,41 @@ function fdUnflag(r){
   mistakeCountBadge.textContent = String(mistakes.length);
   mistakesPanel.hidden = mistakes.length === 0;
   scheduleHUD();
+  if(vk && completedVerses.has(vk)){
+    const n = mistakes.filter(m => m.verse === vk).length, num = String(vk).split(':')[1];
+    const label = (num === '0') ? 'Bismillah' : ('ayah ' + num);
+    addFeedback('\u2705 <b>Corrected</b> ' + fdPlain(i) + ' in ' + label + ' \u2014 now ' + n + ' mistake' + (n === 1 ? '' : 's') + '.', true);
+  }
 }
-function fdLateRepair(f){
+/* Flagged words that may still be repaired, nearest first: the 3 words behind the pointer plus the 3 most recently flagged words. */
+function fdRepairTargets(){
+  const idx = [];
+  const add = (i) => { if(i >= 0 && i < ptr && idx.indexOf(i) < 0) idx.push(i); };
+  for(let k = 1; k <= FD_REPAIR_BACK; k++) add(ptr - k);
+  for(let j = fdRecent.length - 1, n = 0; j >= 0 && n < FD_REPAIR_RECENT; j--, n++) add(fdRecent[j].wordIndex);
+  idx.sort((x, y) => y - x);
+  const out = [];
+  for(const i of idx){
+    const r = fdRecent.find(x => x.wordIndex === i); if(!r) continue;
+    const w = words[i]; if(!w || !w.el) continue;
+    const c = w.el.classList; if(!(c.contains('error') || c.contains('skipped'))) continue;
+    out.push(r);
+  }
+  return out;
+}
+/* alsoCurrent: the token also fits the current word. Going forward wins, unless the token is an exact hit on the flagged word only. */
+function fdLateRepair(f, alsoCurrent){
   if(!fdRecent.length) return false;
+  const targets = fdRepairTargets(); if(!targets.length) return false;
   const prev = fdHeard.length ? fdHeard[fdHeard.length - 1] : null;
   const joined = prev ? fdFeat(prev.raw + f.raw) : null;
-  for(let k = 1; k <= FD_MEM; k++){
-    const i = ptr - k; if(i < 0) break;
-    const r = fdRecent.find(x => x.wordIndex === i); if(!r) continue;
-    const w = words[i]; if(!w || !w.el || !(w.el.classList.contains('error') || w.el.classList.contains('skipped'))) continue;
+  const cur = ptr < words.length ? words[ptr] : null;
+  for(const r of targets){
+    const i = r.wordIndex;
+    if(alsoCurrent){
+      if(f.h === words[i].norm && !(cur && f.h === cur.norm)){ fdUnflag(r); return true; }
+      continue;
+    }
     if(fdM(f, i) || fdAltHit(i) || (joined && joined.h && fdM(joined, i))){ fdUnflag(r); return true; }
   }
   return false;
@@ -8533,7 +8568,13 @@ function fdFlush(){
 }
 function fdArmFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
-  if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
+  if(fdCand) fdFlushTimer = setTimeout(fdFlush, fdCrossesAyah(fdCand) ? FD_FLUSH_AYAH_MS : FD_FLUSH_MS);
+}
+/* Is the word that would confirm the held token in the next ayah? Then the natural pause at the ayah end must not decide it. */
+function fdCrossesAyah(c){
+  if(!c || ptr >= words.length) return false;
+  const end = Math.min(words.length - 1, ptr + (c.jk || 0) + 1);
+  return !!words[end] && words[end].verse !== words[ptr].verse;
 }
 function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdWrongStreak = 0; fdWrongMarks = []; fdHeard = []; fdRecent = []; fdLastTok = null; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
 function gradeFollowDetect(tokens, startIdx){
@@ -8554,7 +8595,7 @@ function gradeFollowDetect(tokens, startIdx){
     fdLastTok = f;
     if(fdTryRecoveryToken(f)){ used++; continue; }
     fdTi = ti;
-    if(fdRecent.length && !fdM(f, ptr) && fdLateRepair(f)) continue;               /* a flagged word (last 3) was said after all */
+    if(fdRecent.length && fdLateRepair(f, fdM(f, ptr))) continue;                  /* a flagged word (3 back / last 3 flagged) was said again */
     if(ptr > 0 && f.h.length >= 3 && !fdM(f, ptr)){                                 /* repeating one of the last 3 words = self-correction */
       let echo = fdM(f, ptr - 1);
       for(let k = 2; !echo && k <= FD_MEM && ptr - k >= 0; k++){
