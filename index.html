@@ -4076,8 +4076,10 @@ const fdSens = 2;   /* single setting: relaxed. Fewer false red words; a rare re
 let fdAltSl = null, fdTi = 0, fdLow = false;
 let fdWinAt = 0, fdWinPtr = 0;                    /* end time / pointer of the previous final result (window for the speech-energy check) */      /* other recogniser hypotheses of the result being judged, token index, low-confidence flag */
 const FD_FLUSH_MS = 1000;
-const FD_LOOKAHEAD = 6;
+const FD_LOOKAHEAD = 8;
 let fdRecovery = null, fdWrongStreak = 0, fdLastGoodPtr = 0, fdWrongMarks = [], fdRecoveryTimer = null;
+/* Error-detect-only visual pointer preview. Never commits colours or changes the real grading pointer. */
+let fdProvisionalPtr = null;
 function fdClearRecoveryTimer(){ if(fdRecoveryTimer){ clearTimeout(fdRecoveryTimer); fdRecoveryTimer = null; } }
 function fdSetWaiting(on){
   if(lastCurrentEl) lastCurrentEl.classList.toggle('fd-waiting', !!on);
@@ -4086,6 +4088,7 @@ function fdSetWaiting(on){
 function fdEnterRecovery(){
   if(!followOnly || !errorDetect || fdRecovery) return;
   fdRecovery = { start: Math.max(0, Math.min(fdLastGoodPtr, words.length)), first: null };
+  fdProvisionalPtr = null;
   fdCand = null; fdWrongStreak = 0; fdWrongMarks = [];
   ptr = fdRecovery.start; updateCurrent(); fdSetWaiting(true);
   fdClearRecoveryTimer();
@@ -7683,6 +7686,8 @@ async function runSpeechResultProcessing(snap) {
       if (a1 > a0) { interimProgress.set(i, a1); scheduleHUD(); }
     } catch (e) { console.warn('[Muqattaat] fast path error:', e); }
     if (isFinal) {
+      /* Reconcile the visual preview against the authoritative final result before grading. */
+      if(followOnly && errorDetect) fdClearProvisional();
       const already = interimProgress.get(i) || 0;
       interimProgress.delete(i); interimPrev.delete(i);
       if (i <= lastSpeechResultIndex) continue;
@@ -7733,6 +7738,10 @@ async function runSpeechResultProcessing(snap) {
       let stable = 0;
       const stableLim = Math.min(prevToks.length, toks.length);
       while (stable < stableLim && normArCached(prevToks[stable]) === normArCached(toks[stable])) stable++;
+      if(followOnly && errorDetect && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat)){
+        const alreadyPreviewed = interimProgress.get(i) || 0;
+        fdPreviewStableTokens(toks.slice(alreadyPreviewed, stable), bestConf);
+      }
       const canCommitInterim = !errorDetect && (bestConf === 0 || bestConf >= floor) && stable > 0 && !(ptr < words.length && words[ptr] && words[ptr].isMuqattaat);
       if (canCommitInterim) {
         const already = interimProgress.get(i) || 0;
@@ -8336,7 +8345,31 @@ function fdPseudo(n){
   }
   return { norm: norm, phon: phon, phonLoose: phonLoose, n: used };
 }
-function fdAdvance(n){ if(fdRecovery) return; advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
+function fdClearProvisional(){
+  if(fdProvisionalPtr === null) return;
+  fdProvisionalPtr = null;
+  updateCurrent();
+}
+function fdPreviewStableTokens(tokens, confidence){
+  if(!followOnly || !errorDetect || !Array.isArray(tokens) || !tokens.length) return;
+  const floor = confidenceFloor();
+  if(confidence > 0 && confidence < floor) return; /* preserve the existing confidence floor */
+  let p = ptr;
+  for(const raw of tokens){
+    if(p >= words.length || !raw) break;
+    const heard = normArCached(raw);
+    if(!heard) break;
+    const hp = phonArCached(raw), hl = phonLooseArCached(raw);
+    const w = words[p];
+    if(!w || w.isMuqattaat || !fdMatchCore(heard, hp, hl, w)) break;
+    p++;
+  }
+  /* Preview only consecutive strict matches. Uncertain/current word remains uncoloured;
+     the real pointer and all final grading are untouched until the final result arrives. */
+  if(p > ptr && p < words.length){ fdProvisionalPtr = p; updateCurrent(); scheduleHUD(); }
+  else if(fdProvisionalPtr !== null){ fdProvisionalPtr = null; updateCurrent(); }
+}
+function fdAdvance(n){ if(fdRecovery) return; fdProvisionalPtr = null; advancePast(n); noteFollowProgress(); pendingHeard.length = 0; }
 function fdPlain(i){ const w = words[i]; return w ? '“' + w.raw.replace(TASHKEEL, '') + '”' : ''; }
 function fdReasonText(kind, heard, i, resume){
   const here = fdPlain(i);
@@ -8475,7 +8508,7 @@ function fdArmFlush(){
   clearTimeout(fdFlushTimer); fdFlushTimer = null;
   if(fdCand) fdFlushTimer = setTimeout(fdFlush, FD_FLUSH_MS);
 }
-function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
+function fdReset(){ clearTimeout(fdFlushTimer); fdFlushTimer = null; fdClearRecoveryTimer(); fdRecovery = null; fdProvisionalPtr = null; fdWrongStreak = 0; fdWrongMarks = []; fdLastGoodPtr = ptr; fdCand = null; fdExtras = 0; fdWinAt = 0; fdWinPtr = ptr; fdSetWaiting(false); }
 function gradeFollowDetect(tokens, startIdx){
   const start = startIdx || 0;
   let used = 0;
@@ -9860,7 +9893,8 @@ function scrollElementIntoView(el, force){
   try{ pageEl.scrollTo({ top, behavior }); }
   catch(e){ pageEl.scrollTop = top; }
 }
-function scrollCurrentIntoView(force){ scrollElementIntoView(words[ptr] && words[ptr].el, force); }
+function displayPointer(){ return followOnly && errorDetect && fdProvisionalPtr !== null ? Math.min(fdProvisionalPtr, words.length) : ptr; }
+function scrollCurrentIntoView(force){ const p = displayPointer(); scrollElementIntoView(words[p] && words[p].el, force); }
 function scheduleAutoScroll(){
   if(scrollScheduled) return;
   scrollScheduled = true;
@@ -9900,13 +9934,14 @@ function addFeedback(html,bad,soft,good){
 function updateCurrent(){
   if(lastCurrentEl) lastCurrentEl.classList.remove('current');
   if(viewerOpen && viewerMode === 'audio'){ lastCurrentEl = null; return; }
-  if(ptr>=words.length){
+  const displayPtr = displayPointer();
+  if(displayPtr>=words.length){
     const allVerses = new Set(words.map(w => w.verse));
     allVerses.forEach(v => completeVerse(v));
     if(words.length && !finished) finish();
     return;
   }
-  const el=words[ptr].el;
+  const el=words[displayPtr].el;
   el.classList.add('current');
   lastCurrentEl = el;
   if(fdRecovery) el.classList.add('fd-waiting');
