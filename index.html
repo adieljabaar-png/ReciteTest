@@ -8411,6 +8411,8 @@ if(modeTajweedBtn){ modeTajweedBtn.addEventListener('click', () => { if(reciteMo
 if(modeReciteBtn)modeReciteBtn.addEventListener('click',openReciteMode);
 document.getElementById('reciteStartBtn').addEventListener('click',beginReciteMode);
 document.getElementById('reciteResetBtn').addEventListener('click',reciteResetSession);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&reciteModeActive&&wantMic)stopReciteListening();});
+window.addEventListener('pagehide',()=>{if(reciteModeActive&&wantMic)stopReciteListening();});
 if(chkHideText){ chkHideText.addEventListener('change', () => { hideText = chkHideText.checked; try{ localStorage.setItem('qc.hideText', hideText ? '1' : '0'); }catch(e){} if(hideTextChip) hideTextChip.classList.toggle('active', hideText); applyHideTextUI(); }); }
 function applyHideTextUI(){
   if(hideText && followOnly){
@@ -8949,6 +8951,13 @@ function closeReciteMode(){
 }
 async function beginReciteMode(){
  if(!reciteModeActive)openReciteMode();
+ // If a verse was already identified, Start resumes the locked Follow session;
+ // it must never send the user back into Quran-wide verse discovery.
+ if(reciteLocked&&words.length){
+  reciteDiscovering=false;
+  reciteSetDisplay('Resuming · Surah '+surahNum,'Continuing from the identified verse. Recite will not search for another starting point.',false);
+  await startReciting();return;
+ }
  try{await reciteGetArabicPages();}catch(e){
   reciteSetDisplay('Download Quran text first',e.message,false);
   const bg=document.createElement('div');bg.className='modal-bg';
