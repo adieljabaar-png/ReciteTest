@@ -2824,6 +2824,28 @@ body.light-mode .share-arabic{color:#1a2233;}
 #qcQuranDownloadModal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}#qcQuranDownloadModal.open{display:flex}.qc-dl-card{width:min(100%,440px);max-height:90dvh;overflow:auto;background:var(--panel,#101827);color:var(--text,#fff);border:1px solid var(--border,#344056);border-radius:18px;padding:18px;box-shadow:0 18px 70px #0008}.qc-dl-card h3{margin:0 0 8px;font-size:1.1rem}.qc-dl-card p{font-size:.88rem;color:var(--muted,#aab4c4);line-height:1.45}.qc-dl-option{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid var(--border,#344056);font-size:.95rem}.qc-dl-option input{width:20px;height:20px;accent-color:#e9b92e}.qc-dl-option{flex-wrap:wrap}.qc-dl-option .qc-dl-status{display:block;flex:0 0 100%;margin-left:30px;font-size:.8rem;line-height:1.35;color:#50c878;text-align:left;overflow-wrap:anywhere}.qc-dl-actions{display:flex;gap:8px;margin-top:14px}.qc-dl-actions button{flex:1;border:0;border-radius:10px;padding:12px;font-weight:700}.qc-dl-start{background:#f5c542;color:#111}.qc-dl-close{background:var(--border,#344056);color:var(--text,#fff)}#qcQuranDlProgress{font-size:.85rem;margin-top:10px;min-height:1.2em}.qc-dl-launch{border:1px solid #c9a32f;background:transparent;color:inherit;border-radius:.65rem;padding:.55rem .75rem;font-weight:700;white-space:nowrap}.qc-dl-launch.done{border-color:#36a96c;color:#55cf8a}
 </style>
 
+<style id="recite-bismillah-start-view">
+/* Recite entry: minimized Quran window, only the opening Bismillah visible. */
+#screenCoach.recite-active #reciteDashboard{display:none!important}
+#screenCoach.recite-active:not(.recite-fullscreen) .recite-controls{display:flex!important;justify-content:center;margin:8px auto 0}
+#screenCoach.recite-active:not(.recite-fullscreen) #btnStop,#screenCoach.recite-active:not(.recite-fullscreen) #btnReset{display:none!important}
+#screenCoach.recite-active:not(.recite-fullscreen) #btnMic{display:inline-flex!important}
+#screenCoach.recite-active #pageEl{display:block!important;position:relative!important;width:100%!important;max-width:100%!important;min-height:0!important;height:auto!important;margin:0!important;padding:0!important;overflow:hidden!important}
+#screenCoach.recite-active #pageEl .ayah{display:none!important}
+#screenCoach.recite-active #pageEl .ayah.bismillah-line[data-surah="1"]{display:block!important;visibility:visible!important}
+#screenCoach.recite-active.recite-initial #pageEl .ayah.bismillah-line[data-surah="1"] .w{visibility:visible!important}
+#screenCoach.recite-active.recite-initial #pageEl .ayah.bismillah-line[data-surah="1"] .w.current{background:linear-gradient(180deg,#5c96ff,#3a72e6)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(79,140,255,.2),0 4px 12px rgba(79,140,255,.3)!important}
+/* Start Reciting expands the Quran view; the text remains hidden until a match. */
+#screenCoach.recite-active.recite-fullscreen{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;overflow:auto!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;background:var(--bg,#0b1019)!important;border-radius:0!important}
+#screenCoach.recite-active.recite-fullscreen #pageEl{display:block!important;width:100%!important;max-width:100%!important;min-height:100%!important;height:auto!important;margin:0!important;padding:12px!important;overflow:auto!important}
+#screenCoach.recite-active.recite-fullscreen #pageEl .ayah{display:none!important}
+#screenCoach.recite-active.recite-fullscreen #pageEl .ayah.bismillah-line[data-surah="1"]{display:block!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .ayah{display:block!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .recite-hidden-ayah{display:none!important}
+#screenCoach.recite-active.recite-fullscreen.recite-listening #pageEl .w.current{background:linear-gradient(180deg,#5c96ff,#3a72e6)!important;color:#fff!important;box-shadow:0 0 0 3px rgba(79,140,255,.2),0 4px 12px rgba(79,140,255,.3)!important}
+#screenCoach.recite-active.recite-fullscreen .recite-controls{display:flex!important;position:sticky;top:0;z-index:10;justify-content:center;background:var(--bg,#0b1019)}
+#screenCoach.recite-active.recite-fullscreen #btnMic{display:none!important}
+</style>
 </head>
 <body class="page-dark tajweed-full">
 <script>
@@ -14067,6 +14089,7 @@ function reciteShowIdentifiedSurah(surahId){
     row.classList.toggle('recite-hidden-ayah',String(row.dataset.surah)!==target);
   });
   pageEl.classList.add('recite-surah-only');
+  screenCoach.classList.remove('recite-initial');
 }
 function reciteFindStartingPoint(tokens){
   const clean=tokens.map(normArCached).filter(Boolean);
@@ -14201,10 +14224,10 @@ async function reciteOpenMode(){
   if(!followOnly)setRecitationMode('follow');
   recitePreviousSurah=Math.max(1,Math.min(114,Number(surahNum)||1));
   reciteActive=true;reciteDiscovering=false;reciteLocked=false;reciteSessionGeneration++;
-  screenCoach.classList.remove('recite-listening','recite-identified');
+  screenCoach.classList.remove('recite-listening','recite-identified','recite-initial','recite-fullscreen');
   screenCoach.classList.add('recite-active');
   reciteDashboard.hidden=false;
-  pageEl.style.setProperty('display','none','important');
+  pageEl.style.setProperty('display','block','important');
   if(modeReciteBtn){modeReciteBtn.classList.add('active');modeReciteBtn.setAttribute('aria-pressed','true');}
   [modeFollowBtn,modeTajweedBtn].forEach(b=>{if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');}});
   reciteSetStage('Checking Recite Quran text','Checking the dedicated offline Quran library on this device.','');
@@ -14226,6 +14249,7 @@ async function reciteOpenMode(){
     reciteDbBadge.textContent='Quran saved · '+corpus.verses.toLocaleString()+' verses · '+(reciteStoredBytes/1048576).toFixed(2)+' MB';
     await reciteRenderFullQuran(corpus.ayahs);
     reciteResetDiscovery();
+    ptr=0;updateCurrent();screenCoach.classList.add('recite-initial');
     reciteStartBtn.hidden=false;
     reciteSetStage('Ready to listen','Your Recite Quran library is complete and available offline.','');
     reciteStartBtn.hidden=false;
@@ -14241,7 +14265,7 @@ async function reciteOpenMode(){
 function reciteExitMode(reloadSurah){
   if(!reciteActive)return;
   reciteActive=false;reciteDiscovering=false;reciteLocked=false;reciteSessionGeneration++;
-  screenCoach.classList.remove('recite-listening','recite-identified');
+  screenCoach.classList.remove('recite-listening','recite-identified','recite-initial','recite-fullscreen');
   try{if(wantMic)stopReciting(true);}catch(_){}
   screenCoach.classList.remove('recite-active');
   if(modeReciteBtn){modeReciteBtn.classList.remove('active');modeReciteBtn.setAttribute('aria-pressed','false');}
@@ -14252,7 +14276,7 @@ function reciteExitMode(reloadSurah){
 }
 if(modeReciteBtn)modeReciteBtn.addEventListener('click',()=>reciteOpenMode());
 const reciteCoachStartButton=document.getElementById('btnMic');
-if(reciteCoachStartButton)reciteCoachStartButton.addEventListener('click',()=>{if(!reciteActive)return;pageEl.style.removeProperty('display');screenCoach.classList.add('recite-listening');},true);
+if(reciteCoachStartButton)reciteCoachStartButton.addEventListener('click',()=>{if(!reciteActive)return;ptr=0;updateCurrent();screenCoach.classList.remove('recite-identified');screenCoach.classList.add('recite-fullscreen','recite-listening','recite-initial');},true);
 if(reciteDownloadBtn)reciteDownloadBtn.addEventListener('click',async()=>{
   reciteDownloadBtn.disabled=true;
   try{await reciteDownloadOwnQuran();}
@@ -14263,7 +14287,8 @@ if(reciteStartBtn)reciteStartBtn.addEventListener('click',async()=>{
   if(!recitePagesCache){try{const c=await reciteGetReadyCorpus();if(!c.complete)throw new Error('Download the Recite Quran text first.');await reciteRenderFullQuran(c.ayahs);}catch(e){reciteSetStage('Quran text unavailable',e.message,'error');return;}}
   if(!words.length)await reciteRenderFullQuran(reciteAyahsCache);
   reciteResetDiscovery();
-  screenCoach.classList.remove('recite-identified');screenCoach.classList.add('recite-listening');
+  ptr=0;updateCurrent();
+  screenCoach.classList.remove('recite-identified');screenCoach.classList.add('recite-fullscreen','recite-listening','recite-initial');
   await startReciting();
   if(!wantMic)screenCoach.classList.remove('recite-listening');
 });
