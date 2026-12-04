@@ -14102,10 +14102,53 @@ window.addEventListener('contextmenu', function(event) {
 'use strict';
 const API='https://api.quran.com/api/v4', DB='recite-quran-offline-v1', STORE='pages';
 const modal=document.getElementById('qcQuranDownloadModal'); if(!modal)return;
-let dbPromise;
-function db(){if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});return dbPromise;}
-async function putMany(rows){const d=await db();return new Promise((resolve,reject)=>{const tx=d.transaction(STORE,'readwrite'),st=tx.objectStore(STORE);rows.forEach(x=>st.put(x));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error);});}
-async function getAll(prefix){const d=await db();return new Promise((resolve,reject)=>{const req=d.transaction(STORE,'readonly').objectStore(STORE).getAll();req.onsuccess=()=>resolve(req.result.filter(x=>x.id.startsWith(prefix)));req.onerror=()=>reject(req.error);});}
+let dbPromise,dbConnection;
+function resetDbConnection(){dbPromise=null;dbConnection=null;}
+function db(){
+ if(dbConnection&&dbConnection.objectStoreNames.contains(STORE))return Promise.resolve(dbConnection);
+ if(dbPromise)return dbPromise;
+ dbPromise=new Promise((resolve,reject)=>{
+  let req;
+  try{req=indexedDB.open(DB,1);}catch(e){resetDbConnection();reject(e);return;}
+  req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};
+  req.onsuccess=()=>{
+   const d=req.result;dbConnection=d;
+   d.onversionchange=()=>{try{d.close();}catch(_){}if(dbConnection===d)resetDbConnection();};
+   d.onclose=()=>{if(dbConnection===d)resetDbConnection();};
+   resolve(d);
+  };
+  req.onerror=()=>{const err=req.error||new Error('Could not open Quran storage.');resetDbConnection();reject(err);};
+  req.onblocked=()=>{resetDbConnection();reject(new Error('Quran storage is busy in another tab. Close other Recite tabs and try again.'));};
+ });
+ return dbPromise;
+}
+async function runDbTransaction(mode,operation,retry=true){
+ const d=await db();
+ return new Promise((resolve,reject)=>{
+  let tx;
+  try{tx=d.transaction(STORE,mode);operation(tx,resolve,reject);}
+  catch(err){
+   if(retry){if(dbConnection===d)resetDbConnection();runDbTransaction(mode,operation,false).then(resolve,reject);}
+   else reject(err);
+   return;
+  }
+  tx.onabort=()=>{const err=tx.error||new Error('Quran storage transaction was aborted.');
+   if(retry&&(/closing|closed|invalid state/i.test(err.message||''))){if(dbConnection===d)resetDbConnection();runDbTransaction(mode,operation,false).then(resolve,reject);}
+   else reject(err);
+  };
+  tx.onerror=()=>{if(tx.error)reject(tx.error);};
+ });
+}
+async function putMany(rows){
+ return runDbTransaction('readwrite',(tx,resolve)=>{const st=tx.objectStore(STORE);rows.forEach(x=>st.put(x));tx.oncomplete=resolve;});
+}
+async function getAll(prefix){
+ return runDbTransaction('readonly',(tx,resolve,reject)=>{
+  const req=tx.objectStore(STORE).getAll();
+  req.onsuccess=()=>resolve((req.result||[]).filter(x=>String(x.id||'').startsWith(prefix)));
+  req.onerror=()=>reject(req.error||new Error('Could not read saved Quran pages.'));
+ });
+}
 const $=id=>document.getElementById(id), progress=$('qcQuranDlProgress');
 function formatBytes(bytes){if(!bytes)return '0 B';const units=['B','KB','MB','GB'];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return (i===0?String(Math.round(n)):n.toFixed(n>=10?1:2))+' '+units[i];}
 function storedBytes(rows){const enc=new TextEncoder();return rows.reduce((sum,row)=>sum+enc.encode(JSON.stringify(row)).length,0);}
@@ -14120,7 +14163,7 @@ window.ReciteQuranStore={openDownload:open,async getArabicPages(){
   const row=byPage.get(page);
   return !!row&&row.id==='ar:'+page&&Number(row.page||page)===page&&row.complete===true&&
    Array.isArray(row.verses)&&row.verses.length>0&&
-   row.verses.every(v=>/^\\d+:\\d+$/.test(String(v.key||''))&&typeof v.arabic==='string'&&v.arabic.trim().length>0);
+   row.verses.every(v=>/^\d+:\d+$/.test(String(v.key||''))&&typeof v.arabic==='string'&&v.arabic.trim().length>0);
  });
  return {pages:Array.from(byPage.values()).sort((a,b)=>Number(a.page)-Number(b.page)),count:byPage.size,bytes:storedBytes(pages),complete};
 },get estimatedMb(){return 'about 9–12 MB';}};
