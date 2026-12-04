@@ -2846,6 +2846,81 @@ body.light-mode .share-arabic{color:#1a2233;}
 #screenCoach.recite-active.recite-fullscreen .recite-controls{display:flex!important;position:sticky;top:0;z-index:10;justify-content:center;background:var(--bg,#0b1019)}
 #screenCoach.recite-active.recite-fullscreen #btnMic{display:none!important}
 </style>
+
+<style id="recite-blank-until-recognition">
+/* Recite follows the Coach layout, but never paints Quran text before a match. */
+#screenCoach.recite-active #reciteDashboard{display:none!important}
+#screenCoach.recite-active #pageEl{display:none!important;visibility:hidden!important}
+#screenCoach.recite-active.recite-fullscreen{
+  position:fixed!important;inset:0!important;z-index:2147483000!important;
+  width:100vw!important;height:100vh!important;height:100dvh!important;
+  max-height:none!important;overflow:hidden!important;margin:0!important;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;
+  background:var(--bg,#0b1019)!important;border-radius:0!important;
+}
+#screenCoach.recite-active.recite-fullscreen>header,
+#screenCoach.recite-active.recite-fullscreen>#support,
+#screenCoach.recite-active.recite-fullscreen .recite-controls,
+#screenCoach.recite-active.recite-fullscreen .panel,
+#screenCoach.recite-active.recite-fullscreen .hud,
+#screenCoach.recite-active.recite-fullscreen .barwrap,
+#screenCoach.recite-active.recite-fullscreen .mistakes-panel,
+#screenCoach.recite-active.recite-fullscreen .legend,
+#screenCoach.recite-active.recite-fullscreen .feedback,
+#screenCoach.recite-active.recite-fullscreen #surahNavRow,
+#screenCoach.recite-active.recite-fullscreen #progressSection,
+#screenCoach.recite-active.recite-fullscreen #tajweedNotice,
+#screenCoach.recite-active.recite-fullscreen .toggles{display:none!important}
+#screenCoach.recite-active.recite-fullscreen #statusbar{
+  display:flex!important;position:fixed!important;top:calc(env(safe-area-inset-top) + 14px)!important;
+  left:50%!important;transform:translateX(-50%)!important;z-index:2147483001!important;
+  width:max-content!important;max-width:calc(100vw - 32px)!important;
+  min-height:42px!important;box-sizing:border-box!important;
+  align-items:center!important;justify-content:center!important;gap:9px!important;
+  margin:0!important;padding:9px 18px!important;border:1px solid #26344d!important;
+  border-radius:999px!important;background:rgba(15,24,39,.92)!important;
+  color:#aeb9ce!important;box-shadow:0 4px 18px rgba(0,0,0,.16)!important;
+  font-size:clamp(13px,3.8vw,16px)!important;font-weight:700!important;letter-spacing:.03em!important;
+}
+#screenCoach.recite-active.recite-fullscreen #statusHint{display:none!important}
+#screenCoach.recite-active.recite-fullscreen #statusbar .dot{
+  width:9px!important;height:9px!important;min-width:9px!important;border-radius:50%!important;
+  background:#26c879!important;box-shadow:0 0 0 3px rgba(38,200,121,.13)!important;
+}
+#screenCoach.recite-active.recite-fullscreen #pageEl{
+  display:none!important;visibility:hidden!important;position:fixed!important;
+  inset:0!important;width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+  max-width:none!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 68px) 12px 20px!important;
+  overflow:auto!important;background:transparent!important;
+}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl{
+  display:block!important;visibility:visible!important;
+}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .ayah{display:none!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .ayah:not(.recite-hidden-ayah){display:block!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .recite-hidden-ayah{display:none!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .w.current{
+  background:linear-gradient(180deg,#5c96ff,#3a72e6)!important;color:#fff!important;
+  box-shadow:0 0 0 3px rgba(79,140,255,.2),0 4px 12px rgba(79,140,255,.3)!important;
+}
+</style>
+
+<style id="recite-fullscreen-auto-toolbar">
+/* Match Follow/Tajweed's floating, auto-disappearing fullscreen icon strip. */
+#screenCoach.recite-active.recite-fullscreen .recite-fs-controls{
+  display:flex!important;position:fixed!important;bottom:calc(env(safe-area-inset-bottom) + 18px)!important;
+  left:50%!important;top:auto!important;z-index:2147483002!important;
+  opacity:0;pointer-events:none;transform:translateX(-50%) translateY(8px);
+  transition:opacity .25s ease,transform .25s ease;
+}
+#screenCoach.recite-active.recite-fullscreen .recite-fs-controls.visible{
+  opacity:1!important;pointer-events:auto!important;transform:translateX(-50%) translateY(0)!important;
+}
+#screenCoach.recite-active:not(.recite-fullscreen) .recite-fs-controls{display:none!important}
+#screenCoach.recite-active.recite-fullscreen .recite-fs-controls button{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){#screenCoach.recite-active.recite-fullscreen .recite-fs-controls{transition:none}}
+</style>
+
 </head>
 <body class="page-dark tajweed-full">
 <script>
@@ -3226,6 +3301,15 @@ body.light-mode .share-arabic{color:#1a2233;}
     <span class="dot"></span>
     <span class="label" id="statusLabel">Loading…</span>
     <span class="hint" id="statusHint"></span>
+  </div>
+  <div id="reciteFsToolbar" class="fs-controls recite-fs-controls" role="toolbar" aria-label="Recite fullscreen controls">
+    <button id="reciteFsMic" type="button" aria-label="Toggle microphone" title="Microphone">🎤</button>
+    <span class="fs-sep" aria-hidden="true"></span>
+    <button id="reciteFsPause" type="button" aria-label="Pause" title="Pause">⏸</button>
+    <button id="reciteFsContinue" type="button" aria-label="Continue" title="Continue">▶</button>
+    <button id="reciteFsStop" type="button" aria-label="Stop" title="Stop">⏹</button>
+    <span class="fs-sep" aria-hidden="true"></span>
+    <button id="reciteFsMinimize" type="button" aria-label="Minimise fullscreen" title="Minimise">⤡</button>
   </div>
   <section class="panel hide-immersive">
     <div class="row" id="surahNavRow" hidden="">
@@ -8990,7 +9074,7 @@ async function startReciting(){
     if(_myTok !== micSession) return;
     if(!words.length) return;
   }
-  if(!SPEECH_SUPPORTED){ if(reciteActive){reciteLastError='This browser does not provide Speech Recognition. Try a supported browser.';reciteSetStage('Speech recognition not supported',reciteLastError,'error');} addFeedback('⚠️ Browser speech recognition is not available here. Try <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> on a device with internet.', true); setStatus('Speech not supported', 'error'); return; }
+  if(!SPEECH_SUPPORTED){ if(reciteActive){reciteLastError='Speech recognition or microphone access is unavailable in this browser.';reciteSetStage('No microphone',reciteLastError,'error');setStatus('No microphone','error','');} addFeedback('⚠️ Browser speech recognition is not available here. Try <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> on a device with internet.', true); if(!reciteActive)setStatus('Speech not supported', 'error'); return; }
   if(!navigator.onLine){ if(reciteActive){reciteLastError='The browser speech-to-text service needs an internet connection.';reciteSetStage('Internet connection required',reciteLastError,'error');} speechServiceNotified = false; notifySpeechServiceUnreachable(); return; }
 
     if(!followOnly && mode === 'surah' && !coachTajweedReady && !coachTajweedDegraded){
@@ -9023,7 +9107,7 @@ async function startReciting(){
   }catch(e){
     console.error('[Speech] start failed:', e);
     addFeedback('⚠️ Could not start listening: ' + (e.message || e), true);
-    if(reciteActive){reciteLastError=e.message||String(e);reciteSetStage('Could not start microphone',reciteLastError,'error');}
+    if(reciteActive){reciteLastError=e.message||String(e);reciteSetStage('No microphone',reciteLastError,'error');setStatus('No microphone','error','');}
     wantMic = false; releaseMicStream(); stopMicDiagnostic(); setMicButton(); updateFsMicBtn(); syncFsButtons();
   }
 }
@@ -14249,7 +14333,7 @@ async function reciteOpenMode(){
     reciteDbBadge.textContent='Quran saved · '+corpus.verses.toLocaleString()+' verses · '+(reciteStoredBytes/1048576).toFixed(2)+' MB';
     await reciteRenderFullQuran(corpus.ayahs);
     reciteResetDiscovery();
-    ptr=0;updateCurrent();screenCoach.classList.add('recite-initial');
+    ptr=0;updateCurrent();screenCoach.classList.remove('recite-initial');
     reciteStartBtn.hidden=false;
     reciteSetStage('Ready to listen','Your Recite Quran library is complete and available offline.','');
     reciteStartBtn.hidden=false;
@@ -14266,6 +14350,7 @@ function reciteExitMode(reloadSurah){
   if(!reciteActive)return;
   reciteActive=false;reciteDiscovering=false;reciteLocked=false;reciteSessionGeneration++;
   screenCoach.classList.remove('recite-listening','recite-identified','recite-initial','recite-fullscreen');
+  reciteHideFsToolbar();
   try{if(wantMic)stopReciting(true);}catch(_){}
   screenCoach.classList.remove('recite-active');
   if(modeReciteBtn){modeReciteBtn.classList.remove('active');modeReciteBtn.setAttribute('aria-pressed','false');}
@@ -14276,7 +14361,32 @@ function reciteExitMode(reloadSurah){
 }
 if(modeReciteBtn)modeReciteBtn.addEventListener('click',()=>reciteOpenMode());
 const reciteCoachStartButton=document.getElementById('btnMic');
-if(reciteCoachStartButton)reciteCoachStartButton.addEventListener('click',()=>{if(!reciteActive)return;ptr=0;updateCurrent();screenCoach.classList.remove('recite-identified');screenCoach.classList.add('recite-fullscreen','recite-listening','recite-initial');},true);
+
+const reciteFsToolbar=document.getElementById('reciteFsToolbar');
+const reciteFsMic=document.getElementById('reciteFsMic');
+const reciteFsPause=document.getElementById('reciteFsPause');
+const reciteFsContinue=document.getElementById('reciteFsContinue');
+const reciteFsStop=document.getElementById('reciteFsStop');
+const reciteFsMinimize=document.getElementById('reciteFsMinimize');
+let reciteFsToolbarTimer=0;
+function reciteShowFsToolbar(){
+  if(!reciteActive||!screenCoach.classList.contains('recite-fullscreen')||!reciteFsToolbar)return;
+  reciteFsToolbar.classList.add('visible');
+  clearTimeout(reciteFsToolbarTimer);
+  reciteFsToolbarTimer=setTimeout(()=>reciteFsToolbar.classList.remove('visible'),3000);
+}
+function reciteHideFsToolbar(){if(reciteFsToolbar)reciteFsToolbar.classList.remove('visible');clearTimeout(reciteFsToolbarTimer);}
+if(reciteCoachStartButton)reciteCoachStartButton.addEventListener('click',()=>{if(!reciteActive)return;screenCoach.classList.remove('recite-identified','recite-initial');screenCoach.classList.add('recite-fullscreen','recite-listening');setStatus('Listening','listening','');reciteShowFsToolbar();},true);
+if(reciteFsMic)reciteFsMic.addEventListener('click',async()=>{if(wantMic)stopReciting();else await startReciting();reciteShowFsToolbar();});
+if(reciteFsPause)reciteFsPause.addEventListener('click',()=>{if(wantMic)stopReciting(true);reciteShowFsToolbar();});
+if(reciteFsContinue)reciteFsContinue.addEventListener('click',async()=>{if(!wantMic)await startReciting();reciteShowFsToolbar();});
+if(reciteFsStop)reciteFsStop.addEventListener('click',()=>{if(wantMic)stopReciting(true);screenCoach.classList.remove('recite-listening');reciteShowFsToolbar();});
+if(reciteFsMinimize)reciteFsMinimize.addEventListener('click',()=>{screenCoach.classList.remove('recite-fullscreen');reciteHideFsToolbar();});
+if(reciteFsToolbar){
+  ['pointerdown','touchstart','mousemove'].forEach(ev=>screenCoach.addEventListener(ev,reciteShowFsToolbar,{passive:true}));
+  screenCoach.addEventListener('keydown',reciteShowFsToolbar);
+}
+
 if(reciteDownloadBtn)reciteDownloadBtn.addEventListener('click',async()=>{
   reciteDownloadBtn.disabled=true;
   try{await reciteDownloadOwnQuran();}
@@ -14288,7 +14398,8 @@ if(reciteStartBtn)reciteStartBtn.addEventListener('click',async()=>{
   if(!words.length)await reciteRenderFullQuran(reciteAyahsCache);
   reciteResetDiscovery();
   ptr=0;updateCurrent();
-  screenCoach.classList.remove('recite-identified');screenCoach.classList.add('recite-fullscreen','recite-listening','recite-initial');
+  screenCoach.classList.remove('recite-identified','recite-initial');screenCoach.classList.add('recite-fullscreen','recite-listening');
+  setStatus('Listening','listening','');
   await startReciting();
   if(!wantMic)screenCoach.classList.remove('recite-listening');
 });
