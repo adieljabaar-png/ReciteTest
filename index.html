@@ -33,18 +33,24 @@
 .word-search-results .word-result-more{display:block!important;position:static!important;width:100%!important;min-height:44px!important;margin:.25rem 0!important;box-sizing:border-box!important}
 
 
-/* Recite mode uses the same Quran/Mushaf screen as Follow and Tajweed. */
+/* Recite mode shares the Follow/Tajweed Mushaf and uses compact controls below it. */
+#screenCoach.recite-mode-active .toggles,
+#screenCoach.recite-mode-active .recite-controls,
+#screenCoach.recite-mode-active>.legend{display:none!important}
 #screenCoach.recite-mode-active>#statusbar{display:flex!important}
-#screenCoach.recite-mode-active .toggles{display:flex!important;align-items:center;gap:7px;flex-wrap:wrap}
-#screenCoach.recite-mode-active .toggles>:not(#reciteModeControls){display:none!important}
-#reciteModeControls{display:none;align-items:center;gap:7px;flex-wrap:wrap;width:100%;margin:2px 0 8px}
-#screenCoach.recite-mode-active #reciteModeControls{display:flex!important}
-#reciteModeControls .recite-mini-toggle{appearance:none;min-height:34px;padding:6px 12px;border:1px solid rgba(218,174,75,.52);border-radius:10px;background:linear-gradient(180deg,#202b40,#151e2e);color:var(--text,#eef2fa);font-size:.76rem;font-weight:750;letter-spacing:.01em;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
-#reciteModeControls .recite-mini-toggle[aria-pressed="true"]{border-color:rgba(54,190,126,.72);background:rgba(18,104,71,.22);color:#65e0a5}
-#reciteModeControls #reciteResetToggle{color:#e9c66e}
-body.light-mode #reciteModeControls .recite-mini-toggle{background:#f5f6fa;color:#263247;border-color:rgba(170,128,36,.45)}
-body.light-mode #reciteModeControls .recite-mini-toggle[aria-pressed="true"]{color:#087b4c;background:#e8f8ef}
-@media(max-width:430px){#reciteModeControls{gap:6px}#reciteModeControls .recite-mini-toggle{min-height:32px;padding:5px 10px;font-size:.72rem}}
+#screenCoach.recite-mode-active>#pageEl{display:block!important;visibility:visible!important}
+.recite-mode-status{display:none;max-width:100%;padding:7px 12px;margin:5px 12px;color:var(--muted,#9aa7bd);font-size:.78rem;text-align:center}
+#screenCoach.recite-mode-active #reciteModeStatus{display:block}
+.recite-mode-toolbar{display:none;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg,#0b1220);border-top:1px solid var(--line,#283449);}
+#screenCoach.recite-mode-active #reciteModeToolbar{display:flex}
+.recite-small-tab{min-height:36px;padding:7px 13px;border-radius:10px;border:1px solid rgba(218,174,75,.7);background:rgba(22,31,48,.96);color:var(--text,#f5f0df);font-family:inherit;font-size:.76rem;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.16)}
+.recite-small-tab[aria-pressed="true"]{background:linear-gradient(135deg,#e8c65b,#bd8a20);color:#17120a;border-color:#e8c65b}
+.recite-reset-tab{background:transparent;color:#e8c66e}
+body.reader-fullscreen #screenCoach.recite-mode-active #reciteModeToolbar{display:flex!important;visibility:visible!important;position:fixed;z-index:96;left:0;right:0;bottom:0;padding:9px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(10,14,23,.96);border-top:1px solid rgba(218,174,75,.35)}
+body.reader-fullscreen #screenCoach.recite-mode-active #reciteModeStatus{display:none}
+body.reader-fullscreen #screenCoach.recite-mode-active #pageEl{padding-bottom:calc(var(--safe-bottom) + 68px)}
+@media(max-width:430px){.recite-mode-toolbar{gap:6px;padding-left:7px;padding-right:7px}.recite-small-tab{min-height:34px;padding:7px 10px;font-size:.72rem}}
+
 </style><style>
 @font-face {
   font-family: "Optimistic";
@@ -3142,6 +3148,7 @@ body.light-mode .share-arabic{color:#1a2233;}
     <span class="label" id="statusLabel">Loading…</span>
     <span class="hint" id="statusHint"></span>
   </div>
+  <div id="reciteModeStatus" class="recite-mode-status" aria-live="polite" hidden>Ready to begin · Recite from any verse of the Quran</div>
   <section class="panel hide-immersive">
     <div class="row" id="surahNavRow" hidden="">
       <button id="btnPrevSurah" class="ghost icon" aria-label="Next surah">◀</button>
@@ -3161,11 +3168,6 @@ body.light-mode .share-arabic{color:#1a2233;}
   </section>
   <div class="barwrap"><div class="bar" id="bar" style="width: 0%;"></div></div>
   <div class="toggles hide-immersive">
-    <div id="reciteModeControls" class="recite-mode-controls" role="toolbar" aria-label="Recite controls" hidden>
-      <button type="button" id="reciteMicToggle" class="recite-mini-toggle" aria-pressed="false">Mic off</button>
-      <button type="button" id="reciteFullscreenToggle" class="recite-mini-toggle">Full screen</button>
-      <button type="button" id="reciteResetToggle" class="recite-mini-toggle">Reset</button>
-    </div>
     <button class="toggle mode-pill active" id="modeFollowBtn" type="button" data-mode="follow" aria-pressed="true">Follow</button>
     <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
     <button class="toggle mode-pill" id="modeReciteBtn" type="button" data-mode="recite" aria-pressed="false">Recite</button>
@@ -3221,6 +3223,11 @@ body.light-mode .share-arabic{color:#1a2233;}
   <section class="mushaf" id="pageEl" aria-label="Quran text">
     <div class="mushaf-inner"><div class="loading">Loading…</div></div>
   </section>
+  <div id="reciteModeToolbar" class="recite-mode-toolbar" role="group" aria-label="Recite controls" hidden>
+    <button type="button" id="reciteMicToggle" class="recite-small-tab" aria-pressed="false">Mic off</button>
+    <button type="button" id="reciteScreenToggle" class="recite-small-tab" aria-pressed="false">Full screen</button>
+    <button type="button" id="reciteToolbarReset" class="recite-small-tab recite-reset-tab">Reset</button>
+  </div>
   <div class="legend hide-immersive">
     <span><i style="background:#2fd07a"></i>correct</span>
     <span><i style="background:#ff5a6a"></i>misread</span>
@@ -8408,8 +8415,8 @@ if(modeFollowBtn){ modeFollowBtn.addEventListener('click', () => { if(reciteMode
 if(modeTajweedBtn){ modeTajweedBtn.addEventListener('click', () => { if(reciteModeActive)closeReciteMode();setRecitationMode('tajweed'); }); }
 if(modeReciteBtn)modeReciteBtn.addEventListener('click',openReciteMode);
 document.getElementById('reciteMicToggle').addEventListener('click',()=>{if(wantMic)stopReciteListening();else beginReciteMode();});
-document.getElementById('reciteResetToggle').addEventListener('click',reciteResetSession);
-document.getElementById('reciteFullscreenToggle').addEventListener('click',()=>{if(readerFullscreen)exitReaderFullscreen();else enterReaderFullscreen();syncReciteControls();});
+document.getElementById('reciteScreenToggle').addEventListener('click',()=>{if(readerFullscreen)exitReaderFullscreen();else enterReaderFullscreen();syncReciteControls();});
+document.getElementById('reciteToolbarReset').addEventListener('click',reciteResetSession);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&reciteModeActive)stopReciteListening();});
 window.addEventListener('pagehide',()=>{if(reciteModeActive)stopReciteListening();});
 if(chkHideText){ chkHideText.addEventListener('change', () => { hideText = chkHideText.checked; try{ localStorage.setItem('qc.hideText', hideText ? '1' : '0'); }catch(e){} if(hideTextChip) hideTextChip.classList.toggle('active', hideText); applyHideTextUI(); }); }
@@ -8883,10 +8890,9 @@ function installWordDelegates(){
 
 let reciteModeActive=false, reciteDiscovering=false, reciteLocked=false, reciteTranscriptWords=[], reciteHypothesisBuffers=[[],[]], reciteArabicPagesCache=null, reciteBusy=false;
 function reciteSetDisplay(locationText,hintText,waiting){
- const label=document.getElementById('statusLabel'),hint=document.getElementById('statusHint'),bar=document.getElementById('statusbar');
- if(label)label.textContent=locationText||'';
- if(hint)hint.textContent=hintText||'';
- if(bar){bar.classList.toggle('listening',!!waiting);bar.classList.toggle('idle',!waiting);}
+ const status=document.getElementById('reciteModeStatus');
+ if(status)status.textContent=[locationText,hintText].filter(Boolean).join(' · ');
+ syncReciteControls();
 }
 async function reciteGetArabicPages(){
  if(reciteArabicPagesCache)return reciteArabicPagesCache;
@@ -8999,24 +9005,25 @@ async function reciteHandleDiscoveryText(hypotheses){
 function openReciteMode(){
  if(wantMic)stopReciting(true);reciteModeActive=true;reciteDiscovering=false;reciteLocked=false;reciteTranscriptWords=[];reciteHypothesisBuffers=[[],[]];reciteArabicPagesCache=null;
  if(!followOnly)setRecitationMode('follow');
- document.getElementById('screenCoach').classList.add('recite-mode-active');document.getElementById('screenCoach').classList.remove('recite-locked');syncReciteControls();
+ document.getElementById('screenCoach').classList.add('recite-mode-active');document.getElementById('screenCoach').classList.remove('recite-locked');
  [modeFollowBtn,modeTajweedBtn].forEach(b=>{if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');}});
  if(modeReciteBtn){modeReciteBtn.classList.add('active');modeReciteBtn.setAttribute('aria-pressed','true');}
- reciteSetDisplay('Ready to begin','Tap Start listening and begin from any verse of the Quran.',false);
+ reciteSetDisplay('Ready to begin','Use Mic off to start listening for any Quran verse.',false);syncReciteControls();
 }
 function closeReciteMode(){
  stopReciteListening();syncReciteControls();reciteModeActive=false;reciteDiscovering=false;reciteLocked=false;reciteTranscriptWords=[];reciteHypothesisBuffers=[[],[]];reciteBusy=false;
- document.getElementById('screenCoach').classList.remove('recite-mode-active','recite-locked');syncReciteControls();
+ document.getElementById('screenCoach').classList.remove('recite-mode-active','recite-locked');
  if(modeReciteBtn){modeReciteBtn.classList.remove('active');modeReciteBtn.setAttribute('aria-pressed','false');}
   if(modeFollowBtn){modeFollowBtn.classList.add('active');modeFollowBtn.setAttribute('aria-pressed','true');}if(modeTajweedBtn){modeTajweedBtn.classList.remove('active');modeTajweedBtn.setAttribute('aria-pressed','false');}
+ syncReciteControls();
 }
 function syncReciteControls(){
  const mic=document.getElementById('reciteMicToggle');
- if(mic){mic.textContent=wantMic?'Mic on':'Mic off';mic.setAttribute('aria-pressed',wantMic?'true':'false');}
- const fs=document.getElementById('reciteFullscreenToggle');
- if(fs)fs.textContent=readerFullscreen?'Minimise screen':'Full screen';
- const reset=document.getElementById('reciteResetToggle');
- if(reset)reset.disabled=false;
+ if(mic){mic.textContent=wantMic?'Mic on':'Mic off';mic.setAttribute('aria-pressed',wantMic?'true':'false');mic.title=wantMic?'Tap to stop listening':'Tap to start listening';}
+ const screen=document.getElementById('reciteScreenToggle');
+ if(screen){screen.textContent=readerFullscreen?'Minimise screen':'Full screen';screen.setAttribute('aria-pressed',readerFullscreen?'true':'false');}
+ const toolbar=document.getElementById('reciteModeToolbar');if(toolbar)toolbar.hidden=!reciteModeActive;
+ const status=document.getElementById('reciteModeStatus');if(status)status.hidden=!reciteModeActive;
 }
 function stopReciteListening(){
  reciteDiscovering=false;
@@ -9289,7 +9296,7 @@ function enterReaderFullscreen(){
   const el = document.documentElement; const req = el.requestFullscreen || el.webkitRequestFullscreen;
   if(req){ try { req.call(el); } catch(e){} }
   if(IS_IOS) setTimeout(()=>window.scrollTo(0,1), 60);
-  updateFullscreenIcon(); updateFsMicBtn(); if(reciteModeActive)syncReciteControls(); scrollCurrentIntoView(true);
+  updateFullscreenIcon(); updateFsMicBtn(); syncReciteControls(); scrollCurrentIntoView(true);
   schedulePositionAudioOverlay(); setTimeout(schedulePositionAudioOverlay, 120);
 }
 function exitReaderFullscreen(){
@@ -9297,7 +9304,7 @@ function exitReaderFullscreen(){
   readerFullscreen = false; document.body.classList.remove('reader-fullscreen');
   hideFsControls(); hideFsBadge();
   if(nativeFullscreenElement()){ try{ if(document.exitFullscreen) document.exitFullscreen(); else if(document.webkitExitFullscreen) document.webkitExitFullscreen(); }catch(e){} }
-  updateFullscreenIcon(); scrollCurrentIntoView(true);
+  updateFullscreenIcon(); syncReciteControls(); scrollCurrentIntoView(true);
 }
 function showFsControls(){ if(viewerOpen) return; fsControls.classList.add('visible'); showFsBadge(); clearTimeout(fsControlsTimer); fsControlsTimer = setTimeout(hideFsControls, 3000); }
 function hideFsControls(){ fsControls.classList.remove('visible'); clearTimeout(fsControlsTimer); }
@@ -11403,8 +11410,8 @@ function closeViewer(){
 }
 qvBack.addEventListener('click', () => { closeViewer(); });
 qvDark.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('qc.theme', theme); applyTheme(); showViewerChrome(); });
-document.addEventListener('fullscreenchange', () => { updateFullscreenIcon(); updateViewerFullscreenIcon(); });
-document.addEventListener('webkitfullscreenchange', () => { updateFullscreenIcon(); updateViewerFullscreenIcon(); });
+document.addEventListener('fullscreenchange', () => { updateFullscreenIcon(); updateViewerFullscreenIcon(); if(typeof syncReciteControls==='function')syncReciteControls(); });
+document.addEventListener('webkitfullscreenchange', () => { updateFullscreenIcon(); updateViewerFullscreenIcon(); if(typeof syncReciteControls==='function')syncReciteControls(); });
 qvPlay.addEventListener('click', () => {
   if(!viewerOpen) return;
   if(viewerAudio.active){ if(viewerAudio.paused) viewerAudioResume(); else viewerAudioPause(); }
