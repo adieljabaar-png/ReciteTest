@@ -65,16 +65,19 @@
 #screenCoach .recite-download-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#a97d2e,#e6ca7c);transition:width .2s ease}
 #screenCoach .recite-download-progress{margin-top:7px;color:#c6c0b3;font-size:.76rem}
 #screenCoach .recite-footnote{margin:13px 0 0;color:#99958c;font-size:.72rem;line-height:1.5}
-#screenCoach.recite-active .recite-controls{display:none!important}
-#screenCoach.recite-active .panel,#screenCoach.recite-active .hud,#screenCoach.recite-active .barwrap,
-#screenCoach.recite-active .mistakes-panel,#screenCoach.recite-active .legend,#screenCoach.recite-active .feedback{display:none!important}
-#screenCoach.recite-active #reciteDashboard{display:block}
-#screenCoach.recite-active #surahNavRow{display:none!important}
-#screenCoach.recite-active #modeFollowBtn,#screenCoach.recite-active #modeTajweedBtn{display:none!important}
-#screenCoach.recite-active #progressSection,#screenCoach.recite-active #tajweedNotice{display:none!important}
-#screenCoach.recite-active .toggles{justify-content:flex-end;min-height:0;margin:6px 0}
-#screenCoach.recite-active #pageEl{display:block!important;min-height:35vh}
+/* Recite uses the same coach layout: only the Quran text area changes. */
+#screenCoach.recite-active .recite-controls{display:flex!important}
+#screenCoach.recite-active #reciteDashboard{display:block!important;margin:0;padding:14px 12px;border:0;border-radius:0;box-shadow:none;background:transparent;min-height:100%;box-sizing:border-box}
+#screenCoach.recite-active #pageEl .mushaf-inner{display:none!important}
+#screenCoach.recite-active #pageEl{display:block!important;min-height:35vh;max-height:calc(100vh - 330px);overflow:auto}
 #screenCoach.recite-active #statusbar{display:flex!important}
+#screenCoach.recite-active .recite-dashboard-head p{margin-top:5px}
+#screenCoach.recite-active .recite-state-row{margin:10px 0 8px;padding:8px 10px}
+#screenCoach.recite-active .recite-transcript-card,#screenCoach.recite-active .recite-location-card{padding:10px 12px;margin-top:8px}
+#screenCoach.recite-active .recite-footnote{margin-top:8px}
+#screenCoach.recite-active .recite-actions #reciteStartBtn,
+#screenCoach.recite-active .recite-actions #reciteStopBtn,
+#screenCoach.recite-active .recite-actions #reciteResetBtn{display:none!important}
 @media(max-width:560px){
  #screenCoach .recite-dashboard-head{display:block}
  #screenCoach .recite-db-badge{display:inline-flex;margin-top:12px}
@@ -3221,9 +3224,7 @@ body.light-mode .share-arabic{color:#1a2233;}
       </div>
     </div>
 <div id="tajweedNotice" class="tajweed-notice" hidden="">
-  <b>Limited Tajweed mode:</b> This device doesn't expose the Speech
-  Recognition features needed for full Tajweed rule detection, so only
-  the core rules below will be highlighted while you recite.
+  <b>Tajweed checks:</b> pronunciation and selected Tajweed rules are highlighted as you recite. Results are practice guidance, not a certified verdict.
   <div class="tj-rules">
     <span class="tj-rule">Ghunnah</span>
     <span class="tj-rule">Madd</span>
@@ -3242,41 +3243,7 @@ body.light-mode .share-arabic{color:#1a2233;}
     <button id="btnMic" class="gold-control-main">Start Reciting 🎤</button>
     <button id="btnReset" class="gold-control-small" aria-label="Restart">↺</button>
   </div>
-  <section id="reciteDashboard" class="recite-dashboard" hidden aria-live="polite">
-    <div class="recite-dashboard-head">
-      <div>
-        <div class="recite-eyebrow">QURAN RECITATION · FULL QURAN SEARCH</div>
-        <h2>Recite from any verse of the Quran</h2>
-        <p>Recite naturally. Recite will find your starting place in its downloaded Quran text, then follow your words.</p>
-      </div>
-      <span id="reciteDbBadge" class="recite-db-badge">Checking Quran text…</span>
-    </div>
-    <div class="recite-state-row">
-      <span class="recite-state-dot" id="reciteStateDot"></span>
-      <strong id="reciteStage">Preparing Recite</strong>
-      <span id="reciteStageHint">Checking the dedicated Quran library on this device.</span>
-    </div>
-    <div class="recite-transcript-card">
-      <div class="recite-card-label">LIVE ARABIC TRANSCRIPTION</div>
-      <p id="reciteTranscript" dir="rtl" lang="ar">Transcribed words will appear here when the speech service returns them.</p>
-    </div>
-    <div class="recite-location-card">
-      <div class="recite-card-label">CURRENT RECITATION</div>
-      <div id="reciteLocation" class="recite-location-value">Waiting for a starting verse</div>
-      <div id="recitePosition" class="recite-location-sub">The Quran pointer will appear here after identification.</div>
-    </div>
-    <div class="recite-actions">
-      <button type="button" id="reciteDownloadBtn" class="recite-action recite-action-primary">Download Recite Quran text</button>
-      <button type="button" id="reciteStartBtn" class="recite-action recite-action-primary" hidden>Start listening</button>
-      <button type="button" id="reciteStopBtn" class="recite-action recite-action-secondary" disabled>Stop listening</button>
-      <button type="button" id="reciteResetBtn" class="recite-action recite-action-secondary" disabled>Reset session</button>
-    </div>
-    <div class="recite-download-wrap" id="reciteDownloadWrap" hidden>
-      <div class="recite-download-track"><span id="reciteDownloadBar"></span></div>
-      <div id="reciteDownloadProgress" class="recite-download-progress">Preparing download…</div>
-    </div>
-    <p class="recite-footnote">Your Quran words are searched locally from Recite's own downloaded text. Speech-to-text may require an internet connection, depending on your browser.</p>
-  </section>
+
   <section class="mistakes-panel hide-immersive" id="mistakesPanel" hidden="">
     <div class="mistakes-header">
       <span>📋 Mistakes</span>
@@ -3286,7 +3253,42 @@ body.light-mode .share-arabic{color:#1a2233;}
     <ol class="mistakes-list" id="mistakesList"></ol>
   </section>
   <section class="mushaf" id="pageEl" aria-label="Quran text">
-    <div class="mushaf-inner"><div class="loading">Loading…</div></div>
+    <div class="mushaf-inner"><div class="loading">Loading…</div>
+  <section id="reciteDashboard" class="recite-dashboard" hidden aria-live="polite">
+    <div class="recite-dashboard-head">
+      <div>
+        <div class="recite-eyebrow">RECITE</div>
+        <h2>Recite from any verse</h2>
+        <p>Start anywhere. Recite finds your place and follows along.</p>
+      </div>
+      <span id="reciteDbBadge" class="recite-db-badge">Checking Quran text…</span>
+    </div>
+    <div class="recite-state-row">
+      <span class="recite-state-dot" id="reciteStateDot"></span>
+      <strong id="reciteStage">Preparing Recite</strong>
+      <span id="reciteStageHint">Checking Quran text…</span>
+    </div>
+    <div class="recite-transcript-card">
+      <div class="recite-card-label">HEARD</div>
+      <p id="reciteTranscript" dir="rtl" lang="ar">Your words will appear here.</p>
+    </div>
+    <div class="recite-location-card">
+      <div class="recite-card-label">NOW READING</div>
+      <div id="reciteLocation" class="recite-location-value">Waiting for your verse</div>
+      <div id="recitePosition" class="recite-location-sub">Your place in the Quran.</div>
+    </div>
+    <div class="recite-actions">
+      <button type="button" id="reciteDownloadBtn" class="recite-action recite-action-primary">Download Quran text</button>
+      <button type="button" id="reciteStartBtn" class="recite-action recite-action-primary" hidden>Start listening</button>
+      <button type="button" id="reciteStopBtn" class="recite-action recite-action-secondary" disabled hidden>Stop listening</button>
+      <button type="button" id="reciteResetBtn" class="recite-action recite-action-secondary" disabled hidden>Reset session</button>
+    </div>
+    <div class="recite-download-wrap" id="reciteDownloadWrap" hidden>
+      <div class="recite-download-track"><span id="reciteDownloadBar"></span></div>
+      <div id="reciteDownloadProgress" class="recite-download-progress">Preparing download…</div>
+    </div>
+    <p class="recite-footnote">Quran text is stored on this device. Speech recognition may need internet.</p>
+  </section></div>
   </section>
   <div class="legend hide-immersive">
     <span><i style="background:#2fd07a"></i>correct</span>
@@ -12836,32 +12838,29 @@ function openCoachInfoModal(){
   bg.innerHTML = '<div class="modal info-modal">' +
     '<div class="grabber"></div>' +
     '<h2>ℹ️ Quran Recitation Coach</h2>' +
-    '<p style="color:var(--muted);font-size:.82rem;margin:0 0 14px;line-height:1.55">How the Recitation Coach works — its two modes, the matching rules for each mode, and how progress is remembered. For everything else in the app, tap the ☰ menu on the Home screen and choose <b>About app</b>.</p>' +
-    '<div class="feature"><h3><span class="fnum">1</span> Recitation coach — two modes</h3><ul>' +
-      '<li>The top of the coach screen always shows two pill tabs — <b>Follow</b> and <b>Tajweed</b>. One is always active; tapping the other switches mode instantly.</li>' +
-      '<li>Both modes use your browser\'s <b>built-in speech recognition</b> — no custom model download. An internet connection is required.</li>' +
-      '<li>Hold any word for 3 seconds to start reciting from that point.</li>' +
-      '<li><b>Tap any coloured word</b> to see the Tajweed rule name and a short explanation.</li>' +
-     '<li>On Android phones the coach stays <b>silent and vibration-free while listening</b> so the microphone never picks up its own tones.</li>' +
-              '<li style="color:var(--warn);font-weight:600;margin-top:8px">💡 <b>Tip when reciting in Follow and Tajweed mode:</b> Background noise may affect the Follow and Tajweed accuracy.  Add pauses in between each ayah.</li>' +
-            '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">2</span> 👂 Follow mode (memorisation aid)</h3><ul>' +
-      '<li><b>Follow</b> is designed to assist you with <b>memorisation of the Holy Qur\'an</b>. The highlight moves forward with you as you recite.</li>' +
-      '<li>Follow uses a finite-state gate: <b>τ_plausible = 0.72</b> to advance, and <b>τ_exit = 0.85</b> to leave the current ayah. The pointer never jumps across an ayah boundary unless you fully complete the last word.</li>' +
-      '<li><b>Nothing is marked red and no mistakes are counted</b> in Follow mode.</li>' +
+    '<p style="color:var(--muted);font-size:.82rem;margin:0 0 14px;line-height:1.55">Choose a mode, then tap Start Reciting. Speech recognition may need internet.</p>' +
+    '<div class="feature"><h3><span class="fnum">1</span> Three recitation modes</h3><ul>' +
+      '<li>Choose <b>Follow</b>, <b>Tajweed</b> or <b>Recite</b>.</li>' +
+      '<li>Use a quiet place and pause briefly between ayahs.</li>' +
+      '<li>Hold a Quran word for 3 seconds to start from that point.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">3</span> 🎵 Tajweed mode (error feedback)</h3><ul>' +
-      '<li><b>Tajweed</b> highlights mispronunciations as you recite, so you can practise and improve.</li>' +
-      '<li>On a mispronounced word the coach <b>marks the word red</b>, then <b>keeps following</b> the reciter.</li>' +
-      '<li><b>ASR checks:</b> recognised word order, letter substitutions, and rule-context text checks where the transcript can support them. Madd, Ghunnah, Ikhfa, Iqlab and Idghaam-with-ghunnah lengths are timed from when each word is first recognised, against the reciter\'s own pace (the end of an ayah must be about 250 ms longer). These timings are approximate, not acoustic measurements.</li>' +
-      '<li><b>Limits:</b> ASR cannot directly verify makhraj, nasal resonance, Qalqalah echo, or exact acoustic duration. Unclear recognition may cause false flags or missed errors.</li>' +
-      '<li style="color:var(--warn);font-weight:600;margin-top:8px">⚠️ <b>Guidance only:</b> Tajweed mode is <b>not certified or authoritative</b>. It is a practice aid, not a verdict on whether your recitation is correct. Background noise, your microphone and speech recognition can cause missed or wrong flags. Always have your recitation checked by a qualified teacher.</li>' +
+    '<div class="feature"><h3><span class="fnum">2</span> 👂 Follow</h3><ul>' +
+      '<li>Highlights each word as you recite, helping you keep your place and practise memorisation.</li>' +
+      '<li>Words are not marked as mistakes in this mode.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">4</span> 🙈 Hide text &amp; Reveal text</h3><ul>' +
+    '<div class="feature"><h3><span class="fnum">3</span> 🎵 Tajweed</h3><ul>' +
+      '<li>Highlights possible pronunciation and Tajweed-rule errors while you recite.</li>' +
+      '<li style="color:var(--warn);font-weight:600;margin-top:8px">Practice guidance only — not certified or authoritative. Check your recitation with a qualified teacher.</li>' +
+    '</ul></div>' +
+    '<div class="feature"><h3><span class="fnum">4</span> ✨ Recite</h3><ul>' +
+      '<li>Start at any verse. Recite finds your place in its own downloaded Quran text, then follows along.</li>' +
+      '<li>Download the Quran text once. Speech recognition may still need internet.</li>' +
+    '</ul></div>' +
+    '<div class="feature"><h3><span class="fnum">5</span> 🙈 Hide text &amp; Reveal text</h3><ul>' +
       '<li><b>Hide text</b> (available in Follow mode) hides the whole mushaf so you can recite from memory. Words become visible as you recite them.</li>' +
       '<li>While hidden mode is active, a small <b>Reveal text</b> tab appears inside the fullscreen toolbar (alongside ⏸ ▶ ⏹).</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">5</span> Progress — Follow &amp; Tajweed memory</h3><ul>' +
+    '<div class="feature"><h3><span class="fnum">6</span> Progress</h3><ul>' +
       '<li>Whichever mode you are in, the coach automatically remembers the <b>last surah, ayah and word</b> you reached.</li>' +
       '<li>Tap <b>Progress</b> on the Home screen, then choose <b>Follow</b> or <b>Tajweed</b>.</li>' +
       '<li>Progress is stored only on your device.</li>' +
@@ -14029,8 +14028,8 @@ async function reciteDownloadOwnQuran(){
   reciteDownloadBar.style.width='100%';
   reciteDownloadBtn.hidden=true;
   reciteStartBtn.hidden=false;
-  reciteSetStage('Quran text ready','Recite has its own complete Quran library on this device.','');
-  reciteSetTranscript('Tap Start listening, then recite any verse.');
+  reciteSetStage('Ready','Tap Start Reciting to begin.','');
+  reciteSetTranscript('Ready for any verse.');
   reciteRenderFullQuran(corpus.ayahs);
 }
 function reciteBuildSearchIndex(){
@@ -14199,19 +14198,19 @@ async function reciteOpenMode(){
   reciteDashboard.hidden=false;
   if(modeReciteBtn){modeReciteBtn.classList.add('active');modeReciteBtn.setAttribute('aria-pressed','true');}
   [modeFollowBtn,modeTajweedBtn].forEach(b=>{if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');}});
-  reciteSetStage('Checking Recite Quran text','Checking the dedicated offline Quran library on this device.','');
+  reciteSetStage('Checking Quran text','Checking this device…','');
   reciteDbBadge.textContent='Checking local library…';
   reciteDownloadBtn.hidden=true;reciteStartBtn.hidden=true;reciteDownloadWrap.hidden=true;
   try{
     const corpus=await reciteGetReadyCorpus();
     if(!corpus.complete){
       reciteDbBadge.textContent='Download required';
-      reciteSetStage('Quran text required','Recite needs its own complete 604-page Quran text before it can identify a verse.','');
+      reciteSetStage('Download required','Recite needs its own Quran text download.','');
       reciteDownloadBtn.hidden=false;
-      reciteDownloadProgress.textContent='Estimated download: approximately 8–12 MB. Existing Quran-reader downloads are not used by Recite.';
+      reciteDownloadProgress.textContent='About 8–12 MB · saved separately for Recite.';
       reciteDownloadWrap.hidden=false;
       reciteDownloadBar.style.width='0%';
-      reciteSetTranscript('Download the Recite Quran text to begin.');
+      reciteSetTranscript('Download Quran text to begin.');
       return;
     }
     const reciteStoredBytes=new TextEncoder().encode(JSON.stringify(corpus.rows)).length;
@@ -14219,11 +14218,9 @@ async function reciteOpenMode(){
     reciteRenderFullQuran(corpus.ayahs);
     reciteResetDiscovery();
     reciteStartBtn.hidden=false;
-    reciteSetStage('Ready to listen','Your Recite Quran library is complete and available offline.','');
-    // Try automatic start after the tab gesture. The visible Start button remains
-    // available for browsers that require a fresh microphone user gesture.
-    await startReciting();
-    if(!wantMic)reciteStartBtn.hidden=false;
+    reciteSetStage('Ready','Tap Start Reciting to begin.','');
+    reciteSetTranscript('Ready for any verse.');
+    if(reciteStartBtn)reciteStartBtn.hidden=true;
   }catch(e){
     reciteLastError=e.message||String(e);
     reciteDbBadge.textContent='Storage error';
@@ -14251,20 +14248,24 @@ if(reciteDownloadBtn)reciteDownloadBtn.addEventListener('click',async()=>{
   catch(e){reciteSetStage('Download incomplete',e.message||String(e),'error');reciteDownloadProgress.textContent='Download paused. Your saved pages are kept; tap Download again to continue.';}
   finally{reciteDownloadBtn.disabled=false;reciteSyncControls();}
 });
-if(reciteStartBtn)reciteStartBtn.addEventListener('click',async()=>{
-  if(!recitePagesCache){try{const c=await reciteGetReadyCorpus();if(!c.complete)throw new Error('Download the Recite Quran text first.');reciteRenderFullQuran(c.ayahs);}catch(e){reciteSetStage('Quran text unavailable',e.message,'error');return;}}
+/* Reuse the coach's existing gold controls in Recite; no duplicate controls or separate screen. */
+const reciteGoldMic=document.getElementById('btnMic');
+const reciteGoldStop=document.getElementById('btnStop');
+const reciteGoldReset=document.getElementById('btnReset');
+async function reciteStartFromGoldControl(){
+  if(!reciteActive)return;
+  if(!recitePagesCache){
+    try{const c=await reciteGetReadyCorpus();if(!c.complete)throw new Error('Download the Quran text first.');reciteRenderFullQuran(c.ayahs);}
+    catch(e){reciteSetStage('Download required',e.message,'error');reciteDownloadBtn.hidden=false;return;}
+  }
   if(!words.length)reciteRenderFullQuran(reciteAyahsCache);
+  if(wantMic){stopReciting(true);reciteSetStage('Paused','Tap Start Reciting to continue.','');return;}
   reciteResetDiscovery();
   await startReciting();
-});
-if(reciteStopBtn)reciteStopBtn.addEventListener('click',()=>{
-  stopReciting(true);reciteLastError='';reciteSetStage('Stopped','The microphone and speech recognition have been stopped. Tap Start listening to resume this session.','');reciteSyncControls();
-});
-if(reciteResetBtn)reciteResetBtn.addEventListener('click',async()=>{
-  if(wantMic)stopReciting(true);
-  reciteResetDiscovery();
-  await startReciting();
-});
+}
+if(reciteGoldMic)reciteGoldMic.addEventListener('click',e=>{if(!reciteActive)return;e.preventDefault();e.stopImmediatePropagation();reciteStartFromGoldControl();},true);
+if(reciteGoldStop)reciteGoldStop.addEventListener('click',e=>{if(!reciteActive)return;e.preventDefault();e.stopImmediatePropagation();stopReciting(true);reciteLastError='';reciteSetStage('Stopped','Tap Start Reciting to begin again.','');reciteSyncControls();},true);
+if(reciteGoldReset)reciteGoldReset.addEventListener('click',async e=>{if(!reciteActive)return;e.preventDefault();e.stopImmediatePropagation();if(wantMic)stopReciting(true);reciteResetDiscovery();reciteSetTranscript('Ready for any verse.');reciteSetStage('Ready','Starting a new search…','');await reciteStartFromGoldControl();},true);
 /* Keep the existing Start/Stop controls in sync if fullscreen controls invoke them. */
 const reciteOriginalContextLabel=contextLabel;
 contextLabel=function(){return reciteActive?'Full Quran · Recite mode':reciteOriginalContextLabel();};
@@ -14301,6 +14302,16 @@ setRecitationMode=function(name){
   if(reciteActive)reciteExitMode(true);
   return reciteOriginalSetRecitationMode(name);
 };
+/* Returning from the background starts Recite fresh, with no stale listening state. */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden && reciteActive){
+    try{if(wantMic)stopReciting(true);}catch(_){}
+    reciteResetDiscovery();
+    reciteSetTranscript('Ready for any verse.');
+    reciteSetStage('Ready','Tap Start Reciting when you return.','');
+    reciteSyncControls();
+  }
+});
 /* Observe app navigation so leaving the Coach also shuts down Recite. */
 const reciteCoachObserver=new MutationObserver(()=>{
   if(reciteActive&&screenCoach.hidden)reciteExitMode(true);
