@@ -33,57 +33,25 @@
 .word-search-results .word-result-more{display:block!important;position:static!important;width:100%!important;min-height:44px!important;margin:.25rem 0!important;box-sizing:border-box!important}
 
 
-/* ───────────── Recite: full-Quran continuous Follow experience ───────────── */
-#screenCoach .recite-mode-pill{border:1px solid rgba(204,161,69,.52);color:#d9b65e}
-#screenCoach .recite-mode-pill.active{background:linear-gradient(135deg,#8c6725,#d8b65c 52%,#9c762d);color:#17130a;border-color:#e4c879;box-shadow:0 5px 18px rgba(188,145,48,.24)}
-#screenCoach .recite-dashboard{margin:14px 0 16px;padding:clamp(16px,3.5vw,24px);border:1px solid rgba(198,157,73,.28);border-radius:20px;background:linear-gradient(145deg,rgba(31,29,25,.98),rgba(18,20,23,.98));box-shadow:0 14px 36px rgba(0,0,0,.18);color:#f4f0e7}
-#screenCoach .recite-dashboard[hidden]{display:none!important}
-#screenCoach .recite-dashboard-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
-#screenCoach .recite-eyebrow{font-size:.68rem;letter-spacing:.16em;font-weight:800;color:#cba653;margin-bottom:8px}
-#screenCoach .recite-dashboard h2{margin:0;color:#f1d58d;font-size:clamp(1.15rem,4vw,1.55rem);line-height:1.25;font-weight:780}
-#screenCoach .recite-dashboard-head p{margin:8px 0 0;color:#c4c0b7;font-size:.88rem;line-height:1.55;max-width:610px}
-#screenCoach .recite-db-badge{flex:0 0 auto;border:1px solid rgba(205,168,91,.3);border-radius:999px;padding:7px 10px;font-size:.68rem;color:#e7ce91;background:rgba(191,150,62,.1);white-space:nowrap}
-#screenCoach .recite-state-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 12px;padding:11px 13px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
-#screenCoach .recite-state-row strong{font-size:.86rem;color:#f1d58d}
-#screenCoach #reciteStageHint{font-size:.78rem;color:#bcb8af}
-#screenCoach .recite-state-dot{width:8px;height:8px;border-radius:50%;background:#b89a58;box-shadow:0 0 0 4px rgba(184,154,88,.13)}
-#screenCoach .recite-state-dot.is-live{background:#4bd28a;box-shadow:0 0 0 4px rgba(75,210,138,.13)}
-#screenCoach .recite-state-dot.is-error{background:#f07878;box-shadow:0 0 0 4px rgba(240,120,120,.13)}
-#screenCoach .recite-transcript-card,#screenCoach .recite-location-card{padding:14px 15px;border:1px solid rgba(255,255,255,.08);border-radius:13px;background:rgba(0,0,0,.17);margin-top:10px}
-#screenCoach .recite-card-label{font-size:.65rem;letter-spacing:.13em;font-weight:800;color:#bba36d}
-#screenCoach #reciteTranscript{min-height:2.2em;margin:10px 0 0;color:#fff8e8;font-size:1.15rem;line-height:1.8;word-break:normal}
-#screenCoach .recite-location-value{margin-top:8px;color:#f1d58d;font-size:1.12rem;font-weight:750}
-#screenCoach .recite-location-sub{margin-top:4px;color:#bcb8af;font-size:.78rem}
-#screenCoach .recite-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-#screenCoach .recite-action{min-height:43px;padding:0 16px;border-radius:11px;font-size:.84rem;font-weight:750;cursor:pointer;border:1px solid transparent;transition:transform .15s ease,opacity .15s ease}
-#screenCoach .recite-action:active{transform:scale(.98)}
-#screenCoach .recite-action:disabled{opacity:.42;cursor:not-allowed}
-#screenCoach .recite-action-primary{background:linear-gradient(135deg,#b58a39,#e0c477);color:#1d170b;border-color:#e6cb85}
-#screenCoach .recite-action-secondary{background:rgba(255,255,255,.055);color:#eee7d6;border-color:rgba(255,255,255,.14)}
-#screenCoach .recite-download-wrap{margin-top:14px}
-#screenCoach .recite-download-track{height:7px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-#screenCoach .recite-download-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#a97d2e,#e6ca7c);transition:width .2s ease}
-#screenCoach .recite-download-progress{margin-top:7px;color:#c6c0b3;font-size:.76rem}
-#screenCoach .recite-footnote{margin:13px 0 0;color:#99958c;font-size:.72rem;line-height:1.5}
-/* Recite uses the same coach layout: only the Quran text area changes. */
-#screenCoach.recite-active .recite-controls{display:flex!important}
-#screenCoach.recite-active #reciteDashboard{display:block!important;margin:0;padding:14px 12px;border:0;border-radius:0;box-shadow:none;background:transparent;min-height:100%;box-sizing:border-box}
-#screenCoach.recite-active #pageEl .mushaf-inner{display:none!important}
-#screenCoach.recite-active #pageEl{display:block!important;min-height:35vh;max-height:calc(100vh - 330px);overflow:auto}
-#screenCoach.recite-active #statusbar{display:flex!important}
-#screenCoach.recite-active .recite-dashboard-head p{margin-top:5px}
-#screenCoach.recite-active .recite-state-row{margin:10px 0 8px;padding:8px 10px}
-#screenCoach.recite-active .recite-transcript-card,#screenCoach.recite-active .recite-location-card{padding:10px 12px;margin-top:8px}
-#screenCoach.recite-active .recite-footnote{margin-top:8px}
-#screenCoach.recite-active .recite-actions #reciteStartBtn,
-#screenCoach.recite-active .recite-actions #reciteStopBtn,
-#screenCoach.recite-active .recite-actions #reciteResetBtn{display:none!important}
-@media(max-width:560px){
- #screenCoach .recite-dashboard-head{display:block}
- #screenCoach .recite-db-badge{display:inline-flex;margin-top:12px}
- #screenCoach .recite-actions .recite-action{flex:1 1 calc(50% - 8px)}
-}
-@media(prefers-reduced-motion:reduce){#screenCoach .recite-action{transition:none}}
+/* Recite mode: retain the live Mushaf used by Follow/Tajweed and replace their controls. */
+#screenCoach.recite-mode-active>.panel,#screenCoach.recite-mode-active>.hud,#screenCoach.recite-mode-active>.barwrap,#screenCoach.recite-mode-active>.feedback,#screenCoach.recite-mode-active>#feedback,#screenCoach.recite-mode-active>.legend{display:none!important}
+#screenCoach.recite-mode-active>#statusbar{display:none!important}
+#screenCoach.recite-mode-active .toggles,#screenCoach.recite-mode-active .recite-controls{display:none!important}
+#screenCoach.recite-mode-active>#pageEl{display:block!important;visibility:visible!important}
+#reciteLanding{display:none;min-height:0;padding:8px 12px 10px;box-sizing:border-box;align-items:center;justify-content:flex-start;flex-direction:row;text-align:left;gap:10px;background:radial-gradient(ellipse at 15% 50%,rgba(212,168,74,.16),transparent 60%);border-bottom:1px solid rgba(212,168,74,.24)}
+#screenCoach.recite-mode-active #reciteLanding{display:flex}50%{filter:drop-shadow(0 0 20px rgba(255,197,61,.95)) drop-shadow(0 0 32px rgba(255,174,30,.45))}}
+#reciteLanding .recite-title-wrap{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#reciteLanding h2{font-size:.9rem;line-height:1.25;margin:0;color:var(--text,#f5f0df);font-weight:800}
+#reciteLanding .recite-location{color:#e7bd55;font-size:.74rem;min-height:1em;line-height:1.2}
+#reciteLanding .recite-hint{display:none}
+#reciteLanding .recite-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex:0 0 auto;width:auto;flex-wrap:nowrap}
+#reciteLanding button{flex:0 0 auto;min-width:0;min-height:42px;border-radius:11px;padding:8px 10px;font-weight:800;font-size:.75rem;white-space:nowrap;border:1px solid #c99a32;background:linear-gradient(135deg,#f5d879,#c18a20);color:#17120a}
+#reciteLanding button.secondary{background:transparent;color:#e8c66e;border-color:rgba(220,176,75,.55)}
+#reciteLanding #reciteFullscreenBtn{font-size:1.05rem;min-width:42px;padding:8px}
+#modeReciteBtn{border-color:rgba(218,174,75,.65)}
+body.reader-fullscreen #screenCoach.recite-mode-active>#reciteLanding{display:flex!important;position:fixed;z-index:95;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 7px) 10px 8px;background:rgba(10,14,23,.96);}
+
+@media(max-width:430px){#reciteLanding{gap:7px;padding-left:8px;padding-right:8px}#reciteLanding h2{font-size:.78rem}#reciteLanding button{padding:8px 7px;font-size:.68rem}#reciteLanding .recite-actions{gap:4px}}
 
 </style><style>
 @font-face {
@@ -1413,6 +1381,27 @@ body.light-mode .toggle.hide-text.active{background:rgba(198,138,0,.12);border-c
 body.light-mode .toggle.ondevice-chip{color:#1a3f8f}
 body.light-mode .toggle.ondevice-chip[data-state="ready"]{color:#0d6b43}
 .toggles{display:flex;gap:0.4419rem;flex-wrap:wrap;padding-bottom:0.1894rem}
+/* Refined Follow/Tajweed mode selector and matching recitation controls */
+.coach-toolbar{align-items:center;gap:10px!important;flex-wrap:wrap!important;padding:4px 0 10px!important}
+.coach-mode-switch{display:inline-flex;align-items:center;gap:4px;padding:4px;border:1px solid rgba(218,174,75,.32);border-radius:16px;background:linear-gradient(180deg,rgba(29,39,57,.96),rgba(15,22,35,.98));box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 5px 16px rgba(0,0,0,.16)}
+.coach-mode-switch .mode-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 19px;border:1px solid transparent!important;border-radius:12px;background:transparent;color:var(--muted);font-size:.94rem;font-weight:800;letter-spacing:.01em;box-shadow:none!important}
+.coach-mode-switch .mode-pill.active[data-mode="follow"]{color:#f4f7ff;background:linear-gradient(135deg,rgba(67,126,232,.34),rgba(48,83,151,.28));border-color:rgba(100,157,255,.65)!important;box-shadow:0 3px 12px rgba(51,111,220,.2),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.coach-mode-switch .mode-pill.active[data-mode="tajweed"]{color:#fff;background:linear-gradient(135deg,rgba(145,104,225,.38),rgba(88,62,150,.3));border-color:rgba(180,145,255,.7)!important;box-shadow:0 3px 12px rgba(123,83,210,.2),inset 0 1px 0 rgba(255,255,255,.12)!important}
+.mode-symbol{font-size:1rem;line-height:1}
+#modeReciteBtn{min-height:48px;padding:0 17px;border-radius:13px;background:rgba(212,168,74,.08);font-weight:800}
+.coach-recitation-controls{gap:9px;margin:10px 0 14px}
+.coach-recitation-controls .gold-control-main{min-height:56px;height:56px;border-radius:16px;font-size:1rem;letter-spacing:.01em}
+.coach-recitation-controls .gold-control-small{width:56px;height:56px;flex:0 0 56px;border-radius:16px;font-size:1.15rem}
+.coach-recitation-controls .coach-stop-control{background:linear-gradient(180deg,#263247,#182234);color:#f2c76b;border:1px solid rgba(218,174,75,.58);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.coach-recitation-controls .coach-fullscreen-control{background:linear-gradient(180deg,#263247,#182234);color:var(--text);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.coach-recitation-controls button:disabled{opacity:.42;filter:saturate(.55)}
+body.light-mode .coach-mode-switch{background:linear-gradient(180deg,#fff,#f0f3f9);border-color:rgba(170,128,36,.35)}
+body.light-mode .coach-mode-switch .mode-pill{color:#647087}
+body.light-mode .coach-mode-switch .mode-pill.active[data-mode="follow"]{color:#183b76}
+body.light-mode .coach-mode-switch .mode-pill.active[data-mode="tajweed"]{color:#4a2b91}
+body.light-mode .coach-recitation-controls .coach-stop-control,body.light-mode .coach-recitation-controls .coach-fullscreen-control{background:linear-gradient(180deg,#fff,#edf1f7);color:#263247}
+@media(max-width:430px){.coach-toolbar{gap:7px!important}.coach-mode-switch{flex:1 1 auto}.coach-mode-switch .mode-pill{flex:1 1 0;padding:0 12px;min-width:0}.coach-recitation-controls{gap:7px}.coach-recitation-controls .gold-control-main{height:54px;min-height:54px;padding:0 10px;font-size:.92rem}.coach-recitation-controls .gold-control-small{width:54px;height:54px;flex-basis:54px}}
+
 .barwrap{height:0.3157rem;background:#0b101b;border-radius:6.25rem;overflow:hidden;border:1px solid var(--line)}
 .bar{height:100%;width:0%;background:linear-gradient(90deg,#4f8cff,#2fd07a);transition:width .3s}
 .hud{display:grid;grid-template-columns:repeat(3,1fr);gap:0.4419rem}
@@ -3182,6 +3171,10 @@ body.light-mode .share-arabic{color:#1a2233;}
     <span class="label" id="statusLabel">Loading…</span>
     <span class="hint" id="statusHint"></span>
   </div>
+  <section id="reciteLanding" aria-label="Recite from any verse">
+    <div class="recite-title-wrap"><h2>Recite from any verse of the Quran</h2><div class="recite-location" id="reciteLocation" aria-live="polite">Ready to begin</div><p class="recite-hint" id="reciteHint">Tap Start Reciting and begin from any verse.</p></div>
+    <div class="recite-actions"><button type="button" id="reciteStartBtn">Start 🎤</button><button type="button" class="secondary" id="reciteStopBtn" disabled>Stop ■</button><button type="button" class="secondary" id="reciteResetBtn">Reset ↺</button><button type="button" class="secondary" id="reciteFullscreenBtn" aria-label="Toggle Quran fullscreen" title="Fullscreen">⛶</button></div>
+  </section>
   <section class="panel hide-immersive">
     <div class="row" id="surahNavRow" hidden="">
       <button id="btnPrevSurah" class="ghost icon" aria-label="Next surah">◀</button>
@@ -3200,10 +3193,12 @@ body.light-mode .share-arabic{color:#1a2233;}
     <div class="stat"><span id="statAcc">—</span><small>Accuracy</small></div>
   </section>
   <div class="barwrap"><div class="bar" id="bar" style="width: 0%;"></div></div>
-  <div class="toggles hide-immersive">
-    <button class="toggle mode-pill active" id="modeFollowBtn" type="button" data-mode="follow" aria-pressed="true">Follow</button>
-    <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false">Tajweed</button>
-    <button class="toggle mode-pill recite-mode-pill" id="modeReciteBtn" type="button" data-mode="recite" aria-pressed="false">Recite</button>
+  <div class="toggles hide-immersive coach-toolbar">
+    <div class="coach-mode-switch" role="group" aria-label="Recitation mode">
+      <button class="toggle mode-pill active" id="modeFollowBtn" type="button" data-mode="follow" aria-pressed="true"><span class="mode-symbol" aria-hidden="true">◉</span><span>Follow</span></button>
+      <button class="toggle mode-pill" id="modeTajweedBtn" type="button" data-mode="tajweed" aria-pressed="false"><span class="mode-symbol" aria-hidden="true">✧</span><span>Tajweed</span></button>
+    </div>
+    <button class="toggle mode-pill" id="modeReciteBtn" type="button" data-mode="recite" aria-pressed="false">Recite</button>
     <div class="progress-section" id="progressSection">
     <button class="progress-trigger" id="progressTrigger" type="button" aria-expanded="false" aria-haspopup="menu">
   <span class="pt-text">
@@ -3224,7 +3219,9 @@ body.light-mode .share-arabic{color:#1a2233;}
       </div>
     </div>
 <div id="tajweedNotice" class="tajweed-notice" hidden="">
-  <b>Tajweed checks:</b> pronunciation and selected Tajweed rules are highlighted as you recite. Results are practice guidance, not a certified verdict.
+  <b>Limited Tajweed mode:</b> This device doesn't expose the Speech
+  Recognition features needed for full Tajweed rule detection, so only
+  the core rules below will be highlighted while you recite.
   <div class="tj-rules">
     <span class="tj-rule">Ghunnah</span>
     <span class="tj-rule">Madd</span>
@@ -3238,12 +3235,12 @@ body.light-mode .share-arabic{color:#1a2233;}
       <input type="checkbox" id="chkHideText"> Hide text
     </label>
   </div>
-  <div class="recite-controls">
-    <button id="btnStop" class="gold-control-small" aria-label="Pause">⏸</button>
+  <div class="recite-controls coach-recitation-controls" aria-label="Recitation controls">
     <button id="btnMic" class="gold-control-main">Start Reciting 🎤</button>
-    <button id="btnReset" class="gold-control-small" aria-label="Restart">↺</button>
+    <button id="btnStop" class="gold-control-small coach-stop-control" aria-label="Stop listening" title="Stop listening">■</button>
+    <button id="coachFullscreenBtn" class="gold-control-small coach-fullscreen-control" aria-label="Toggle Quran fullscreen" title="Fullscreen">⛶</button>
+    <button id="btnReset" class="gold-control-small" aria-label="Restart" hidden>↺</button>
   </div>
-
   <section class="mistakes-panel hide-immersive" id="mistakesPanel" hidden="">
     <div class="mistakes-header">
       <span>📋 Mistakes</span>
@@ -3253,42 +3250,7 @@ body.light-mode .share-arabic{color:#1a2233;}
     <ol class="mistakes-list" id="mistakesList"></ol>
   </section>
   <section class="mushaf" id="pageEl" aria-label="Quran text">
-    <div class="mushaf-inner"><div class="loading">Loading…</div>
-  <section id="reciteDashboard" class="recite-dashboard" hidden aria-live="polite">
-    <div class="recite-dashboard-head">
-      <div>
-        <div class="recite-eyebrow">RECITE</div>
-        <h2>Recite from any verse</h2>
-        <p>Start anywhere. Recite finds your place and follows along.</p>
-      </div>
-      <span id="reciteDbBadge" class="recite-db-badge">Checking Quran text…</span>
-    </div>
-    <div class="recite-state-row">
-      <span class="recite-state-dot" id="reciteStateDot"></span>
-      <strong id="reciteStage">Preparing Recite</strong>
-      <span id="reciteStageHint">Checking Quran text…</span>
-    </div>
-    <div class="recite-transcript-card">
-      <div class="recite-card-label">HEARD</div>
-      <p id="reciteTranscript" dir="rtl" lang="ar">Your words will appear here.</p>
-    </div>
-    <div class="recite-location-card">
-      <div class="recite-card-label">NOW READING</div>
-      <div id="reciteLocation" class="recite-location-value">Waiting for your verse</div>
-      <div id="recitePosition" class="recite-location-sub">Your place in the Quran.</div>
-    </div>
-    <div class="recite-actions">
-      <button type="button" id="reciteDownloadBtn" class="recite-action recite-action-primary">Download Quran text</button>
-      <button type="button" id="reciteStartBtn" class="recite-action recite-action-primary" hidden>Start listening</button>
-      <button type="button" id="reciteStopBtn" class="recite-action recite-action-secondary" disabled hidden>Stop listening</button>
-      <button type="button" id="reciteResetBtn" class="recite-action recite-action-secondary" disabled hidden>Reset session</button>
-    </div>
-    <div class="recite-download-wrap" id="reciteDownloadWrap" hidden>
-      <div class="recite-download-track"><span id="reciteDownloadBar"></span></div>
-      <div id="reciteDownloadProgress" class="recite-download-progress">Preparing download…</div>
-    </div>
-    <p class="recite-footnote">Quran text is stored on this device. Speech recognition may need internet.</p>
-  </section></div>
+    <div class="mushaf-inner"><div class="loading">Loading…</div></div>
   </section>
   <div class="legend hide-immersive">
     <span><i style="background:#2fd07a"></i>correct</span>
@@ -3524,6 +3486,7 @@ const hideTextChip   = document.getElementById('hideTextChip');
 const fsRevealBtn    = document.getElementById('fsReveal');
 const modeFollowBtn  = document.getElementById('modeFollowBtn');
 const modeTajweedBtn = document.getElementById('modeTajweedBtn');
+const modeReciteBtn = document.getElementById('modeReciteBtn');
 const supportBox     = document.getElementById('support');
 const mistakesPanel  = document.getElementById('mistakesPanel');
 const mistakesList   = document.getElementById('mistakesList');
@@ -5269,6 +5232,7 @@ function recReset(){
 }
 
 function showScreen(name){
+  if(name !== 'coach' && reciteModeActive)closeReciteMode();
   currentScreenName = name;
   const map = { home: screenHome, index: screenSurahIndex, juz: screenJuzIndex, bookmarks: screenBookmarks, audio: screenAudio, coach: screenCoach, prayer: screenPrayer, hifz: screenHifz, tajweed: screenTajweed, dashboard: screenDashboard };
   Object.entries(map).forEach(([k, el]) => { if(!el) return; el.hidden = (k !== name); });
@@ -7042,6 +7006,20 @@ function resetSpeechPipeline(){
 
 function scheduleSpeechResult(event) {
   if (!event || !wantMic || fsPaused || micPaused) return;
+  if(reciteModeActive && reciteDiscovering){
+    // Keep every recognizer alternative as a separate hypothesis. ASR's first
+    // alternative is often imperfect for Arabic; Follow's phonetic matcher
+    // evaluates each hypothesis against the Quran corpus.
+    const hypotheses=[];
+    for(let i=event.resultIndex;i<event.results.length;i++){
+      const r=event.results[i];if(!r||!r.isFinal)continue;
+      for(let a=0;a<Math.min(r.length,2);a++){
+        const t=(r[a]&&r[a].transcript||'').trim();if(t)hypotheses.push(t);
+      }
+    }
+    if(hypotheses.length){reciteHandleDiscoveryText(hypotheses);lastResultAt=performance.now();resetSilenceTimer(true);}
+    return;
+  }
   let hasFinal = false;
   const snapshot = [];
   for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -7095,14 +7073,6 @@ async function processSpeechQueue() {
 
 async function runSpeechResultProcessing(snap) {
   if (!snap || fsPaused || micPaused || !wantMic) return;
-  if(reciteActive && reciteDiscovering){
-    lastResultAt=performance.now();sessionHadResult=true;
-    MIC_DIAG.asrResultCount++;MIC_DIAG.lastAsrResultAt=performance.now();
-    if(!micDiagnosedWorking)markMicVerified();
-    resetSilenceTimer(true);
-    await reciteProcessDiscovery(snap);
-    return;
-  }
   beginTajweedAsrEvent();
   tjTimerBeginEvent(snap);
   lastResultAt = performance.now();
@@ -7412,7 +7382,6 @@ function createSpeechRecognition(forceNoPhrases, forceCloud){
   rec.onresult = (event) => scheduleSpeechResult(event);
   rec.onerror = (event) => {
     const err = event && event.error ? event.error : 'unknown';
-    if(reciteActive && err!=='no-speech' && err!=='aborted') reciteLastError='Speech recognition error: '+err;
     console.warn('[Speech] error:', err);
     if(err === 'no-speech' || err === 'aborted') return;
     if(err === 'phrases-not-supported'){ retrySpeechWithoutPhrases(); return; }
@@ -7446,29 +7415,17 @@ function createSpeechRecognition(forceNoPhrases, forceCloud){
       updateFsMicBtn(); syncFsButtons();
       return;
     }
-    if(err === 'network'){
-      if(reciteActive){reciteLastError='The browser speech service lost its network connection.';stopReciting(true);reciteSetStage('Speech service unavailable',reciteLastError,'error');}
-      notifySpeechServiceUnreachable(); return;
-    }
+    if(err === 'network'){ notifySpeechServiceUnreachable(); return; }
   };
   rec.onend = () => {
     recRunning = false;
-    if(reciteActive){reciteAsrStarted=false;if(wantMic){setStatus('Reconnecting microphone…','loading','The browser ended this recognition segment');reciteSetStage('Reconnecting microphone','The browser ended this recognition segment. Recite is attempting to restart it.','');}}
-    if(!wantMic || fsPaused || speechFatalError || micPaused) { reciteSyncControls(); return; }
-    const endedRec=rec;
+    if(!wantMic || fsPaused || speechFatalError || micPaused || speechRecognition !== rec) return;
     setTimeout(() => {
       if(!wantMic || fsPaused || speechFatalError || micPaused) return;
-      if(speechRecognition!==endedRec) return;
+      if(!speechRecognition) return;
       try{ speechStarting = true; speechRecognition.start(); }
-      catch(e){
-        speechStarting = false;
-        if(e && e.name !== 'InvalidStateError'){
-          console.warn('[Speech] restart failed:', e);
-          if(reciteActive){reciteLastError=e.message||String(e);stopReciting(true);reciteSetStage('Microphone stopped',reciteLastError,'error');}
-        }
-      }
-    }, 220);
-    reciteSyncControls();
+      catch(e){ speechStarting = false; if(e && e.name !== 'InvalidStateError') console.warn('[Speech] restart failed:', e); }
+    }, 180);
   };
   speechRecognition = rec;
   return rec;
@@ -8428,14 +8385,13 @@ function resetSilenceTimer(force){
   if(!force && now - lastSilenceResetAt < 800) return;
   lastSilenceResetAt = now;
   clearTimeout(silenceTimer);
-  const ms = reciteActive ? 15000 : adaptiveSilenceMs;
+  const ms = reciteModeActive ? 15000 : adaptiveSilenceMs;
   silenceTimer = setTimeout(() => {
     if(!wantMic) return;
     if(performance.now() - lastResultAt < ms * 0.8){ resetSilenceTimer(true); return; }
     addFeedback('⏸️ ' + Math.round(ms / 1000) + ' seconds of silence — stopped listening.', false, true);
     stopReciting(true);
-    setStatus(reciteActive ? 'Stopped after 15 seconds of silence' : 'Paused (silence)', 'idle', reciteActive ? 'Tap Start listening to begin again' : 'Tap Start to resume');
-    if(reciteActive)reciteSetStage('Stopped after 15 seconds of silence','The microphone has been stopped. Tap Start listening to continue or Reset to find a new verse.','');
+    setStatus('Paused (silence)', 'idle', 'Tap Start to resume');
   }, ms);
 }
 function clearSilenceTimer(){ clearTimeout(silenceTimer); silenceTimer = null; }
@@ -8479,8 +8435,16 @@ function setRecitationMode(modeName){
   updatingMutex = false;
 }
 
-if(modeFollowBtn){ modeFollowBtn.addEventListener('click', () => setRecitationMode('follow')); }
-if(modeTajweedBtn){ modeTajweedBtn.addEventListener('click', () => setRecitationMode('tajweed')); }
+if(modeFollowBtn){ modeFollowBtn.addEventListener('click', () => { if(reciteModeActive)closeReciteMode();setRecitationMode('follow'); }); }
+if(modeTajweedBtn){ modeTajweedBtn.addEventListener('click', () => { if(reciteModeActive)closeReciteMode();setRecitationMode('tajweed'); }); }
+if(modeReciteBtn)modeReciteBtn.addEventListener('click',openReciteMode);
+document.getElementById('reciteStartBtn').addEventListener('click',beginReciteMode);
+document.getElementById('reciteStopBtn').addEventListener('click',stopReciteListening);
+document.getElementById('reciteResetBtn').addEventListener('click',reciteResetSession);
+document.getElementById('reciteFullscreenBtn').addEventListener('click',()=>{if(readerFullscreen)exitReaderFullscreen();else enterReaderFullscreen();});
+document.getElementById('coachFullscreenBtn').addEventListener('click',()=>{if(readerFullscreen)exitReaderFullscreen();else enterReaderFullscreen();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&reciteModeActive)stopReciteListening();});
+window.addEventListener('pagehide',()=>{if(reciteModeActive)stopReciteListening();});
 if(chkHideText){ chkHideText.addEventListener('change', () => { hideText = chkHideText.checked; try{ localStorage.setItem('qc.hideText', hideText ? '1' : '0'); }catch(e){} if(hideTextChip) hideTextChip.classList.toggle('active', hideText); applyHideTextUI(); }); }
 function applyHideTextUI(){
   if(hideText && followOnly){
@@ -8580,7 +8544,7 @@ function renderVerses(ayahs, translations){
   pageEl.innerHTML='';
   const inner = document.createElement('div'); inner.className = 'mushaf-inner';
   words=[]; lastCurrentEl = null; longPressTriggered = false;
-  if(speechRecognition && !reciteActive){ speechRecognition.__dead = true; }
+  if(speechRecognition){ speechRecognition.__dead = true; }
   function pushWord(tok, surahId, ayahNum, parent){
     const span=document.createElement('span');
     span.className='w'; span.textContent=tok;
@@ -8858,8 +8822,7 @@ function jumpToWordAndListen(idx){
   if (!followOnly) resetTajweedPaceEstimate();
   ptr = idx;
   updateCurrent(); updateHUD(); applyFollowOnlyUI(); applyHideTextUI(); scrollCurrentIntoView(true); scheduleSaveProgress();
-  if(wantMic){ pendingJumpTarget = -1; setStatus('Starting microphone…', 'loading', contextLabel());
-  if(reciteActive)reciteSetStage('Starting microphone','Waiting for the browser speech recognizer to start.',''); addFeedback('🎯 Jumped — listening from here.', false, true); }
+  if(wantMic){ pendingJumpTarget = -1; setStatus('Listening', 'listening', contextLabel()); addFeedback('🎯 Jumped — listening from here.', false, true); }
   else { startReciting(); addFeedback('🎯 Jumped — listening from here.', false, true); }
 }
 
@@ -8950,7 +8913,184 @@ function installWordDelegates(){
   }
 }
 
+
+let reciteModeActive=false, reciteDiscovering=false, reciteLocked=false, reciteTranscriptWords=[], reciteHypothesisBuffers=[[],[]], reciteArabicPagesCache=null, reciteBusy=false;
+function reciteSetDisplay(locationText,hintText,waiting){
+ const loc=document.getElementById('reciteLocation'),hint=document.getElementById('reciteHint'),panel=document.getElementById('reciteLanding');
+ if(loc)loc.textContent=locationText||'';if(hint)hint.textContent=hintText||'';if(panel)panel.classList.toggle('waiting',!!waiting);
+}
+async function reciteGetArabicPages(){
+ if(reciteArabicPagesCache)return reciteArabicPagesCache;
+ if(!window.ReciteQuranStore)throw Error('Quran text storage is unavailable.');
+ const info=await window.ReciteQuranStore.getArabicPages();
+ if(!info.complete)throw Error('Arabic Quran text is incomplete ('+info.count+'/604 pages; '+(info.bytes/1048576).toFixed(2)+' MB stored). Download all 604 Arabic pages to use Recite mode.');
+ reciteArabicPagesCache=info.pages;return reciteArabicPagesCache;
+}
+const reciteTargetWordCache=new Map();
+function reciteTargetWord(raw){
+ const key=String(raw||'');let w=reciteTargetWordCache.get(key);if(w)return w;
+ const norm=normArCached(key);if(!norm)return null;
+ w={raw:key,norm,phon:phonArCached(key),phonLoose:phonLooseArCached(key),len:norm.length};
+ reciteTargetWordCache.set(key,w);return w;
+}
+function reciteFollowWordMatchCount(heardRaw,targetWords,targetAt){
+ const h=normArCached(heardRaw||'');if(!h)return 0;
+ const hp=phonArCached(heardRaw||''),hl=phonLooseArCached(heardRaw||'');
+ const matches=w=>!!w&&(isMatchWord(h,hp,hl,w)||followAlPrefixMatch(h,w)||isFollowConfusionMatch(h,w)||isPlausiblePronunciationAttempt(h,hp,w));
+ const single=reciteTargetWord(targetWords[targetAt]);if(matches(single))return {count:1,exact:h===single.norm};
+ // Follow's split/merge fallback: one ASR token may represent two or three
+ // adjacent Quran words. Keep the same combined-word comparison tolerance.
+ for(let count=2;count<=3&&targetAt+count<=targetWords.length;count++){
+  const raw=targetWords.slice(targetAt,targetAt+count).join('');
+  const combined={raw,norm:normArCached(raw),phon:phonArCached(raw),phonLoose:phonLooseArCached(raw)};
+  if(matches(combined))return {count,exact:h===combined.norm};
+ }
+ return null;
+}
+function reciteFollowWordMatch(heardRaw,targetRaw){return !!reciteFollowWordMatchCount(heardRaw,[targetRaw],0);}
+function reciteFindStart(heardHypotheses,pages){
+ // Flatten short runs of consecutive ayat within each surah. This lets a
+ // distinctive phrase identify a short ayah (e.g. Al-Ikhlas) using the next
+ // ayah too, while preserving the exact starting ayah and word offset.
+ const allVerses=[];
+ for(const pg of pages)for(const v of (pg.verses||[])){
+  const key=String(v.key||'');if(/^\d+:\d+$/.test(key))allVerses.push({key,arabic:String(v.arabic||'')});
+ }
+ allVerses.sort((a,b)=>{const A=a.key.split(':').map(Number),B=b.key.split(':').map(Number);return A[0]-B[0]||A[1]-B[1];});
+ const candidates=new Map();
+ for(let base=0;base<allVerses.length;base++){
+  const baseKey=allVerses[base].key,baseSurah=Number(baseKey.split(':')[0]);
+  const rawWords=[],meta=[];
+  for(let vi=base;vi<allVerses.length&&vi<base+4;vi++){
+   const item=allVerses[vi];if(Number(item.key.split(':')[0])!==baseSurah)break;
+   const ws=item.arabic.split(/\s+/).filter(Boolean);
+   ws.forEach((raw,offset)=>{rawWords.push(raw);meta.push({key:item.key,offset});});
+  }
+  if(rawWords.length<3)continue;
+  const targets=rawWords.map(reciteTargetWord);
+  for(const heard0 of heardHypotheses){
+   const heard=heard0.slice(-10);if(heard.length<3)continue;
+   let bestForVerse=null;
+   // Only start positions in the base ayah; lookahead may cross ayah borders.
+   const baseCount=meta.filter(m=>m.key===baseKey).length;
+   for(let vi=0;vi<baseCount;vi++){
+    let hi=0,ti=vi,matched=0,exactMatches=0,skips=0,firstHeard=-1,firstTarget=vi;
+    while(hi<heard.length&&ti<targets.length){
+     const directMatch=reciteFollowWordMatchCount(heard[hi],rawWords,ti);
+     if(directMatch){
+      if(firstHeard<0){firstHeard=hi;firstTarget=ti;}
+      matched+=directMatch.count;if(directMatch.exact)exactMatches+=directMatch.count;hi++;ti+=directMatch.count;continue;
+     }
+     let found=-1;
+     for(let skip=1;skip<=2&&ti+skip<targets.length;skip++){
+      if(reciteFollowWordMatchCount(heard[hi],rawWords,ti+skip)){found=skip;break;}
+     }
+     if(found>0&&skips+found<=3){skips+=found;ti+=found;continue;}
+     if(hi+1<heard.length&&reciteFollowWordMatchCount(heard[hi+1],rawWords,ti)){hi++;continue;}
+     break;
+    }
+    if(matched>=3){
+     const heardCount=hi-firstHeard,firstMeta=meta[firstTarget];
+     const score=exactMatches*3+(matched-exactMatches)*2.2-skips-Math.max(0,heardCount-matched)*0.5;
+     const item={key:firstMeta.key,offset:firstMeta.offset,length:matched,exactMatches,heardAt:firstHeard,heardCount,score,rawWords,heard};
+     if(!bestForVerse||score>bestForVerse.score)bestForVerse=item;
+    }
+   }
+   if(bestForVerse){const prev=candidates.get(bestForVerse.key);if(!prev||bestForVerse.score>prev.score)candidates.set(bestForVerse.key,bestForVerse);}
+  }
+ }
+ const ranked=[...candidates.values()].sort((a,b)=>b.score-a.score);
+ if(!ranked.length)return null;
+ const top=ranked[0],second=ranked[1];
+ if(top.length<3)return null;
+ if(second&&top.score-second.score<2.5)return null;
+ return top;
+}
+async function reciteHandleDiscoveryText(hypotheses){
+ if(!reciteModeActive||!reciteDiscovering||reciteBusy||!hypotheses)return;
+ const texts=Array.isArray(hypotheses)?hypotheses:[hypotheses];
+ texts.slice(0,2).forEach((t,i)=>{const ws=normArCached(t).split(/\s+/).filter(Boolean);if(ws.length)reciteHypothesisBuffers[i].push(...ws);reciteHypothesisBuffers[i]=reciteHypothesisBuffers[i].slice(-14);});
+ reciteTranscriptWords=reciteHypothesisBuffers[0].slice();
+ let pages;try{pages=await reciteGetArabicPages();}catch(e){reciteSetDisplay('Quran text required',e.message,false);return;}
+ const match=reciteFindStart(reciteHypothesisBuffers.filter(x=>x.length>=3),pages);if(!match)return;
+ reciteBusy=true;reciteDiscovering=false;reciteLocked=true;
+ const [sn,an]=match.key.split(':').map(Number);
+ reciteSetDisplay('Identified · Surah '+sn+' · Ayah '+an,'Following your recitation from the identified words.',false);
+ stopReciting(true);
+ try{
+  await loadSurah(sn,true);
+  const first=words.findIndex(w=>w.verse===match.key);if(first<0)throw Error('The identified ayah could not be positioned in the coach text.');
+  const target=Math.min(first+match.offset,words.length-1);
+  ptr=Math.min(target,words.length-1);finished=false;updateCurrent();updateHUD();scrollCurrentIntoView(true);
+  reciteModeActive=true;reciteLocked=true;document.getElementById('screenCoach').classList.add('recite-mode-active','recite-locked');
+  await startReciting();reciteSetDisplay('Surah '+sn+' · Ayah '+an,'Recite mode is following this session and will not search for another starting verse.',false);
+ }catch(e){reciteLocked=false;reciteSetDisplay('Could not lock onto the verse',e.message,false);}
+ finally{reciteBusy=false;}
+}
+function openReciteMode(){
+ if(wantMic)stopReciting(true);reciteModeActive=true;reciteDiscovering=false;reciteLocked=false;reciteTranscriptWords=[];reciteHypothesisBuffers=[[],[]];reciteArabicPagesCache=null;
+ if(!followOnly)setRecitationMode('follow');
+ document.getElementById('screenCoach').classList.add('recite-mode-active');document.getElementById('screenCoach').classList.remove('recite-locked');
+ [modeFollowBtn,modeTajweedBtn].forEach(b=>{if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');}});
+ if(modeReciteBtn){modeReciteBtn.classList.add('active');modeReciteBtn.setAttribute('aria-pressed','true');}
+ reciteSetDisplay('Ready to begin','Tap Start listening and begin from any verse of the Quran.',false);
+}
+function closeReciteMode(){
+ stopReciteListening();syncReciteControls();reciteModeActive=false;reciteDiscovering=false;reciteLocked=false;reciteTranscriptWords=[];reciteHypothesisBuffers=[[],[]];reciteBusy=false;
+ document.getElementById('screenCoach').classList.remove('recite-mode-active','recite-locked');
+ if(modeReciteBtn){modeReciteBtn.classList.remove('active');modeReciteBtn.setAttribute('aria-pressed','false');}
+  if(modeFollowBtn){modeFollowBtn.classList.add('active');modeFollowBtn.setAttribute('aria-pressed','true');}if(modeTajweedBtn){modeTajweedBtn.classList.remove('active');modeTajweedBtn.setAttribute('aria-pressed','false');}
+}
+function syncReciteControls(){
+ const stop=document.getElementById('reciteStopBtn'),start=document.getElementById('reciteStartBtn');
+ if(stop){stop.disabled=!wantMic;stop.setAttribute('aria-pressed',wantMic?'true':'false');}
+ if(start){start.disabled=!!wantMic;start.textContent=reciteLocked?'Resume 🎤':'Start 🎤';}
+ const reset=document.getElementById('reciteResetBtn');if(reset)reset.disabled=false;
+}
+function stopReciteListening(){
+ reciteDiscovering=false;
+ // Always run the full speech teardown: recognizer ownership can outlive a
+ // stale UI wantMic flag on iOS, so do not condition cleanup on that flag.
+ stopReciting(true);
+ reciteSetDisplay(reciteLocked?'Paused · Surah '+surahNum:'Listening stopped',reciteLocked?'Tap Start to continue from the identified verse.':'Tap Start to identify a starting verse.',false);
+ syncReciteControls();
+}
+async function beginReciteMode(){
+ if(!reciteModeActive)openReciteMode();
+ // A locked session resumes in place and never searches the Quran again.
+ if(reciteLocked&&words.length){
+  reciteDiscovering=false;
+  reciteSetDisplay('Resuming · Surah '+surahNum,'Continuing from the identified verse.',false);
+  await startReciting();return;
+ }
+ reciteDiscovering=true;reciteLocked=false;reciteTranscriptWords=[];reciteHypothesisBuffers=[[],[]];
+ reciteSetDisplay('Requesting microphone…','Allow microphone access, then begin reciting. The current Quran page stays visible.',true);
+ words=[];ptr=0;syncReciteControls();
+ // IMPORTANT: start Web Speech Recognition synchronously in the original tap
+ // call stack. Awaiting IndexedDB first can lose iOS Safari user activation.
+ const startPromise=startReciting();
+ try{
+  await reciteGetArabicPages();
+  if(!reciteModeActive||!wantMic)return;
+  reciteSetDisplay('Listening for your starting verse','Begin reciting. Recite will identify your opening ayah and then follow it.',true);
+ }catch(e){
+  stopReciteListening();
+  reciteSetDisplay('Download Quran text first',e.message,false);
+  const bg=document.createElement('div');bg.className='modal-bg';
+  bg.innerHTML='<div class="modal"><div class="grabber"></div><h2>📖 Quran text required</h2><p>Recite mode needs all 604 Arabic Quran pages stored on this device to identify your starting verse.</p><div class="okbox"><b>Estimated download size:</b> about 9–12 MB. Actual size is shown as pages download.</div><p>'+String(e.message).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+'</p><div class="btn-group"><button class="primary" id="reciteDownloadOpen">Download Quran text</button><button class="ghost" id="reciteDownloadClose">Close</button></div></div>';
+  document.body.appendChild(bg);const close=()=>bg.remove();bg.querySelector('#reciteDownloadClose').onclick=close;bg.addEventListener('click',ev=>{if(ev.target===bg)close();});
+  bg.querySelector('#reciteDownloadOpen').onclick=()=>{close();window.ReciteQuranStore.openDownload();};return;
+ }
+ await startPromise;
+}
+
+function reciteResetSession(){
+ if(wantMic)stopReciting(true);reciteDiscovering=false;reciteLocked=false;reciteTranscriptWords=[];reciteHypothesisBuffers=[[],[]];reciteBusy=false;reciteArabicPagesCache=null;
+ document.getElementById('screenCoach').classList.remove('recite-locked');syncReciteControls();reciteSetDisplay('Ready for a new session','Starting a fresh verse-identification session…',true);beginReciteMode();
+}
+
 function setMicButton(){
+  if(reciteModeActive)syncReciteControls();
   micButton.innerHTML = wantMic ? '⏹ Stop' : 'Start Reciting 🎤';
   micButton.classList.toggle('on',wantMic);
   syncFsButtons();
@@ -8959,13 +9099,13 @@ function setMicButton(){
 async function startReciting(){
   unlockAudio();
   const _myTok = micSession;
-  if(!words.length){
+  if(!words.length && !(reciteModeActive && reciteDiscovering)){
     if(mode !== 'surah'){ await loadSurah(STORE.surah, true); }
     if(_myTok !== micSession) return;
     if(!words.length) return;
   }
-  if(!SPEECH_SUPPORTED){ if(reciteActive){reciteLastError='This browser does not provide Speech Recognition. Try a supported browser.';reciteSetStage('Speech recognition not supported',reciteLastError,'error');} addFeedback('⚠️ Browser speech recognition is not available here. Try <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> on a device with internet.', true); setStatus('Speech not supported', 'error'); return; }
-  if(!navigator.onLine){ if(reciteActive){reciteLastError='The browser speech-to-text service needs an internet connection.';reciteSetStage('Internet connection required',reciteLastError,'error');} speechServiceNotified = false; notifySpeechServiceUnreachable(); return; }
+  if(!SPEECH_SUPPORTED){ addFeedback('⚠️ Browser speech recognition is not available here. Try <b>Chrome</b>, <b>Edge</b> or <b>Safari</b> on a device with internet.', true); setStatus('Speech not supported', 'error'); return; }
+  if(!navigator.onLine){ speechServiceNotified = false; notifySpeechServiceUnreachable(); return; }
 
     if(!followOnly && mode === 'surah' && !coachTajweedReady && !coachTajweedDegraded){
       addFeedback('🎨 Tajweed annotations are still loading — ASR recitation will start now.', false, true);
@@ -8983,7 +9123,7 @@ async function startReciting(){
   try{ bumpStreak(); }catch(_){}
   resetSpeechPipeline();
   try{
-    speechRecognition = createSpeechRecognition(!!reciteActive);
+    speechRecognition = createSpeechRecognition();
     if(!speechRecognition){ addFeedback('⚠️ Could not create speech recognizer.', true); wantMic = false; releaseMicStream(); setMicButton(); return; }
     speechRecognition.maxAlternatives = followOnly ? 3 : 6;
     if(speechStarting){}
@@ -8997,20 +9137,21 @@ async function startReciting(){
   }catch(e){
     console.error('[Speech] start failed:', e);
     addFeedback('⚠️ Could not start listening: ' + (e.message || e), true);
-    if(reciteActive){reciteLastError=e.message||String(e);reciteSetStage('Could not start microphone',reciteLastError,'error');}
     wantMic = false; releaseMicStream(); stopMicDiagnostic(); setMicButton(); updateFsMicBtn(); syncFsButtons();
   }
 }
 
 function abortCoachSpeechRecognition(){
   const rec = speechRecognition;
-  // Detach callbacks before aborting so Safari cannot trigger a late onend
-  // callback that attempts to restart the microphone after Stop was pressed.
+  // In Safari/iOS stop() first lets the browser close its active speech input;
+  // abort() then guarantees pending recognition work is cancelled. All restart
+  // flags are already false before this function is called from Stop.
   speechRecognition = null;
   if(rec){
-    try{ rec.onstart = null; rec.onresult = null; rec.onerror = null; rec.onend = null; }catch(_){}
-    try{ rec.abort(); }catch(_){}
+    try{ rec.onresult = null; rec.onerror = null; }catch(_){}
     try{ rec.stop(); }catch(_){}
+    try{ rec.abort(); }catch(_){}
+    try{ rec.onstart = null; rec.onend = null; }catch(_){}
   }
   speechStarting = false;
   recRunning = false;
@@ -9120,7 +9261,11 @@ function stopEverything(silent){
   if(!silent) setStatus('Ready','idle');
 }
 function finish(){
-  if(reciteActive){reciteSetStage('Quran complete','You have reached the end of the full Quran. The microphone will stop now.','');reciteLocationEl.textContent='Quran complete';}
+  if(reciteModeActive && reciteLocked){
+    const doneSurah=surahNum;
+    if(doneSurah>=114){reciteLocked=false;finished=true;stopReciting(true);reciteSetDisplay('Quran recitation complete','You have reached the end of Surah An-Nas. Reset to begin a new session.',false);setStatus('Complete 🎉','listening','Recite mode');return;}
+    (async()=>{reciteSetDisplay('Surah '+doneSurah+' complete','Preparing the following surah…',false);stopReciting(true);try{await loadSurah(doneSurah+1,true);ptr=0;finished=false;updateCurrent();updateHUD();await startReciting();reciteSetDisplay('Surah '+(doneSurah+1),'Continuing automatically with the following surah.',false);}catch(e){reciteSetDisplay('Could not load next surah',e.message,false);}})();return;
+  }
   finished=true; wantMic=false; micPaused=false; speechFatalError=true;
   disarmSpeechKeepalive(); setMicButton(); recRunning = false; releaseWakeLock();
   clearSilenceTimer(); stopMicDiagnostic();
@@ -12531,7 +12676,7 @@ backFromJuz.addEventListener('click', () => showScreen('home'));
 backFromBookmarks.addEventListener('click', () => showScreen('home'));
 backFromAudio.addEventListener('click', () => showScreen('home'));
 if(backFromDashboard) backFromDashboard.addEventListener('click', () => showScreen('home'));
-btnBackHome.addEventListener('click', () => { if(readerFullscreen) exitReaderFullscreen(); stopEverything(true); releaseMicStream(); showScreen('home'); });
+btnBackHome.addEventListener('click', () => { if(readerFullscreen) exitReaderFullscreen(); if(reciteModeActive)closeReciteMode(); stopEverything(true); releaseMicStream(); showScreen('home'); });
 
 (function wireHomeMenu(){
   if(!homeMenuBtn || !homeMenu || !homeMenuWrap) return;
@@ -12776,9 +12921,7 @@ window.addEventListener('online', reconnectPushQuietly);
 hijriCard.addEventListener('click', () => openCalendarModal());
 micButton.addEventListener('click', async () => {
   if(wantMic){ stopReciting(); return; }
-  enterReaderFullscreen();
   await startReciting();
-  if(!wantMic) exitReaderFullscreen();
 });
 stopButton.addEventListener('click',()=>{
   if(wantMic){
@@ -12837,35 +12980,21 @@ function openCoachInfoModal(){
   bg.className = 'modal-bg';
   bg.innerHTML = '<div class="modal info-modal">' +
     '<div class="grabber"></div>' +
-    '<h2>ℹ️ Quran Recitation Coach</h2>' +
-    '<p style="color:var(--muted);font-size:.82rem;margin:0 0 14px;line-height:1.55">Choose a mode, then tap Start Reciting. Speech recognition may need internet.</p>' +
-    '<div class="feature"><h3><span class="fnum">1</span> Three recitation modes</h3><ul>' +
-      '<li>Choose <b>Follow</b>, <b>Tajweed</b> or <b>Recite</b>.</li>' +
-      '<li>Use a quiet place and pause briefly between ayahs.</li>' +
-      '<li>Hold a Quran word for 3 seconds to start from that point.</li>' +
+    '<h2>📖 Recitation Coach</h2>' +
+    '<p style="color:var(--muted);font-size:.82rem;margin:0 0 12px;line-height:1.5">Choose how you want to practise.</p>' +
+    '<div class="feature"><h3><span class="fnum">1</span> 👂 Follow</h3><ul>' +
+      '<li>Follows your recitation word by word.</li>' +
+      '<li>Highlights your place without marking mistakes.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">2</span> 👂 Follow</h3><ul>' +
-      '<li>Highlights each word as you recite, helping you keep your place and practise memorisation.</li>' +
-      '<li>Words are not marked as mistakes in this mode.</li>' +
+    '<div class="feature"><h3><span class="fnum">2</span> ✨ Tajweed</h3><ul>' +
+      '<li>Highlights possible mistakes and available Tajweed checks.</li>' +
+      '<li><b>Practice guidance only</b> — not certified. A qualified teacher remains the authority.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">3</span> 🎵 Tajweed</h3><ul>' +
-      '<li>Highlights possible pronunciation and Tajweed-rule errors while you recite.</li>' +
-      '<li style="color:var(--warn);font-weight:600;margin-top:8px">Practice guidance only — not certified or authoritative. Check your recitation with a qualified teacher.</li>' +
+    '<div class="feature"><h3><span class="fnum">3</span> 📖 Recite</h3><ul>' +
+      '<li>Begin from any verse. Recite mode finds your starting place, then follows continuously.</li>' +
+      '<li>Download the Quran text once on this device. Speech recognition may require internet.</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">4</span> ✨ Recite</h3><ul>' +
-      '<li>Start at any verse. Recite finds your place in its own downloaded Quran text, then follows along.</li>' +
-      '<li>Download the Quran text once. Speech recognition may still need internet.</li>' +
-    '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">5</span> 🙈 Hide text &amp; Reveal text</h3><ul>' +
-      '<li><b>Hide text</b> (available in Follow mode) hides the whole mushaf so you can recite from memory. Words become visible as you recite them.</li>' +
-      '<li>While hidden mode is active, a small <b>Reveal text</b> tab appears inside the fullscreen toolbar (alongside ⏸ ▶ ⏹).</li>' +
-    '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">6</span> Progress</h3><ul>' +
-      '<li>Whichever mode you are in, the coach automatically remembers the <b>last surah, ayah and word</b> you reached.</li>' +
-      '<li>Tap <b>Progress</b> on the Home screen, then choose <b>Follow</b> or <b>Tajweed</b>.</li>' +
-      '<li>Progress is stored only on your device.</li>' +
-    '</ul></div>' +
-    '<div class="footer-note">All learning progress stays on your device.</div>' +
+    '<div class="footer-note">Hold a Quran word for 3 seconds to start from that point. Progress is saved on this device.</div>' +
     '<div class="btn-group"><button class="primary" id="coachInfoClose">Got it</button></div></div>';
   document.body.appendChild(bg);
   const close = () => bg.remove();
@@ -13834,494 +13963,6 @@ function showTextShareModal(text){
   showScreen(_openDash ? 'dashboard' : 'home');
   if(_openDash){ try{ history.replaceState(null, '', location.pathname + location.search); }catch(_){} }
 })();
-
-/* ═════════════════════ RECITE FULL-QURAN MODE ═════════════════════
-   Dedicated IndexedDB corpus. Discovery is local-only; one ASR session
-   is handed directly to the existing Follow engine after identification.
-*/
-const modeReciteBtn = document.getElementById('modeReciteBtn');
-const reciteDashboard = document.getElementById('reciteDashboard');
-const reciteDbBadge = document.getElementById('reciteDbBadge');
-const reciteStateDot = document.getElementById('reciteStateDot');
-const reciteStage = document.getElementById('reciteStage');
-const reciteStageHint = document.getElementById('reciteStageHint');
-const reciteTranscriptEl = document.getElementById('reciteTranscript');
-const reciteLocationEl = document.getElementById('reciteLocation');
-const recitePositionEl = document.getElementById('recitePosition');
-const reciteDownloadBtn = document.getElementById('reciteDownloadBtn');
-const reciteStartBtn = document.getElementById('reciteStartBtn');
-const reciteStopBtn = document.getElementById('reciteStopBtn');
-const reciteResetBtn = document.getElementById('reciteResetBtn');
-const reciteDownloadWrap = document.getElementById('reciteDownloadWrap');
-const reciteDownloadBar = document.getElementById('reciteDownloadBar');
-const reciteDownloadProgress = document.getElementById('reciteDownloadProgress');
-
-const RECITE_DB_NAME = 'recite-coach-full-quran-v1';
-const RECITE_DB_VERSION = 1;
-const RECITE_DB_STORE = 'pages';
-const RECITE_TOTAL_PAGES = 604;
-const RECITE_API = 'https://api.quran.com/api/v4';
-let reciteDbPromise = null;
-let reciteDbConnection = null;
-let reciteActive = false;
-let reciteDiscovering = false;
-let reciteLocked = false;
-let recitePagesCache = null;
-let reciteAyahsCache = null;
-let reciteExactNgrams = null;
-let recitePhonNgrams = null;
-let reciteDiscoveryTokens = [];
-let reciteLastInterim = '';
-let reciteLastError = '';
-let reciteSessionGeneration = 0;
-let reciteAsrStarted = false;
-let recitePreviousSurah = 1;
-let reciteInterimState = new Map();
-
-function reciteSetStage(label, hint, state){
-  if(reciteStage) reciteStage.textContent = label || '';
-  if(reciteStageHint) reciteStageHint.textContent = hint || '';
-  if(reciteStateDot) reciteStateDot.className = 'recite-state-dot' + (state==='live'?' is-live':state==='error'?' is-error':'');
-}
-function reciteSetTranscript(value){
-  if(!reciteTranscriptEl) return;
-  const clean = String(value||'').trim();
-  reciteTranscriptEl.textContent = clean || (reciteDiscovering ? 'Listening for Arabic words…' : 'No transcription received yet.');
-}
-function reciteSyncControls(){
-  if(!reciteActive) return;
-  const live = !!(wantMic && reciteAsrStarted);
-  if(reciteStartBtn) reciteStartBtn.hidden = !!wantMic;
-  if(reciteStopBtn) reciteStopBtn.disabled = !wantMic;
-  if(reciteResetBtn) reciteResetBtn.disabled = !recitePagesCache;
-  if(reciteDownloadBtn) reciteDownloadBtn.hidden = !!recitePagesCache;
-  if(reciteStateDot) reciteStateDot.classList.toggle('is-live', live);
-  if(!wantMic && reciteLastError && reciteStage) reciteSetStage('Recognition stopped',reciteLastError,'error');
-}
-function reciteDbOpen(){
-  if(reciteDbConnection && reciteDbConnection.objectStoreNames.contains(RECITE_DB_STORE)) return Promise.resolve(reciteDbConnection);
-  if(reciteDbPromise) return reciteDbPromise;
-  reciteDbPromise = new Promise((resolve,reject)=>{
-    let req;
-    try{ req = indexedDB.open(RECITE_DB_NAME, RECITE_DB_VERSION); }
-    catch(e){ reciteDbPromise=null; reject(e); return; }
-    req.onupgradeneeded=()=>{
-      const d=req.result;
-      if(!d.objectStoreNames.contains(RECITE_DB_STORE)) d.createObjectStore(RECITE_DB_STORE,{keyPath:'id'});
-    };
-    req.onsuccess=()=>{
-      const d=req.result; reciteDbConnection=d;
-      d.onversionchange=()=>{ try{d.close();}catch(_){} if(reciteDbConnection===d){reciteDbConnection=null;reciteDbPromise=null;} };
-      d.onclose=()=>{if(reciteDbConnection===d){reciteDbConnection=null;reciteDbPromise=null;}};
-      resolve(d);
-    };
-    req.onerror=()=>{const e=req.error||new Error('Could not open Recite Quran storage.');reciteDbConnection=null;reciteDbPromise=null;reject(e);};
-    req.onblocked=()=>{reciteDbConnection=null;reciteDbPromise=null;reject(new Error('Recite Quran storage is busy. Close another app tab and try again.'));};
-  });
-  return reciteDbPromise;
-}
-async function reciteDbGetAll(){
-  const d=await reciteDbOpen();
-  return new Promise((resolve,reject)=>{
-    let tx;
-    try{tx=d.transaction(RECITE_DB_STORE,'readonly');}
-    catch(e){reciteDbConnection=null;reciteDbPromise=null;reject(e);return;}
-    const req=tx.objectStore(RECITE_DB_STORE).getAll();
-    req.onsuccess=()=>resolve(req.result||[]);
-    req.onerror=()=>reject(req.error||new Error('Could not read Recite Quran pages.'));
-    tx.onabort=()=>reject(tx.error||new Error('Recite Quran read was interrupted.'));
-  });
-}
-async function reciteDbPutMany(rows){
-  const d=await reciteDbOpen();
-  return new Promise((resolve,reject)=>{
-    let tx;
-    try{tx=d.transaction(RECITE_DB_STORE,'readwrite');}
-    catch(e){reciteDbConnection=null;reciteDbPromise=null;reject(e);return;}
-    const store=tx.objectStore(RECITE_DB_STORE);
-    rows.forEach(row=>store.put(row));
-    tx.oncomplete=resolve;
-    tx.onerror=()=>reject(tx.error||new Error('Could not save Recite Quran pages.'));
-    tx.onabort=()=>reject(tx.error||new Error('Saving Recite Quran pages was interrupted.'));
-  });
-}
-function reciteValidatePages(rows){
-  const pages=new Map();
-  (rows||[]).forEach(r=>{
-    const p=Number(r.page);
-    if(Number.isInteger(p)&&p>=1&&p<=604&&Array.isArray(r.verses)) pages.set(p,r);
-  });
-  if(pages.size!==604) return {complete:false,pages:pages.size,verses:0,rows:Array.from(pages.values())};
-  const keys=new Set();
-  for(let p=1;p<=604;p++){
-    const row=pages.get(p);
-    if(!row||row.id!=='page:'+p||!row.verses.length) return {complete:false,pages:pages.size,verses:keys.size,rows:Array.from(pages.values())};
-    for(const v of row.verses){
-      if(!/^\d{1,3}:\d{1,3}$/.test(String(v.key||''))||typeof v.arabic!=='string'||!v.arabic.trim()) return {complete:false,pages:pages.size,verses:keys.size,rows:Array.from(pages.values())};
-      keys.add(v.key);
-    }
-  }
-  return {complete:keys.size===6236,pages:pages.size,verses:keys.size,rows:Array.from(pages.values()).sort((a,b)=>a.page-b.page)};
-}
-async function reciteGetReadyCorpus(){
-  if(recitePagesCache&&reciteAyahsCache) return {complete:true,pages:604,verses:reciteAyahsCache.length,rows:recitePagesCache,ayahs:reciteAyahsCache};
-  const rows=await reciteDbGetAll();
-  const check=reciteValidatePages(rows);
-  if(!check.complete) return check;
-  const verseMap=new Map();
-  check.rows.forEach(row=>row.verses.forEach(v=>{if(!verseMap.has(v.key))verseMap.set(v.key,v);}));
-  const sorted=Array.from(verseMap.values()).sort((a,b)=>{
-    const aa=a.key.split(':').map(Number),bb=b.key.split(':').map(Number);
-    return aa[0]-bb[0]||aa[1]-bb[1];
-  });
-  const ayahs=sorted.map(v=>{
-    const parts=v.key.split(':').map(Number);
-    return {text:v.arabic,surah:{number:parts[0]},numberInSurah:parts[1],page:v.page};
-  });
-  recitePagesCache=check.rows;reciteAyahsCache=ayahs;
-  return {...check,ayahs};
-}
-async function reciteFetchPage(page){
-  const url=RECITE_API+'/verses/by_page/'+page+'?fields=text_indopak&per_page=300';
-  let lastError=null;
-  for(let attempt=0;attempt<4;attempt++){
-    try{
-      const response=await fetch(url,{cache:'no-store'});
-      if(!response.ok) throw new Error('Quran text download returned HTTP '+response.status+' for page '+page+'.');
-      const json=await response.json();
-      if(!Array.isArray(json.verses)||!json.verses.length) throw new Error('No Quran verses were returned for page '+page+'.');
-      const verses=json.verses.map(v=>({key:String(v.verse_key||''),arabic:String(v.text_indopak||''),page:Number(v.page_number)||page}));
-      if(verses.some(v=>!v.key||!v.arabic.trim())) throw new Error('Page '+page+' contains incomplete Arabic text.');
-      return {id:'page:'+page,page,verses,complete:true};
-    }catch(e){lastError=e;if(attempt<3)await new Promise(r=>setTimeout(r,500*Math.pow(2,attempt)));}
-  }
-  throw lastError||new Error('Could not download Quran page '+page+'.');
-}
-async function reciteDownloadOwnQuran(){
-  if(!navigator.onLine) throw new Error('Connect to the internet to download Recite’s Quran text. Once saved, Quran searching is local.');
-  reciteDownloadBtn.disabled=true;reciteDownloadWrap.hidden=false;
-  const oldRows=await reciteDbGetAll();
-  const existing=new Map(oldRows.map(r=>[Number(r.page),r]));
-  const missing=[];
-  for(let p=1;p<=604;p++){
-    const r=existing.get(p);
-    if(!r||!Array.isArray(r.verses)||!r.verses.length||r.verses.some(v=>!v.key||!v.arabic)) missing.push(p);
-  }
-  let done=604-missing.length;
-  reciteDownloadProgress.textContent='Checking saved pages… '+done+'/604';
-  for(let offset=0;offset<missing.length;offset+=18){
-    const batch=missing.slice(offset,offset+18),result=new Array(batch.length);
-    let cursor=0;
-    const worker=async()=>{while(true){const i=cursor++;if(i>=batch.length)return;result[i]=await reciteFetchPage(batch[i]);}};
-    await Promise.all(Array.from({length:Math.min(6,batch.length)},worker));
-    await reciteDbPutMany(result);
-    done+=batch.length;
-    reciteDownloadBar.style.width=(done/604*100).toFixed(1)+'%';
-    reciteDownloadProgress.textContent='Downloading Recite Quran text · '+done+'/604 pages';
-  }
-  recitePagesCache=null;reciteAyahsCache=null;
-  const corpus=await reciteGetReadyCorpus();
-  if(!corpus.complete) throw new Error('The downloaded Quran text did not pass the full 604-page integrity check. Retry the download.');
-  const reciteStoredBytes=new TextEncoder().encode(JSON.stringify(corpus.rows)).length;
-  reciteDbBadge.textContent='Quran saved · '+corpus.verses.toLocaleString()+' verses · '+(reciteStoredBytes/1048576).toFixed(2)+' MB';
-  reciteDownloadProgress.textContent='Complete · 604 pages saved in Recite’s own offline database.';
-  reciteDownloadBar.style.width='100%';
-  reciteDownloadBtn.hidden=true;
-  reciteStartBtn.hidden=false;
-  reciteSetStage('Ready','Tap Start Reciting to begin.','');
-  reciteSetTranscript('Ready for any verse.');
-  reciteRenderFullQuran(corpus.ayahs);
-}
-function reciteBuildSearchIndex(){
-  const exact=new Map(),phon=new Map();
-  const add=(map,key,index)=>{if(!key)return;let a=map.get(key);if(!a){a=[];map.set(key,a);}a.push(index);};
-  for(let i=0;i<words.length;i++){
-    if(i+2<words.length)add(exact,[words[i].norm,words[i+1].norm,words[i+2].norm].join(' '),i);
-    if(i+3<words.length)add(exact,[words[i].norm,words[i+1].norm,words[i+2].norm,words[i+3].norm].join(' '),i);
-    if(i+4<words.length)add(exact,[words[i].norm,words[i+1].norm,words[i+2].norm,words[i+3].norm,words[i+4].norm].join(' '),i);
-    const p=phonLooseArCached(words[i].raw);
-    words[i]._recitePhon=p;
-    if(i+2<words.length){
-      const p3=[p,phonLooseArCached(words[i+1].raw),phonLooseArCached(words[i+2].raw)].join(' ');
-      if(p3.replace(/\s/g,''))add(phon,p3,i);
-    }
-  }
-  reciteExactNgrams=exact;recitePhonNgrams=phon;
-}
-function reciteRenderFullQuran(ayahs){
-  if(!Array.isArray(ayahs)||!ayahs.length)throw new Error('The downloaded Quran text is empty.');
-  mode='surah';followOnly=true;surahNum=1;
-  applyMutexUI();
-  renderVerses(ayahs,null);
-  reciteBuildSearchIndex();
-  reciteLocationEl.textContent='Waiting for a starting verse';
-  recitePositionEl.textContent=words.length.toLocaleString()+' searchable words · one continuous Quran sequence';
-}
-function reciteFindStartingPoint(tokens){
-  const clean=tokens.map(normArCached).filter(Boolean);
-  for(let n=Math.min(5,clean.length);n>=3;n--){
-    for(let start=0;start+n<=clean.length;start++){
-      const key=clean.slice(start,start+n).join(' ');
-      const candidates=reciteExactNgrams&&reciteExactNgrams.get(key);
-      if(candidates&&candidates.length===1)return {index:candidates[0],transcriptStart:start,length:n};
-    }
-  }
-  if(clean.length>=3&&recitePhonNgrams){
-    for(let start=0;start+3<=clean.length;start++){
-      const pkey=tokens.slice(start,start+3).map(t=>phonLooseArCached(t)).join(' ');
-      const candidates=recitePhonNgrams.get(pkey);
-      if(candidates&&candidates.length===1)return {index:candidates[0],transcriptStart:start,length:3,phonetic:true};
-    }
-  }
-  return null;
-}
-function reciteGetVerseLabel(w){
-  if(!w)return 'Waiting for a starting verse';
-  const sn=Number(w.surah)||1, an=Number(w.ayah)||0;
-  const arabicName=(typeof SURAH_NAMES_AR!=='undefined'&&SURAH_NAMES_AR[sn-1])?SURAH_NAMES_AR[sn-1]:'';
-  const label='Surah '+sn+(arabicName?' · '+arabicName:'')+' · '+(an===0?'Opening Bismillah':'Ayah '+an);
-  return label;
-}
-function reciteUpdateLocation(){
-  if(!reciteActive||!reciteLocked)return;
-  const w=words[ptr];
-  if(!w){reciteLocationEl.textContent='Quran complete';recitePositionEl.textContent='You have reached the end of the Quran.';return;}
-  reciteLocationEl.textContent=reciteGetVerseLabel(w);
-  recitePositionEl.textContent='Word '+(ptr+1).toLocaleString()+' of '+words.length.toLocaleString()+' · Follow is locked to this recitation';
-  surahNum=Number(w.surah)||surahNum;
-  setStatus('Following','listening','Surah '+surahNum+' · Ayah '+(Number(w.ayah)||'Bismillah'));
-  reciteSyncControls();
-}
-async function reciteProcessDiscovery(snap){
-  if(!reciteActive||!reciteDiscovering||!snap)return;
-  let interimText='';
-  let appended=false;
-  const append=(tokens)=>{
-    const valid=(tokens||[]).filter(t=>normArCached(t));
-    if(valid.length){reciteDiscoveryTokens.push(...valid);appended=true;}
-    if(reciteDiscoveryTokens.length>48)reciteDiscoveryTokens=reciteDiscoveryTokens.slice(-48);
-  };
-  for(const result of snap.results||[]){
-    const alternatives=result.alternatives||[];
-    if(!alternatives.length)continue;
-    const best=alternatives.slice().sort((a,b)=>(Number(b.confidence)||0)-(Number(a.confidence)||0))[0];
-    const transcript=String(best.transcript||'').trim();
-    if(!transcript)continue;
-    const tokens=transcript.split(/\s+/).filter(Boolean);
-    const resultId=Number(result.index)||0;
-    const state=reciteInterimState.get(resultId)||{previous:[],committed:0};
-    if(result.isFinal){
-      // Commit only the tail not already accepted from stable interim prefixes.
-      append(tokens.slice(Math.min(state.committed,tokens.length)));
-      reciteInterimState.delete(resultId);
-    }else{
-      interimText=transcript;
-      let stable=0;
-      const limit=Math.min(state.previous.length,tokens.length);
-      while(stable<limit&&normArCached(state.previous[stable])===normArCached(tokens[stable]))stable++;
-      if(stable>state.committed)append(tokens.slice(state.committed,stable));
-      state.previous=tokens;
-      state.committed=Math.max(state.committed,stable);
-      reciteInterimState.set(resultId,state);
-    }
-  }
-  if(interimText){
-    reciteLastInterim=interimText;
-    reciteSetTranscript((reciteDiscoveryTokens.join(' ')+' '+interimText).trim());
-  }else if(appended){
-    reciteSetTranscript(reciteDiscoveryTokens.join(' '));
-  }
-  if(appended){
-    reciteSetStage('Searching downloaded Quran','Comparing stable recognised Arabic words with Recite’s local Quran text.','');
-    const match=reciteFindStartingPoint(reciteDiscoveryTokens);
-    if(match){
-      const generation=reciteSessionGeneration;
-      reciteDiscovering=false;reciteLocked=true;
-      reciteSetStage('Verse identified','The starting point is locked. Recite will not search for another verse during this session.','live');
-      setStatus('Following','listening',reciteGetVerseLabel(words[match.index]));
-      reciteSetTranscript(reciteDiscoveryTokens.join(' '));
-      ptr=match.index;
-      recReset();pendingHeard.length=0;interimProgress.clear();interimPrev.clear();
-      // Carry interim words already replayed into Follow's de-duplication cursor.
-      // If this match came from a final result, mark that result index consumed;
-      // if it came from interim speech, only its stable prefix is considered consumed.
-      let highestFinalIndex=-1;
-      for(const result of snap.results||[]){
-        const idx=Number(result.index)||0;
-        if(result.isFinal){highestFinalIndex=Math.max(highestFinalIndex,idx);continue;}
-        const st=reciteInterimState.get(idx);
-        if(st&&st.committed>0)interimProgress.set(idx,st.committed);
-      }
-      lastSpeechResultIndex=highestFinalIndex;
-      updateCurrent();reciteUpdateLocation();scheduleHUD();
-      addFeedback('🔎 <b>'+escapeHtml(reciteGetVerseLabel(words[ptr]))+'</b> — starting position identified in the downloaded Quran.',false,true);
-      const replay=reciteDiscoveryTokens.slice(match.transcriptStart);
-      if(replay.length&&generation===reciteSessionGeneration){
-        recPush(replay);
-        let used=await grade(recTokens,recCursor);
-        recCursor=Math.min(recCursor+used,recTokens.length);
-        if(recCursor>=recTokens.length){recTokens.length=0;recCursor=0;}
-        reciteUpdateLocation();scheduleHUD();
-      }
-      reciteSyncControls();
-      return;
-    }
-    reciteSetStage('Listening for a clear match','Keep reciting naturally. Recite needs at least three consecutive recognised Quran words to identify a starting point.','live');
-  }
-}
-function reciteResetDiscovery(){
-  reciteSessionGeneration++;
-  reciteDiscovering=true;reciteLocked=false;reciteDiscoveryTokens=[];reciteLastInterim='';reciteLastError='';reciteAsrStarted=false;reciteInterimState.clear();
-  recReset();pendingHeard.length=0;interimProgress.clear();interimPrev.clear();lastSpeechResultIndex=-1;
-  resetProgress(true);
-  reciteSetTranscript('Listening for Arabic words…');
-  reciteLocationEl.textContent='Finding your starting verse';
-  recitePositionEl.textContent='Recite any passage. Once identified, the pointer will lock to it.';
-  reciteSetStage('Listening for your starting verse','Recite at least three consecutive words from any Quran verse.','live');
-}
-function reciteSyncFromMic(){
-  if(!reciteActive)return;
-  if(wantMic){
-    reciteSetStage(reciteDiscovering?'Listening for your starting verse':reciteLocked?'Following your recitation':'Listening','Microphone recognition session is active.','live');
-  }else if(reciteLastError){
-    reciteSetStage('Recognition stopped',reciteLastError,'error');
-  }
-  reciteSyncControls();
-}
-async function reciteOpenMode(){
-  if(reciteActive)return;
-  if(wantMic)stopReciting(true);
-  if(!followOnly)setRecitationMode('follow');
-  recitePreviousSurah=Math.max(1,Math.min(114,Number(surahNum)||1));
-  reciteActive=true;reciteDiscovering=false;reciteLocked=false;reciteSessionGeneration++;
-  screenCoach.classList.add('recite-active');
-  reciteDashboard.hidden=false;
-  if(modeReciteBtn){modeReciteBtn.classList.add('active');modeReciteBtn.setAttribute('aria-pressed','true');}
-  [modeFollowBtn,modeTajweedBtn].forEach(b=>{if(b){b.classList.remove('active');b.setAttribute('aria-pressed','false');}});
-  reciteSetStage('Checking Quran text','Checking this device…','');
-  reciteDbBadge.textContent='Checking local library…';
-  reciteDownloadBtn.hidden=true;reciteStartBtn.hidden=true;reciteDownloadWrap.hidden=true;
-  try{
-    const corpus=await reciteGetReadyCorpus();
-    if(!corpus.complete){
-      reciteDbBadge.textContent='Download required';
-      reciteSetStage('Download required','Recite needs its own Quran text download.','');
-      reciteDownloadBtn.hidden=false;
-      reciteDownloadProgress.textContent='About 8–12 MB · saved separately for Recite.';
-      reciteDownloadWrap.hidden=false;
-      reciteDownloadBar.style.width='0%';
-      reciteSetTranscript('Download Quran text to begin.');
-      return;
-    }
-    const reciteStoredBytes=new TextEncoder().encode(JSON.stringify(corpus.rows)).length;
-    reciteDbBadge.textContent='Quran saved · '+corpus.verses.toLocaleString()+' verses · '+(reciteStoredBytes/1048576).toFixed(2)+' MB';
-    reciteRenderFullQuran(corpus.ayahs);
-    reciteResetDiscovery();
-    reciteStartBtn.hidden=false;
-    reciteSetStage('Ready','Tap Start Reciting to begin.','');
-    reciteSetTranscript('Ready for any verse.');
-    if(reciteStartBtn)reciteStartBtn.hidden=true;
-  }catch(e){
-    reciteLastError=e.message||String(e);
-    reciteDbBadge.textContent='Storage error';
-    reciteSetStage('Could not access Recite Quran text',reciteLastError,'error');
-    reciteDownloadBtn.hidden=false;
-    reciteSetTranscript('The local Quran library could not be opened.');
-  }
-  reciteSyncControls();
-}
-function reciteExitMode(reloadSurah){
-  if(!reciteActive)return;
-  reciteActive=false;reciteDiscovering=false;reciteLocked=false;reciteSessionGeneration++;
-  try{if(wantMic)stopReciting(true);}catch(_){}
-  screenCoach.classList.remove('recite-active');
-  if(modeReciteBtn){modeReciteBtn.classList.remove('active');modeReciteBtn.setAttribute('aria-pressed','false');}
-  if(reloadSurah!==false){
-    const n=Math.max(1,Math.min(114,Number(recitePreviousSurah)||1));
-    loadSurah(n,true);
-  }
-}
-if(modeReciteBtn)modeReciteBtn.addEventListener('click',()=>reciteOpenMode());
-if(reciteDownloadBtn)reciteDownloadBtn.addEventListener('click',async()=>{
-  reciteDownloadBtn.disabled=true;
-  try{await reciteDownloadOwnQuran();}
-  catch(e){reciteSetStage('Download incomplete',e.message||String(e),'error');reciteDownloadProgress.textContent='Download paused. Your saved pages are kept; tap Download again to continue.';}
-  finally{reciteDownloadBtn.disabled=false;reciteSyncControls();}
-});
-/* Reuse the coach's existing gold controls in Recite; no duplicate controls or separate screen. */
-const reciteGoldMic=document.getElementById('btnMic');
-const reciteGoldStop=document.getElementById('btnStop');
-const reciteGoldReset=document.getElementById('btnReset');
-async function reciteStartFromGoldControl(){
-  if(!reciteActive)return;
-  if(!recitePagesCache){
-    try{const c=await reciteGetReadyCorpus();if(!c.complete)throw new Error('Download the Quran text first.');reciteRenderFullQuran(c.ayahs);}
-    catch(e){reciteSetStage('Download required',e.message,'error');reciteDownloadBtn.hidden=false;return;}
-  }
-  if(!words.length)reciteRenderFullQuran(reciteAyahsCache);
-  if(wantMic){stopReciting(true);reciteSetStage('Paused','Tap Start Reciting to continue.','');return;}
-  reciteResetDiscovery();
-  await startReciting();
-}
-if(reciteGoldMic)reciteGoldMic.addEventListener('click',e=>{if(!reciteActive)return;e.preventDefault();e.stopImmediatePropagation();reciteStartFromGoldControl();},true);
-if(reciteGoldStop)reciteGoldStop.addEventListener('click',e=>{if(!reciteActive)return;e.preventDefault();e.stopImmediatePropagation();stopReciting(true);reciteLastError='';reciteSetStage('Stopped','Tap Start Reciting to begin again.','');reciteSyncControls();},true);
-if(reciteGoldReset)reciteGoldReset.addEventListener('click',async e=>{if(!reciteActive)return;e.preventDefault();e.stopImmediatePropagation();if(wantMic)stopReciting(true);reciteResetDiscovery();reciteSetTranscript('Ready for any verse.');reciteSetStage('Ready','Starting a new search…','');await reciteStartFromGoldControl();},true);
-/* Keep the existing Start/Stop controls in sync if fullscreen controls invoke them. */
-const reciteOriginalContextLabel=contextLabel;
-contextLabel=function(){return reciteActive?'Full Quran · Recite mode':reciteOriginalContextLabel();};
-const reciteOriginalSetMicButton=setMicButton;
-setMicButton=function(){reciteOriginalSetMicButton();reciteSyncControls();};
-const reciteOriginalStopReciting=stopReciting;
-stopReciting=function(silent){
-  reciteOriginalStopReciting(silent);
-  if(reciteActive){
-    reciteAsrStarted=false;
-    if(!wantMic && !finished && !reciteLastError){
-      reciteSetStage('Stopped','The microphone and speech recognition have stopped. Tap Start listening to continue or Reset to find a new verse.','');
-      setStatus('Stopped','idle','Tap Start listening to continue');
-    }
-    reciteSyncControls();
-  }
-};
-const reciteOriginalFinish=finish;
-finish=function(){
-  reciteOriginalFinish();
-  if(reciteActive){
-    reciteAsrStarted=false;
-    reciteSetStage('Quran complete','You have reached the end of the full Quran. Listening has stopped.','');
-    reciteLocationEl.textContent='Quran complete';
-    recitePositionEl.textContent='All 114 surahs have been completed.';
-    setStatus('Quran complete','idle','Recite session finished');
-    reciteSyncControls();
-  }
-};
-const reciteOriginalAdvancePast=advancePast;
-advancePast=function(n){reciteOriginalAdvancePast(n);if(reciteActive&&reciteLocked)reciteUpdateLocation();};
-const reciteOriginalSetRecitationMode=setRecitationMode;
-setRecitationMode=function(name){
-  if(reciteActive)reciteExitMode(true);
-  return reciteOriginalSetRecitationMode(name);
-};
-/* Returning from the background starts Recite fresh, with no stale listening state. */
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden && reciteActive){
-    try{if(wantMic)stopReciting(true);}catch(_){}
-    reciteResetDiscovery();
-    reciteSetTranscript('Ready for any verse.');
-    reciteSetStage('Ready','Tap Start Reciting when you return.','');
-    reciteSyncControls();
-  }
-});
-/* Observe app navigation so leaving the Coach also shuts down Recite. */
-const reciteCoachObserver=new MutationObserver(()=>{
-  if(reciteActive&&screenCoach.hidden)reciteExitMode(true);
-});
-reciteCoachObserver.observe(screenCoach,{attributes:true,attributeFilter:['hidden']});
-/* Warm the separate local library in the background; no network Quran search. */
-let reciteWarmPromise=reciteGetReadyCorpus().catch(()=>null);
-
-/* End Recite full-Quran mode. */
-
 </script><audio playsinline="" webkit-playsinline="" preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==" style="display: none;"></audio><audio playsinline="" webkit-playsinline="" preload="auto" style="display: none;"></audio>
 <script>
 (function () {
@@ -14425,6 +14066,7 @@ async function getAll(prefix){const d=await db();return new Promise((resolve,rej
 const $=id=>document.getElementById(id), progress=$('qcQuranDlProgress');
 function formatBytes(bytes){if(!bytes)return '0 B';const units=['B','KB','MB','GB'];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return (i===0?String(Math.round(n)):n.toFixed(n>=10?1:2))+' '+units[i];}
 function storedBytes(rows){const enc=new TextEncoder();return rows.reduce((sum,row)=>sum+enc.encode(JSON.stringify(row)).length,0);}
+window.ReciteQuranStore={openDownload:open,async getArabicPages(){const pages=await getAll('ar:');const complete=pages.length===604&&pages.every(row=>row.complete===true&&Array.isArray(row.verses)&&row.verses.length>0&&row.verses.every(v=>v.key&&v.arabic));return {pages,count:pages.length,bytes:storedBytes(pages),complete};},get estimatedMb(){return 'about 9–12';}};
 function setStatus(id,rows){const count=rows.length,bytes=storedBytes(rows);if(!count){$(id).textContent='Not downloaded · 0 B';return;}$(id).textContent=(count===604?'✓ Saved':'Partial · '+count+'/604 pages')+' · '+formatBytes(bytes)+' stored';}
 async function refresh(){try{setStatus('qcDlArabicStatus',await getAll('ar:'));setStatus('qcDlEnglishStatus',await getAll('en:'));setStatus('qcDlTurkishStatus',await getAll('tr:'));}catch(_){}}
 function open(){modal.classList.add('open');modal.querySelector('input').focus();refresh();}
