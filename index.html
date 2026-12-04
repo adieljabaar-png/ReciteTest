@@ -2921,6 +2921,43 @@ body.light-mode .share-arabic{color:#1a2233;}
 @media(prefers-reduced-motion:reduce){#screenCoach.recite-active.recite-fullscreen .recite-fs-controls{transition:none}}
 </style>
 
+
+<style id="recite-final-blank-status-layout">
+/* Recite screen: blank Quran canvas; only Coach start control and compact status before recognition. */
+#screenCoach.recite-active>header,
+#screenCoach.recite-active>#support,
+#screenCoach.recite-active .panel,
+#screenCoach.recite-active .hud,
+#screenCoach.recite-active .barwrap,
+#screenCoach.recite-active .mistakes-panel,
+#screenCoach.recite-active .legend,
+#screenCoach.recite-active .feedback,
+#screenCoach.recite-active #surahNavRow,
+#screenCoach.recite-active #progressSection,
+#screenCoach.recite-active #tajweedNotice,
+#screenCoach.recite-active .toggles,
+#screenCoach.recite-active #reciteDashboard {display:none!important}
+#screenCoach.recite-active #statusbar{display:flex!important;position:relative!important;top:auto!important;left:auto!important;transform:none!important;margin:8px auto!important;width:max-content!important;max-width:calc(100% - 24px)!important;min-height:30px!important;padding:5px 12px!important;font-size:12px!important}
+#screenCoach.recite-active #statusHint{display:none!important}
+#screenCoach.recite-active #pageEl{display:none!important;visibility:hidden!important}
+#screenCoach.recite-active .recite-controls{display:flex!important;justify-content:center!important;margin:8px auto!important}
+#screenCoach.recite-active:not(.recite-fullscreen) #btnMic{display:inline-flex!important}
+#screenCoach.recite-active:not(.recite-fullscreen) #btnStop,
+#screenCoach.recite-active:not(.recite-fullscreen) #btnReset{display:none!important}
+#screenCoach.recite-active.recite-fullscreen{position:fixed!important;inset:0!important;z-index:2147483000!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;overflow:hidden!important;margin:0!important;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)!important;background:var(--bg,#0b1019)!important;border-radius:0!important}
+#screenCoach.recite-active.recite-fullscreen #statusbar{position:fixed!important;top:calc(env(safe-area-inset-top) + 10px)!important;left:50%!important;transform:translateX(-50%)!important;margin:0!important;z-index:2147483001!important}
+#screenCoach.recite-active.recite-fullscreen .recite-controls{display:none!important}
+#screenCoach.recite-active.recite-fullscreen #pageEl{display:none!important;visibility:hidden!important;position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:calc(env(safe-area-inset-top) + 60px) 12px 20px!important;overflow:auto!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl{display:block!important;visibility:visible!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .ayah{display:none!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .ayah:not(.recite-hidden-ayah){display:block!important}
+#screenCoach.recite-active.recite-fullscreen.recite-identified #pageEl .recite-hidden-ayah{display:none!important}
+#screenCoach.recite-active.recite-fullscreen .recite-fs-controls{display:flex!important;position:fixed!important;bottom:calc(env(safe-area-inset-bottom) + 18px)!important;left:50%!important;top:auto!important;z-index:2147483002!important;opacity:0;pointer-events:none;transform:translateX(-50%) translateY(8px);transition:opacity .25s ease,transform .25s ease}
+#screenCoach.recite-active.recite-fullscreen .recite-fs-controls.visible{opacity:1!important;pointer-events:auto!important;transform:translateX(-50%) translateY(0)!important}
+#screenCoach.recite-active:not(.recite-fullscreen) .recite-fs-controls{display:none!important}
+@media(prefers-reduced-motion:reduce){#screenCoach.recite-active.recite-fullscreen .recite-fs-controls{transition:none}}
+</style>
+
 </head>
 <body class="page-dark tajweed-full">
 <script>
