@@ -2759,6 +2759,12 @@ body.light-mode .share-arabic{color:#1a2233;}
     .app{max-width:1200px}
   }
 </style>
+<style id="qc-history-style">
+.history-session{border:1px solid rgba(79,140,255,.28);background:rgba(79,140,255,.055);border-radius:14px;padding:13px 14px;margin:10px 0}
+.history-tabs{display:grid;grid-template-columns:1fr 1.45fr 1fr;gap:6px;margin:12px 0}.history-tab{border:1px solid var(--line,rgba(120,140,180,.28));background:rgba(120,140,180,.08);color:var(--text);border-radius:11px;padding:9px 6px;font:600 .78rem/1.25 inherit;min-width:0}.history-tab.active{background:rgba(79,140,255,.2);border-color:rgba(79,140,255,.65);color:var(--text)}
+.history-session h3{margin:0 0 6px;font-size:1rem}.history-session p{margin:4px 0;color:var(--muted);font-size:.86rem;line-height:1.5}.history-session .history-tag{display:inline-block;border-radius:99px;padding:3px 8px;background:rgba(79,140,255,.16);font-size:.72rem;font-weight:700;margin-bottom:6px}
+.history-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.history-actions button{flex:1;min-width:120px}
+</style>
 
 <style id="qc-quran-download-style">
 #qcQuranDownloadModal{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:16px}#qcQuranDownloadModal.open{display:flex}.qc-dl-card{width:min(100%,440px);max-height:90dvh;overflow:auto;background:var(--panel,#101827);color:var(--text,#fff);border:1px solid var(--border,#344056);border-radius:18px;padding:18px;box-shadow:0 18px 70px #0008}.qc-dl-card h3{margin:0 0 8px;font-size:1.1rem}.qc-dl-card p{font-size:.88rem;color:var(--muted,#aab4c4);line-height:1.45}.qc-dl-option{display:flex;align-items:center;gap:10px;padding:12px 8px;border-bottom:1px solid var(--border,#344056);font-size:.95rem}.qc-dl-option input{width:20px;height:20px;accent-color:#e9b92e}.qc-dl-option{flex-wrap:wrap}.qc-dl-option .qc-dl-status{display:block;flex:0 0 100%;margin-left:30px;font-size:.8rem;line-height:1.35;color:#50c878;text-align:left;overflow-wrap:anywhere}.qc-dl-actions{display:flex;gap:8px;margin-top:14px}.qc-dl-actions button{flex:1;border:0;border-radius:10px;padding:12px;font-weight:700}.qc-dl-start{background:#f5c542;color:#111}.qc-dl-close{background:var(--border,#344056);color:var(--text,#fff)}#qcQuranDlProgress{font-size:.85rem;margin-top:10px;min-height:1.2em}.qc-dl-launch{border:1px solid #c9a32f;background:transparent;color:inherit;border-radius:.65rem;padding:.55rem .75rem;font-weight:700;white-space:nowrap}.qc-dl-launch.done{border-color:#36a96c;color:#55cf8a}
@@ -3170,8 +3176,8 @@ body.light-mode .share-arabic{color:#1a2233;}
     <div class="progress-section" id="progressSection">
     <button class="progress-trigger" id="progressTrigger" type="button" aria-expanded="false" aria-haspopup="menu">
   <span class="pt-text">
-    <strong>Progress</strong>
-    <small style="display:none;">Resume</small>
+    <strong>History</strong>
+    <small style="display:none;">Review sessions</small>
   </span>
   <span class="pt-chev">▾</span>
 </button>
@@ -9046,6 +9052,7 @@ function addFeedback(html,bad,soft,good){
   while(feedbackEl.children.length>24) feedbackEl.lastChild.remove();
 }
 function updateCurrent(){
+  historyUpdateActive();
   if(lastCurrentEl) lastCurrentEl.classList.remove('current');
   if(viewerOpen && viewerMode === 'audio'){ lastCurrentEl = null; return; }
   if(ptr>=words.length){
@@ -9338,6 +9345,7 @@ async function startReciting(){
     if(speechStarting){}
     else { try{ speechStarting = true; speechRecognition.start(); }catch(e){ speechStarting = false; if(!e || e.name !== 'InvalidStateError') throw e; } }
     recRunning = true; lastResultAt = performance.now(); sessionHadResult = false;
+    historyStartSession();
     armSpeechKeepalive();
     setStatus('Listening', 'listening', contextLabel());
     addFeedback('🎧 Listening — recite from anywhere in the page or surah.');
@@ -9369,6 +9377,7 @@ function stopReciting(silent){
   if(reciteMode && !reciteLocked) reciteReset();
 
   if(wantMic && !suppressProgressSave) saveProgressNow();
+  historyFinishSession();
 
   // Set the shutdown flags FIRST. Every asynchronous restart path checks these.
   wantMic = false;
@@ -9469,6 +9478,7 @@ function stopEverything(silent){
   if(!silent) setStatus('Ready','idle');
 }
 function finish(){
+  historyFinishSession();
   finished=true; wantMic=false; micPaused=false; speechFatalError=true;
   disarmSpeechKeepalive(); setMicButton(); recRunning = false; releaseWakeLock();
   clearSilenceTimer(); stopMicDiagnostic();
@@ -9600,6 +9610,7 @@ if(fsRevealBtn){
   fsRevealBtn.addEventListener('click', (e) => {
     e.preventDefault(); e.stopPropagation();
     revealAllText = !revealAllText;
+    if(revealAllText) historyRecordReveal();
     document.body.classList.toggle('reveal-all-text', revealAllText);
     syncRevealButtons();
     if(navigator.vibrate) navigator.vibrate(12);
@@ -9613,6 +9624,36 @@ function syncFsButtons(){
   syncRevealButtons();
 }
 
+let coachHistory = [];
+let activeCoachHistory = null;
+const COACH_HISTORY_KEY = 'qc.coach.history.v1';
+function historyLoad(){ try{ const v=JSON.parse(localStorage.getItem(COACH_HISTORY_KEY)||'[]'); coachHistory=Array.isArray(v)?v:[]; }catch(_){ coachHistory=[]; } }
+historyLoad();
+function historyVerseAt(index){ const w=words[index]; return w ? {surah:Number(w.surah||surahNum||1), ayah:Number(w.ayah||w.verse||1)} : null; }
+function historyStartSession(){
+  if(reciteMode || !words.length) return;
+  const v=historyVerseAt(Math.min(Math.max(ptr,0),words.length-1)); if(!v) return;
+  if(activeCoachHistory) historyFinishSession();
+  activeCoachHistory={id:Date.now()+'-'+Math.random().toString(36).slice(2,7),mode:followOnly?((chkHideText&&chkHideText.checked)?'FollowHidden':'Follow'):'Tajweed',startedAt:Date.now(),endedAt:null,start:v,end:v,revealed:[],mistakesAtStart:mistakes.length,errorsAtStart:errors,progressStart:Math.round((ptr/Math.max(words.length,1))*100),startIndex:ptr,wordsTotal:words.length};
+}
+function historyUpdateActive(){ if(!activeCoachHistory || reciteMode) return; const v=historyVerseAt(Math.min(Math.max(ptr,0),Math.max(words.length-1,0))); if(v) activeCoachHistory.end=v; }
+function historyRecordReveal(){
+  // A reveal is attributable to hidden-text Follow only while Hide text is currently enabled.
+  if(!activeCoachHistory || activeCoachHistory.mode!=='FollowHidden' || !chkHideText || !chkHideText.checked || !hideText) return;
+  const v=historyVerseAt(Math.min(Math.max(ptr,0),Math.max(words.length-1,0))); if(!v) return;
+  if(!activeCoachHistory.revealed.some(x=>x.surah===v.surah&&x.ayah===v.ayah)) activeCoachHistory.revealed.push(v);
+}
+function historyFinishSession(){
+  if(!activeCoachHistory) return;
+  historyUpdateActive(); const h=activeCoachHistory; activeCoachHistory=null; h.endedAt=Date.now();
+  h.mistakes=Math.max(0,mistakes.length-(h.mistakesAtStart||0));
+  h.errors=Math.max(0,errors-(h.errorsAtStart||0));
+  h.checkedWords=Math.max(0,Math.min(h.wordsTotal||words.length,ptr-(typeof h.startIndex==='number'?h.startIndex:ptr)));
+  h.accuracy=h.mode==='Tajweed'?Math.max(0,Math.min(100,Math.round(((h.checkedWords-h.errors)/Math.max(1,h.checkedWords))*100))):null;
+  h.progressEnd=Math.round((ptr/Math.max(words.length,1))*100);
+  coachHistory.unshift(h); coachHistory=coachHistory.slice(0,300);
+  try{localStorage.setItem(COACH_HISTORY_KEY,JSON.stringify(coachHistory));}catch(_){}
+}
 let suppressProgressSave = false;
 let _saveProgressTimer = null;
 function progressKey(modeKey){ return 'qc.progress.' + modeKey; }
@@ -12960,11 +13001,54 @@ function openCopyrightModal(){
   document.addEventListener('click', (e) => { if(textTranslationMenu.hidden) return; if(textTranslationDropdown.contains(e.target)) return; closeTextTranslationMenu(); });
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !textTranslationMenu.hidden){ closeTextTranslationMenu(); } });
 })();
+function historyDateTime(ts){ try{return new Date(ts).toLocaleString([], {year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}catch(_){return String(ts||'');} }
+function historyAyah(v){ return v ? ('Surah '+v.surah+':'+v.ayah) : '—'; }
+function historyModeLabel(mode){ return mode==='FollowHidden'?'Follow with hidden text':mode==='Follow'?'Follow':'Tajweed'; }
+function historyRowsHtml(filterMode){
+  const entries=activeCoachHistory?[{...activeCoachHistory,endedAt:null},...coachHistory]:coachHistory;
+  const filtered=entries.filter(h=>h.mode===(filterMode||'Follow'));
+  if(!filtered.length) return '<div class="feature"><p>No '+escapeHtml(historyModeLabel(filterMode||'Follow'))+' sessions have been recorded yet. Complete a session in this mode and it will appear here.</p></div>';
+  return filtered.map((h,i)=>{
+    const span=(h.start&&h.end&&h.start.surah===h.end.surah)?('Surah '+h.start.surah+' · ayahs '+h.start.ayah+'–'+h.end.ayah):('From '+historyAyah(h.start)+' to '+historyAyah(h.end));
+    const revealed=(h.mode==='FollowHidden'&&(h.revealed||[]).length)?'<p><b>Text revealed on:</b> '+h.revealed.map(historyAyah).join(', ')+'</p>':'';
+    const stats=h.mode==='Tajweed'?('<p><b>Accuracy:</b> '+(h.accuracy==null?'—':h.accuracy+'%')+' · <b>Mistakes:</b> '+(h.mistakes||h.errors||0)+' · <b>Progress:</b> '+(h.progressStart||0)+'% → '+(h.progressEnd||0)+'%</p>'):'<p><b>Last ayah reached:</b> '+historyAyah(h.end)+'</p>';
+    return '<div class="history-session"><span class="history-tag">'+historyModeLabel(h.mode)+'</span><h3>Session '+(filtered.length-i)+'</h3><p><b>Date:</b> '+escapeHtml(historyDateTime(h.startedAt))+(h.endedAt?' · <b>Ended:</b> '+escapeHtml(historyDateTime(h.endedAt)):' · In progress')+'</p><p><b>Passage:</b> '+escapeHtml(span)+'</p>'+stats+revealed+'</div>';
+  }).join('');
+}
+function openCoachHistory(){
+  historyLoad();
+  const bg=document.createElement('div'); bg.className='modal-bg';
+  let selectedHistoryMode='Follow';
+  bg.innerHTML='<div class="modal info-modal"><div class="grabber"></div><h2>🕘 History</h2><p style="color:var(--muted);font-size:.84rem;line-height:1.55;margin:0 0 12px">Review dated practice sessions by mode. Follow records sessions without Hide text; Follow with hidden text appears only when Hide text was enabled. Tajweed records accuracy, mistakes and progress. Recite sessions are not included.</p><div class="history-tabs" role="tablist" aria-label="History mode"><button type="button" class="history-tab active" data-history-mode="Follow" role="tab" aria-selected="true">Follow</button><button type="button" class="history-tab" data-history-mode="FollowHidden" role="tab" aria-selected="false">Follow with hidden text</button><button type="button" class="history-tab" data-history-mode="Tajweed" role="tab" aria-selected="false">Tajweed</button></div><div class="history-actions"><button class="primary" id="historyPdf">Save as PDF</button><button class="ghost" id="historyClose">Close</button></div><div id="historyRows">'+historyRowsHtml(selectedHistoryMode)+'</div><div class="history-actions"><button class="ghost" id="historyReset">reset history?</button></div><div class="footer-note">History is stored on this device. Save or print the report as PDF only.</div></div>';
+  document.body.appendChild(bg); const close=()=>bg.remove(); bg.querySelector('#historyClose').addEventListener('click',close); bg.addEventListener('click',e=>{if(e.target===bg)close();});
+  bg.querySelectorAll('[data-history-mode]').forEach(tab=>tab.addEventListener('click',()=>{ selectedHistoryMode=tab.dataset.historyMode; bg.querySelectorAll('[data-history-mode]').forEach(t=>{const on=t===tab;t.classList.toggle('active',on);t.setAttribute('aria-selected',on?'true':'false');}); const rows=bg.querySelector('#historyRows'); if(rows) rows.innerHTML=historyRowsHtml(selectedHistoryMode); }));
+  bg.querySelector('#historyPdf').addEventListener('click',()=>exportCoachHistoryPdf());
+  bg.querySelector('#historyReset').addEventListener('click',()=>{
+    if(!window.confirm('Reset all recitation history on this device? This cannot be undone.')) return;
+    coachHistory=[]; activeCoachHistory=null;
+    try{localStorage.removeItem(COACH_HISTORY_KEY);}catch(_){}
+    const rows=bg.querySelector('#historyRows'); if(rows) rows.innerHTML=historyRowsHtml(selectedHistoryMode);
+    showToast('History reset.');
+  });
+}
+function exportCoachHistoryPdf(){
+  historyLoad();
+  const exportEntries=activeCoachHistory?[{...activeCoachHistory,endedAt:null},...coachHistory]:coachHistory;
+  const safe=(v)=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));
+  const rows=exportEntries.map(h=>{
+    const span=h.start&&h.end&&h.start.surah===h.end.surah?'Surah '+h.start.surah+' · ayahs '+h.start.ayah+'–'+h.end.ayah:'From '+historyAyah(h.start)+' to '+historyAyah(h.end);
+    return '<article><h2>'+safe(historyModeLabel(h.mode))+'</h2><p><b>Date/time:</b> '+safe(historyDateTime(h.startedAt))+(h.endedAt?' — '+safe(historyDateTime(h.endedAt)):' (in progress)')+'</p><p><b>Passage:</b> '+safe(span)+'</p>'+(h.mode==='Tajweed'?'<p><b>Accuracy:</b> '+safe(h.accuracy==null?'—':h.accuracy+'%')+' · <b>Mistakes:</b> '+safe(h.mistakes||h.errors||0)+' · <b>Progress:</b> '+safe(h.progressStart||0)+'% → '+safe(h.progressEnd||0)+'%</p>':'<p><b>Last ayah reached:</b> '+safe(historyAyah(h.end))+'</p>')+(h.mode==='FollowHidden'&&(h.revealed||[]).length?'<p><b>Ayahs revealed:</b> '+safe(h.revealed.map(historyAyah).join(', '))+'</p>':'')+'</article>';
+  }).join('');
+  const w=window.open('','_blank');
+  if(!w){showToast('Allow pop-ups to open the PDF print view.');return;}
+  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style></head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script></body></html>'); w.document.close();
+}
+
 (function wireProgressMenu(){
   if(!progressTrigger || !progressMenu) return;
   const closeMenu = () => { progressMenu.hidden = true; progressSection.classList.remove('open'); progressTrigger.setAttribute('aria-expanded', 'false'); };
   const openMenu = () => { refreshProgressMenu(); progressMenu.hidden = false; progressSection.classList.add('open'); progressTrigger.setAttribute('aria-expanded', 'true'); };
-  progressTrigger.addEventListener('click', (e) => { e.stopPropagation(); if(progressMenu.hidden) openMenu(); else closeMenu(); });
+  progressTrigger.addEventListener('click', (e) => { e.stopPropagation(); openCoachHistory(); });
   document.addEventListener('click', (e) => { if(progressMenu.hidden) return; if(progressSection.contains(e.target)) return; closeMenu(); });
   document.addEventListener('keydown', (e) => { if(e.key === 'Escape' && !progressMenu.hidden) closeMenu(); });
   progressFollow.addEventListener('click', () => { closeMenu(); resumeRecitationSession('follow'); });
@@ -13218,10 +13302,11 @@ function openCoachInfoModal(){
       '<li><b>Hide text</b> (available in Follow mode) hides the whole mushaf so you can recite from memory. Words become visible as you recite them.</li>' +
       '<li>While hidden mode is active, a small <b>Reveal text</b> tab appears inside the fullscreen toolbar (alongside ⏸ ▶ ⏹).</li>' +
     '</ul></div>' +
-    '<div class="feature"><h3><span class="fnum">6</span> Progress — Follow &amp; Tajweed memory</h3><ul>' +
-      '<li>Whichever mode you are in, the coach automatically remembers the <b>last surah, ayah and word</b> you reached.</li>' +
-      '<li>Tap <b>Progress</b> on the Home screen, then choose <b>Follow</b> or <b>Tajweed</b>.</li>' +
-      '<li>Progress is stored only on your device.</li>' +
+    '<div class="feature"><h3><span class="fnum">6</span> 🕘 History and saved progress</h3><ul>' +
+      '<li>Tap <b>History</b> in the Coach controls and choose one of its three tabs—<b>Follow</b>, <b>Follow with hidden text</b>, or <b>Tajweed</b>—to review dated sessions. Recite mode is not recorded.</li>' +
+      '<li><b>Follow with hidden text:</b> records the Surah and ayah range recited without revealing the text, plus the last ayah reached. If you tap <b>Reveal text</b>, History marks the specific ayah whose text was revealed.</li>' +
+      '<li><b>Tajweed:</b> records the Surah and ayah range, accuracy, mistakes and progress for each session.</li>' +
+      '<li>Use <b>Save as PDF</b> in History to save a PDF report, or tap <b>reset history?</b> at the bottom to clear the saved log. History and resume progress remain on this device.</li>' +
     '</ul></div>' +
     '<div class="footer-note">All learning progress stays on your device.</div>' +
     '<div class="btn-group"><button class="primary" id="coachInfoClose">Got it</button></div></div>';
@@ -13247,11 +13332,12 @@ function openInfoModal(){
       '<li><b>Reading progress:</b> continue from your saved place and use the available jump and navigation controls.</li>' +
     '</ul></div>' +
     '<div class="feature"><h3><span class="fnum">2</span> 🎙️ Recitation coach — three modes</h3><ul>' +
-      '<li><b>Follow:</b> live word-by-word highlighting as you recite.</li>' +
+      '<li><b>Follow:</b> live word-by-word highlighting as you recite. History records the Surah, ayah range, last ayah reached, and date/time when Hide text is not ticked.</li>' +
       '<li><b>Tajweed:</b> recitation feedback and available Tajweed rule checks.</li>' +
       '<li><b>Recite:</b> begin reciting without first choosing a surah; the identified Quran passage appears during the session.</li>' +
-      '<li><b>Hide text / Reveal text:</b> practise from memory and reveal text during supported practice.</li>' +
-      '<li><b>Progress and History:</b> resume saved progress and review recorded practice history from the coach controls.</li>' +
+      '<li><b>Hide text / Reveal text:</b> practise from memory. When Hide text is ticked, the session is filed under <b>Follow with hidden text</b>; any ayah revealed is marked in that session.</li>' +
+      '<li><b>History:</b> review each Follow and Tajweed session with its date and time. Follow records the Surah and ayah range practised with hidden text, the last ayah reached, and any ayah revealed using the Reveal control. Tajweed records the passage, accuracy, mistakes and progress report.</li>' +
+      '<li><b>PDF export:</b> save your History report as a PDF from the History tab; use <b>reset history?</b> at the bottom of the list to clear saved logs.</li>' +
       '<li><b>Word details:</b> tap a coloured word for its Tajweed rule information when available.</li>' +
     '</ul></div>' +
     '<div class="feature"><h3><span class="fnum">3</span> ▶️ Quran audio</h3><ul>' +
