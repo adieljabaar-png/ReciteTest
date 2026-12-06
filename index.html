@@ -32,10 +32,6 @@
 .word-search-results .word-result .word-translation{display:block!important;position:static!important;width:100%!important;height:auto!important;margin:0!important;padding-top:.5rem!important;border-top:1px solid var(--border,#2a3446);font:400 .95rem/1.55 system-ui,-apple-system,sans-serif!important;direction:ltr!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important}
 .word-search-results .word-result-more{display:block!important;position:static!important;width:100%!important;min-height:44px!important;margin:.25rem 0!important;box-sizing:border-box!important}
 
-
-.tafsir-index-action{display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap}.tafsir-index-action span{font-size:.82rem;opacity:.72}
-.tafsir-modal{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}.tafsir-modal[hidden]{display:none!important}.tafsir-dialog{width:min(760px,100%);max-height:min(88dvh,900px);overflow:auto;background:var(--card-bg,#fff);color:var(--text,#111);border:1px solid var(--border,rgba(128,128,128,.3));border-radius:18px;padding:16px;box-shadow:0 18px 60px #0005}.tafsir-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.tafsir-head h2{margin:0;font-size:1.2rem}.tafsir-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.tafsir-controls label{display:flex;flex-direction:column;gap:5px;font-size:.84rem}.tafsir-controls input,.tafsir-controls select{min-width:0;width:100%;padding:10px;border:1px solid #8887;border-radius:9px;background:transparent;color:inherit}.tafsir-controls label:nth-child(3),.tafsir-controls button{grid-column:1/-1}.tafsir-status{font-size:.9rem;opacity:.8;margin:10px 0}.tafsir-text{line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem}.tafsir-source{font-size:.75rem;opacity:.65;margin-top:16px;border-top:1px solid #8884;padding-top:10px}.tafsir-selected{outline:2px solid #4f8cff;outline-offset:2px;border-radius:4px}
-@media(min-width:560px){.tafsir-controls{grid-template-columns:1fr 1fr 2fr auto;align-items:end}.tafsir-controls label:nth-child(3),.tafsir-controls button{grid-column:auto}}
 </style><style>
 @font-face {
   font-family: "Optimistic";
@@ -3027,7 +3023,6 @@ body.light-mode .share-arabic{color:#1a2233;}
       <button type="button" class="continue-btn" disabled="">Resume</button>
     </div>
   </div>
-  <div class="tafsir-index-action"><button type="button" class="back-pill" data-open-tafsir>📖 Tafseer of an Ayah</button><span>Choose any Surah and ayah</span></div>
   <div class="surah-list" id="surahIndexList"><div class="loading">Loading…</div></div>
 </div>
 <div class="app screen" id="screenJuzIndex" hidden="">
@@ -3068,22 +3063,7 @@ body.light-mode .share-arabic{color:#1a2233;}
       <button type="button" class="continue-btn" disabled="">Resume</button>
     </div>
   </div>
-  <div class="tafsir-index-action"><button type="button" class="back-pill" data-open-tafsir>📖 Tafseer of an Ayah</button><span>Choose any Surah and ayah</span></div>
   <div class="surah-list" id="juzIndexList"><button type="button" class="surah-row"><span class="num">1</span><span class="meta"><span class="en">Alif Lam Meem</span><span class="sub">Page 1 · Juz 1 / 30</span></span><span class="ar">الجزء ١</span></button><button type="button" class="surah-row"><span class="num">2</span><span class="meta"><span class="en">Sayaqul</span><span class="sub">Page 22 · Juz 2 / 30</span></span><span class="ar">الجزء ٢</span></button><button type="button" class="surah-row"><span class="num">3</span><span class="meta"><span class="en">Tilkal Rusul</span><span class="sub">Page 42 · Juz 3 / 30</span></span><span class="ar">الجزء ٣</span></button><button type="button" class="surah-row"><span class="num">4</span><span class="meta"><span class="en">Lan Tanaloo</span><span class="sub">Page 62 · Juz 4 / 30</span></span><span class="ar">الجزء ٤</span></button><button type="button" class="surah-row"><span class="num">5</span><span class="meta"><span class="en">Wal Muhsanat</span><span class="sub">Page 82 · Juz 5 / 30</span></span><span class="ar">الجزء ٥</span></button><button type="button" class="surah-row"><span class="num">6</span><span class="meta"><span class="en">La Yuhibbullah</span><span class="sub">Page 102 · Juz 6 / 30</span></span><span class="ar">الجزء ٦</span></button><button type="button" class="surah-row"><span class="num">7</span><span class="meta"><span class="en">Wa Iza Samiu</span><span class="sub">Page 122 · Juz 7 / 30</span></span><span class="ar">الجزء ٧</span></button><button type="button" class="surah-row"><span class="num">8</span><span class="meta"><span class="en">Wa Lau Annana</span><span class="sub">Page 142 · Juz 8 / 30</span></span><span class="ar">الجزء ٨</span></button><button type="button" class="surah-row"><span class="num">9</span><span class="meta"><span class="en">Qalal Malaou</span><span class="sub">Page 162 · Juz 9 / 30</span></span><span class="ar">الجزء ٩</span></button><button type="button" class="surah-row"><span class="num">10</span><span class="meta"><span class="en">Wa A'lamu</span><span class="sub">Page 182 · Juz 10 / 30</span></span><span class="ar">الجزء ١٠</span></button><button type="button" class="surah-row"><span class="num">11</span><span class="meta"><span class="en">Yatazeroon</span><span class="sub">Page 202 · Juz 11 / 30</span></span><span class="ar">الجزء ١١</span></button><button type="button" class="surah-row"><span class="num">12</span><span class="meta"><span class="en">Wa Mamin Da'abat</span><span class="sub">Page 222 · Juz 12 / 30</span></span><span class="ar">الجزء ١٢</span></button><button type="button" class="surah-row"><span class="num">13</span><span class="meta"><span class="en">Wa Ma Ubarri'u</span><span class="sub">Page 242 · Juz 13 / 30</span></span><span class="ar">الجزء ١٣</span></button><button type="button" class="surah-row"><span class="num">14</span><span class="meta"><span class="en">Rubama</span><span class="sub">Page 262 · Juz 14 / 30</span></span><span class="ar">الجزء ١٤</span></button><button type="button" class="surah-row"><span class="num">15</span><span class="meta"><span class="en">Subhanallazi</span><span class="sub">Page 282 · Juz 15 / 30</span></span><span class="ar">الجزء ١٥</span></button><button type="button" class="surah-row"><span class="num">16</span><span class="meta"><span class="en">Qal Alam</span><span class="sub">Page 302 · Juz 16 / 30</span></span><span class="ar">الجزء ١٦</span></button><button type="button" class="surah-row"><span class="num">17</span><span class="meta"><span class="en">Aqtarabo</span><span class="sub">Page 322 · Juz 17 / 30</span></span><span class="ar">الجزء ١٧</span></button><button type="button" class="surah-row"><span class="num">18</span><span class="meta"><span class="en">Qad Aflaha</span><span class="sub">Page 342 · Juz 18 / 30</span></span><span class="ar">الجزء ١٨</span></button><button type="button" class="surah-row"><span class="num">19</span><span class="meta"><span class="en">Wa Qalallazina</span><span class="sub">Page 362 · Juz 19 / 30</span></span><span class="ar">الجزء ١٩</span></button><button type="button" class="surah-row"><span class="num">20</span><span class="meta"><span class="en">A'man Khalaq</span><span class="sub">Page 382 · Juz 20 / 30</span></span><span class="ar">الجزء ٢٠</span></button><button type="button" class="surah-row"><span class="num">21</span><span class="meta"><span class="en">Utlu Ma Oohiya</span><span class="sub">Page 402 · Juz 21 / 30</span></span><span class="ar">الجزء ٢١</span></button><button type="button" class="surah-row"><span class="num">22</span><span class="meta"><span class="en">Wa Manyaqnut</span><span class="sub">Page 422 · Juz 22 / 30</span></span><span class="ar">الجزء ٢٢</span></button><button type="button" class="surah-row"><span class="num">23</span><span class="meta"><span class="en">Wa Mali</span><span class="sub">Page 442 · Juz 23 / 30</span></span><span class="ar">الجزء ٢٣</span></button><button type="button" class="surah-row"><span class="num">24</span><span class="meta"><span class="en">Faman Azlam</span><span class="sub">Page 462 · Juz 24 / 30</span></span><span class="ar">الجزء ٢٤</span></button><button type="button" class="surah-row"><span class="num">25</span><span class="meta"><span class="en">Elahe Yuraddo</span><span class="sub">Page 482 · Juz 25 / 30</span></span><span class="ar">الجزء ٢٥</span></button><button type="button" class="surah-row"><span class="num">26</span><span class="meta"><span class="en">Ha Meem</span><span class="sub">Page 502 · Juz 26 / 30</span></span><span class="ar">الجزء ٢٦</span></button><button type="button" class="surah-row"><span class="num">27</span><span class="meta"><span class="en">Qala Fama Khatbukum</span><span class="sub">Page 522 · Juz 27 / 30</span></span><span class="ar">الجزء ٢٧</span></button><button type="button" class="surah-row"><span class="num">28</span><span class="meta"><span class="en">Qad Sami Allah</span><span class="sub">Page 542 · Juz 28 / 30</span></span><span class="ar">الجزء ٢٨</span></button><button type="button" class="surah-row"><span class="num">29</span><span class="meta"><span class="en">Tabarakallazi</span><span class="sub">Page 562 · Juz 29 / 30</span></span><span class="ar">الجزء ٢٩</span></button><button type="button" class="surah-row"><span class="num">30</span><span class="meta"><span class="en">Amma Yatasa'aloon</span><span class="sub">Page 582 · Juz 30 / 30</span></span><span class="ar">الجزء ٣٠</span></button></div>
-</div>
-<div class="tafsir-modal" id="tafsirModal" hidden role="dialog" aria-modal="true" aria-labelledby="tafsirHeading">
-  <div class="tafsir-dialog">
-    <div class="tafsir-head"><h2 id="tafsirHeading">Tafseer</h2><button type="button" id="tafsirClose" class="back-pill" aria-label="Close Tafseer">Close</button></div>
-    <div class="tafsir-controls">
-      <label>Surah <input id="tafsirSurah" type="number" min="1" max="114" value="1" inputmode="numeric"></label>
-      <label>Ayah <input id="tafsirAyah" type="number" min="1" max="286" value="1" inputmode="numeric"></label>
-      <label>Edition <select id="tafsirEdition"><option value="en-al-jalalayn">English — Al-Jalalayn</option><option value="en-tafisr-ibn-kathir">English — Ibn Kathir</option><option value="tr-tafsir-ibn-kathir">Türkçe — Ibn Kathir</option><option value="ar-tafsir-ibn-kathir">العربية — Ibn Kathir</option></select></label>
-      <button type="button" id="tafsirLoad" class="back-pill">Show Tafseer</button>
-    </div>
-    <div id="tafsirStatus" class="tafsir-status" aria-live="polite">Select an ayah to load its Tafseer.</div>
-    <article id="tafsirText" class="tafsir-text" dir="auto"></article>
-    <div class="tafsir-source">Tafseer text is provided by the Tafsir API collection. Availability varies by edition and ayah.</div>
-  </div>
 </div>
 <div class="app screen" id="screenBookmarks" hidden="">
   <div class="sub-header">
@@ -3365,7 +3345,6 @@ body.light-mode .share-arabic{color:#1a2233;}
         <input type="range" class="qv-vol-slider" id="qvVolSlider" min="0" max="1" step="0.01" value="1" aria-label="Volume">
       </div>
       <button class="qv-btn qv-translate" id="qvTranslate" aria-label="Show English translation" title="English translation">EN</button>
-      <button class="qv-btn" id="qvTafsir" type="button" aria-label="Open Tafseer" title="Tafseer">📖</button>
       <button class="qv-btn qv-page-nav" id="qvNextPage" aria-label="Next page">›</button>
       <button class="qv-btn" id="qvSurahBtn" aria-label="Surah picker">📖</button>
     </div>
@@ -13062,7 +13041,39 @@ function exportCoachHistoryPdf(){
   }).join('');
   const w=window.open('','_blank');
   if(!w){showToast('Allow pop-ups to open the PDF print view.');return;}
-  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style></head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script></body></html>'); w.document.close();
+  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style></head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script><style>
+.tafseer-settings{margin:10px 12px;padding:12px;border:1px solid var(--border,rgba(130,150,190,.28));border-radius:14px;background:var(--card,rgba(120,140,180,.07));display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:14px}.tafseer-settings .tafseer-enable{grid-column:1/-1;display:flex;align-items:center;gap:9px}.tafseer-settings label{display:grid;gap:5px;color:var(--muted,inherit)}.tafseer-settings select{min-width:0;width:100%;padding:8px;border-radius:9px;background:var(--bg,#101827);color:inherit;border:1px solid var(--border,rgba(130,150,190,.3))}.tafseer-inline{display:block;width:100%;box-sizing:border-box;margin:8px 0 3px;padding:10px 12px;border-inline-start:3px solid #c9a227;border-radius:8px;background:rgba(201,162,39,.09);font:500 .82rem/1.65 system-ui,sans-serif;text-align:start;white-space:normal;direction:auto;color:inherit}.tafseer-inline[aria-busy="true"]{opacity:.7}
+</style>
+<script>
+(function(){
+'use strict';
+const KEY='qc.tafseer.settings.v1', CACHE='qc.tafseer.cache.v1';
+const editions={en:{'en-tafsir-ibn-kathir':'English — Ibn Kathir','en-tafsir-maarif-ul-quran':'English — Maarif-ul-Quran'},tr:{'tr-tafsir-ibn-kathir':'Türkçe — Ibn Kathir'},ar:{'ar-tafsir-ibn-kathir':'العربية — Ibn Kathir'}};
+let settings={enabled:false,language:'en',edition:'en-tafsir-ibn-kathir'};
+try{settings=Object.assign(settings,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){}
+let cache={};try{cache=JSON.parse(localStorage.getItem(CACHE)||'{}');}catch(_){}
+function saveSettings(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(_){}}
+function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(cache));}catch(_){}}
+function buildSettings(){
+ const panel=document.createElement('section');panel.className='tafseer-settings';panel.setAttribute('aria-label','Tafseer settings');
+ const toggle=document.createElement('label');toggle.className='tafseer-enable';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!settings.enabled;cb.addEventListener('change',()=>{settings.enabled=cb.checked;saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove());});toggle.append(cb,document.createTextNode('Enable Tafseer (tap an ayah to show its Tafseer below it)'));panel.append(toggle);
+ const langLabel=document.createElement('label');langLabel.append(document.createTextNode('Tafseer language'));const lang=document.createElement('select');[['en','English'],['tr','Turkish'],['ar','Arabic']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;lang.append(o)});lang.value=settings.language;langLabel.append(lang);
+ const edLabel=document.createElement('label');edLabel.append(document.createTextNode('Tafseer edition'));const ed=document.createElement('select');
+ function refill(){ed.replaceChildren();Object.entries(editions[settings.language]||{}).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ed.append(o)});if(!ed.options.length){const o=document.createElement('option');o.value='';o.textContent='No editions available';ed.append(o)}if(!editions[settings.language][settings.edition])settings.edition=ed.options[0].value;ed.value=settings.edition;}
+ lang.addEventListener('change',()=>{settings.language=lang.value;refill();saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove())});ed.addEventListener('change',()=>{settings.edition=ed.value;saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove())});edLabel.append(ed);panel.append(langLabel,edLabel);refill();return panel;
+}
+function addPanels(){['surahIndexList','juzIndexList'].forEach(id=>{const list=document.getElementById(id);if(list&&!list.parentElement.querySelector('.tafseer-settings'))list.parentElement.insertBefore(buildSettings(),list);});}
+async function loadForAyah(ayah){const surah=Number(ayah.dataset.surah),n=Number(ayah.dataset.ayah);if(!surah||!n)return;const box=document.createElement('div');box.className='tafseer-inline';box.setAttribute('aria-live','polite');box.setAttribute('aria-busy','true');box.textContent='Loading Tafseer…';const prior=ayah.querySelector('.tafseer-inline');if(prior){prior.remove();return;}ayah.append(box);const k=settings.edition+'/'+surah+'/'+n;
+ try{let data=cache[k];if(!data){const url='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/'+encodeURIComponent(settings.edition)+'/'+surah+'/'+n+'.json';const res=await fetch(url,{headers:{Accept:'application/json'}});if(!res.ok)throw Error(res.status===404?'No Tafseer is available for this ayah in the selected edition.':'Tafseer service returned '+res.status+'.');data=await res.json();cache[k]=data;const keys=Object.keys(cache);if(keys.length>350)keys.slice(0,keys.length-350).forEach(x=>delete cache[x]);saveCache();}const text=typeof data.text==='string'?data.text:(data.tafsir&&data.tafsir.text)||(data.data&&data.data.text)||'';box.removeAttribute('aria-busy');box.textContent=text||'No Tafseer text is available for this ayah.';
+ }catch(e){box.removeAttribute('aria-busy');box.textContent=(e&&e.message)||'Could not load Tafseer. Check your connection.';}
+ }
+ document.addEventListener('click',e=>{const ayah=e.target.closest&&e.target.closest('.qv-slot .ayah');if(!ayah||!settings.enabled)return;if(e.target.closest('button,a,input,select'))return;e.preventDefault();e.stopPropagation();loadForAyah(ayah);},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addPanels);else addPanels();
+ const mo=new MutationObserver(addPanels);mo.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+
+</body></html>'); w.document.close();
 }
 
 (function wireProgressMenu(){
@@ -14468,47 +14479,37 @@ document.addEventListener('click',e=>{const clear=e.target.closest('.word-search
 document.querySelectorAll('.word-search').forEach(box=>{const b=document.createElement('button');b.type='button';b.className='qc-dl-launch';b.textContent='⬇ Download Quran';box.appendChild(b);});
 refresh();
 })();
+</script>
 
-/* Tafseer feature: lazy-load one selected ayah; never alters audio or Quran rendering. */
-(function initTafsirFeature(){
-  const modal=document.getElementById('tafsirModal'); if(!modal) return;
-  const surahEl=document.getElementById('tafsirSurah'), ayahEl=document.getElementById('tafsirAyah'), editionEl=document.getElementById('tafsirEdition');
-  const statusEl=document.getElementById('tafsirStatus'), textEl=document.getElementById('tafsirText');
-  let selectedKey='1:1', requestNo=0;
-  const cache=new Map();
-  function open(key){
-    if(key && /^\d{1,3}:\d{1,3}$/.test(key)){selectedKey=key;const [s,a]=key.split(':');surahEl.value=s;ayahEl.value=a;}
-    modal.hidden=false; document.body.classList.add('tafsir-open'); load();
-  }
-  function close(){modal.hidden=true;document.body.classList.remove('tafsir-open');}
-  async function load(){
-    const surah=Number(surahEl.value),ayah=Number(ayahEl.value),edition=editionEl.value;
-    if(!Number.isInteger(surah)||surah<1||surah>114||!Number.isInteger(ayah)||ayah<1||ayah>286){statusEl.textContent='Enter a valid Surah (1–114) and ayah number.';textEl.textContent='';return;}
-    const key=surah+':'+ayah, cacheKey=edition+'/'+key, seq=++requestNo; selectedKey=key;
-    statusEl.textContent='Loading Tafseer…';textEl.textContent='';
-    try{
-      let data=cache.get(cacheKey);
-      if(!data){const url='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/'+encodeURIComponent(edition)+'/'+surah+'/'+ayah+'.json';const res=await fetch(url,{headers:{Accept:'application/json'}});if(!res.ok)throw new Error(res.status===404?'No entry for this ayah in the selected edition.':'Tafseer service returned '+res.status+'.');data=await res.json();cache.set(cacheKey,data);}
-      if(seq!==requestNo)return;
-      const body=typeof data.text==='string'?data.text:(data.tafsir?.text||data.data?.text||'');
-      if(!body){statusEl.textContent='This edition has no Tafseer text for the selected ayah.';return;}
-      statusEl.textContent='Surah '+surah+', Ayah '+ayah+' · '+editionEl.options[editionEl.selectedIndex].text;
-      textEl.textContent=body;
-    }catch(err){if(seq!==requestNo)return;statusEl.textContent=err.message||'Could not load Tafseer. Check your connection and try again.';}
-  }
-  document.querySelectorAll('[data-open-tafsir]').forEach(b=>b.addEventListener('click',()=>open()));
-  const openReaderBtn=document.getElementById('qvTafsir');if(openReaderBtn)openReaderBtn.addEventListener('click',()=>{
-    let key=selectedKey;
-    try{const pg=readerState&&readerState.pages&&readerState.pages.get(readerState.currentPage);const a=pg&&pg.ayahs&&pg.ayahs[0];if(a){const sn=a.surah||a.surahNumber||a.chapterId, an=a.numberInSurah||a.ayah||a.verseNumber;if(sn&&an)key=sn+':'+an;}}catch(_){}
-    open(key);
-  });
-  // Remember the ayah the user taps in the Mushaf; this is passive and does not stop audio.
-  const slot=document.getElementById('viewerMushafSlot');if(slot)slot.addEventListener('click',e=>{const el=e.target.closest('[data-verse],.ayah');if(!el)return;const raw=el.getAttribute('data-verse')||el.dataset.verseKey;if(raw&&/^\d{1,3}:\d{1,3}$/.test(raw))selectedKey=raw;});
-  document.getElementById('tafsirClose').addEventListener('click',close);
-  document.getElementById('tafsirLoad').addEventListener('click',load);
-  editionEl.addEventListener('change',load);
-  modal.addEventListener('click',e=>{if(e.target===modal)close();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close();});
+<style>
+.tafseer-settings{margin:10px 12px;padding:12px;border:1px solid var(--border,rgba(130,150,190,.28));border-radius:14px;background:var(--card,rgba(120,140,180,.07));display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:14px}.tafseer-settings .tafseer-enable{grid-column:1/-1;display:flex;align-items:center;gap:9px}.tafseer-settings label{display:grid;gap:5px;color:var(--muted,inherit)}.tafseer-settings select{min-width:0;width:100%;padding:8px;border-radius:9px;background:var(--bg,#101827);color:inherit;border:1px solid var(--border,rgba(130,150,190,.3))}.tafseer-inline{display:block;width:100%;box-sizing:border-box;margin:8px 0 3px;padding:10px 12px;border-inline-start:3px solid #c9a227;border-radius:8px;background:rgba(201,162,39,.09);font:500 .82rem/1.65 system-ui,sans-serif;text-align:start;white-space:normal;direction:auto;color:inherit}.tafseer-inline[aria-busy="true"]{opacity:.7}
+</style>
+<script>
+(function(){
+'use strict';
+const KEY='qc.tafseer.settings.v1', CACHE='qc.tafseer.cache.v1';
+const editions={en:{'en-tafsir-ibn-kathir':'English — Ibn Kathir','en-tafsir-maarif-ul-quran':'English — Maarif-ul-Quran'},tr:{'tr-tafsir-ibn-kathir':'Türkçe — Ibn Kathir'},ar:{'ar-tafsir-ibn-kathir':'العربية — Ibn Kathir'}};
+let settings={enabled:false,language:'en',edition:'en-tafsir-ibn-kathir'};
+try{settings=Object.assign(settings,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){}
+let cache={};try{cache=JSON.parse(localStorage.getItem(CACHE)||'{}');}catch(_){}
+function saveSettings(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(_){}}
+function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(cache));}catch(_){}}
+function buildSettings(){
+ const panel=document.createElement('section');panel.className='tafseer-settings';panel.setAttribute('aria-label','Tafseer settings');
+ const toggle=document.createElement('label');toggle.className='tafseer-enable';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!settings.enabled;cb.addEventListener('change',()=>{settings.enabled=cb.checked;saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove());});toggle.append(cb,document.createTextNode('Enable Tafseer (tap an ayah to show its Tafseer below it)'));panel.append(toggle);
+ const langLabel=document.createElement('label');langLabel.append(document.createTextNode('Tafseer language'));const lang=document.createElement('select');[['en','English'],['tr','Turkish'],['ar','Arabic']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;lang.append(o)});lang.value=settings.language;langLabel.append(lang);
+ const edLabel=document.createElement('label');edLabel.append(document.createTextNode('Tafseer edition'));const ed=document.createElement('select');
+ function refill(){ed.replaceChildren();Object.entries(editions[settings.language]||{}).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ed.append(o)});if(!ed.options.length){const o=document.createElement('option');o.value='';o.textContent='No editions available';ed.append(o)}if(!editions[settings.language][settings.edition])settings.edition=ed.options[0].value;ed.value=settings.edition;}
+ lang.addEventListener('change',()=>{settings.language=lang.value;refill();saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove())});ed.addEventListener('change',()=>{settings.edition=ed.value;saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove())});edLabel.append(ed);panel.append(langLabel,edLabel);refill();return panel;
+}
+function addPanels(){['surahIndexList','juzIndexList'].forEach(id=>{const list=document.getElementById(id);if(list&&!list.parentElement.querySelector('.tafseer-settings'))list.parentElement.insertBefore(buildSettings(),list);});}
+async function loadForAyah(ayah){const surah=Number(ayah.dataset.surah),n=Number(ayah.dataset.ayah);if(!surah||!n)return;const box=document.createElement('div');box.className='tafseer-inline';box.setAttribute('aria-live','polite');box.setAttribute('aria-busy','true');box.textContent='Loading Tafseer…';const prior=ayah.querySelector('.tafseer-inline');if(prior){prior.remove();return;}ayah.append(box);const k=settings.edition+'/'+surah+'/'+n;
+ try{let data=cache[k];if(!data){const url='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/'+encodeURIComponent(settings.edition)+'/'+surah+'/'+n+'.json';const res=await fetch(url,{headers:{Accept:'application/json'}});if(!res.ok)throw Error(res.status===404?'No Tafseer is available for this ayah in the selected edition.':'Tafseer service returned '+res.status+'.');data=await res.json();cache[k]=data;const keys=Object.keys(cache);if(keys.length>350)keys.slice(0,keys.length-350).forEach(x=>delete cache[x]);saveCache();}const text=typeof data.text==='string'?data.text:(data.tafsir&&data.tafsir.text)||(data.data&&data.data.text)||'';box.removeAttribute('aria-busy');box.textContent=text||'No Tafseer text is available for this ayah.';
+ }catch(e){box.removeAttribute('aria-busy');box.textContent=(e&&e.message)||'Could not load Tafseer. Check your connection.';}
+ }
+ document.addEventListener('click',e=>{const ayah=e.target.closest&&e.target.closest('.qv-slot .ayah');if(!ayah||!settings.enabled)return;if(e.target.closest('button,a,input,select'))return;e.preventDefault();e.stopPropagation();loadForAyah(ayah);},true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addPanels);else addPanels();
+ const mo=new MutationObserver(addPanels);mo.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 
