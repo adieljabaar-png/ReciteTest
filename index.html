@@ -13041,39 +13041,7 @@ function exportCoachHistoryPdf(){
   }).join('');
   const w=window.open('','_blank');
   if(!w){showToast('Allow pop-ups to open the PDF print view.');return;}
-  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style></head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script><style>
-.tafseer-settings{margin:10px 12px;padding:12px;border:1px solid var(--border,rgba(130,150,190,.28));border-radius:14px;background:var(--card,rgba(120,140,180,.07));display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:14px}.tafseer-settings .tafseer-enable{grid-column:1/-1;display:flex;align-items:center;gap:9px}.tafseer-settings label{display:grid;gap:5px;color:var(--muted,inherit)}.tafseer-settings select{min-width:0;width:100%;padding:8px;border-radius:9px;background:var(--bg,#101827);color:inherit;border:1px solid var(--border,rgba(130,150,190,.3))}.tafseer-inline{display:block;width:100%;box-sizing:border-box;margin:8px 0 3px;padding:10px 12px;border-inline-start:3px solid #c9a227;border-radius:8px;background:rgba(201,162,39,.09);font:500 .82rem/1.65 system-ui,sans-serif;text-align:start;white-space:normal;direction:auto;color:inherit}.tafseer-inline[aria-busy="true"]{opacity:.7}
-</style>
-<script>
-(function(){
-'use strict';
-const KEY='qc.tafseer.settings.v1', CACHE='qc.tafseer.cache.v1';
-const editions={en:{'en-tafsir-ibn-kathir':'English — Ibn Kathir','en-tafsir-maarif-ul-quran':'English — Maarif-ul-Quran'},tr:{'tr-tafsir-ibn-kathir':'Türkçe — Ibn Kathir'},ar:{'ar-tafsir-ibn-kathir':'العربية — Ibn Kathir'}};
-let settings={enabled:false,language:'en',edition:'en-tafsir-ibn-kathir'};
-try{settings=Object.assign(settings,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){}
-let cache={};try{cache=JSON.parse(localStorage.getItem(CACHE)||'{}');}catch(_){}
-function saveSettings(){try{localStorage.setItem(KEY,JSON.stringify(settings));}catch(_){}}
-function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(cache));}catch(_){}}
-function buildSettings(){
- const panel=document.createElement('section');panel.className='tafseer-settings';panel.setAttribute('aria-label','Tafseer settings');
- const toggle=document.createElement('label');toggle.className='tafseer-enable';const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!settings.enabled;cb.addEventListener('change',()=>{settings.enabled=cb.checked;saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove());});toggle.append(cb,document.createTextNode('Enable Tafseer (tap an ayah to show its Tafseer below it)'));panel.append(toggle);
- const langLabel=document.createElement('label');langLabel.append(document.createTextNode('Tafseer language'));const lang=document.createElement('select');[['en','English'],['tr','Turkish'],['ar','Arabic']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;lang.append(o)});lang.value=settings.language;langLabel.append(lang);
- const edLabel=document.createElement('label');edLabel.append(document.createTextNode('Tafseer edition'));const ed=document.createElement('select');
- function refill(){ed.replaceChildren();Object.entries(editions[settings.language]||{}).forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;ed.append(o)});if(!ed.options.length){const o=document.createElement('option');o.value='';o.textContent='No editions available';ed.append(o)}if(!editions[settings.language][settings.edition])settings.edition=ed.options[0].value;ed.value=settings.edition;}
- lang.addEventListener('change',()=>{settings.language=lang.value;refill();saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove())});ed.addEventListener('change',()=>{settings.edition=ed.value;saveSettings();document.querySelectorAll('.tafseer-inline').forEach(n=>n.remove())});edLabel.append(ed);panel.append(langLabel,edLabel);refill();return panel;
-}
-function addPanels(){['surahIndexList','juzIndexList'].forEach(id=>{const list=document.getElementById(id);if(list&&!list.parentElement.querySelector('.tafseer-settings'))list.parentElement.insertBefore(buildSettings(),list);});}
-async function loadForAyah(ayah){const surah=Number(ayah.dataset.surah),n=Number(ayah.dataset.ayah);if(!surah||!n)return;const box=document.createElement('div');box.className='tafseer-inline';box.setAttribute('aria-live','polite');box.setAttribute('aria-busy','true');box.textContent='Loading Tafseer…';const prior=ayah.querySelector('.tafseer-inline');if(prior){prior.remove();return;}ayah.append(box);const k=settings.edition+'/'+surah+'/'+n;
- try{let data=cache[k];if(!data){const url='https://cdn.jsdelivr.net/gh/spa5k/tafsir_api@v1.2.3/tafsir/'+encodeURIComponent(settings.edition)+'/'+surah+'/'+n+'.json';const res=await fetch(url,{headers:{Accept:'application/json'}});if(!res.ok)throw Error(res.status===404?'No Tafseer is available for this ayah in the selected edition.':'Tafseer service returned '+res.status+'.');data=await res.json();cache[k]=data;const keys=Object.keys(cache);if(keys.length>350)keys.slice(0,keys.length-350).forEach(x=>delete cache[x]);saveCache();}const text=typeof data.text==='string'?data.text:(data.tafsir&&data.tafsir.text)||(data.data&&data.data.text)||'';box.removeAttribute('aria-busy');box.textContent=text||'No Tafseer text is available for this ayah.';
- }catch(e){box.removeAttribute('aria-busy');box.textContent=(e&&e.message)||'Could not load Tafseer. Check your connection.';}
- }
- document.addEventListener('click',e=>{const ayah=e.target.closest&&e.target.closest('.qv-slot .ayah');if(!ayah||!settings.enabled)return;if(e.target.closest('button,a,input,select'))return;e.preventDefault();e.stopPropagation();loadForAyah(ayah);},true);
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addPanels);else addPanels();
- const mo=new MutationObserver(addPanels);mo.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
-
-</body></html>'); w.document.close();
+  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style></head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script></body></html>'); w.document.close();
 }
 
 (function wireProgressMenu(){
