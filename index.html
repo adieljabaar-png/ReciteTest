@@ -14456,7 +14456,7 @@ refresh();
 (function(){
 'use strict';
 const KEY='qc.tafseer.settings.v1', CACHE='qc.tafseer.cache.v1';
-const editions={en:{'en-tafsir-ibn-kathir':'English — Ibn Kathir','en-tafsir-maarif-ul-quran':'English — Maarif-ul-Quran'},tr:{'tr-tafsir-ibn-kathir':'Türkçe — Ibn Kathir'},ar:{'ar-tafsir-ibn-kathir':'العربية — Ibn Kathir'}};
+const editions={en:{'en-tafisr-ibn-kathir':'English — Ibn Kathir','en-tafsir-maarif-ul-quran':'English — Maarif-ul-Quran'},tr:{'tr-tafsir-ibn-kathir':'Türkçe — Ibn Kathir'},ar:{'ar-tafsir-ibn-kathir':'العربية — Ibn Kathir'}};
 let settings={enabled:false,language:'en',edition:'en-tafsir-ibn-kathir'};
 try{settings=Object.assign(settings,JSON.parse(localStorage.getItem(KEY)||'{}'));}catch(_){}
 let cache={};try{cache=JSON.parse(localStorage.getItem(CACHE)||'{}');}catch(_){}
