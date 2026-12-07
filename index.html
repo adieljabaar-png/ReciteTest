@@ -14841,8 +14841,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 if(home){
   new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:['hidden','style','class']});
 }
-const bodyObserver=new MutationObserver(sync);
-bodyObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style']});
+/* Avoid observing our own nav.hidden updates: that created a mutation loop on iOS.
+   The Home screen's hidden/style/class state is the only state needed to show/hide
+   the fixed navigation; observe it once and synchronize after initial load. */
 sync();
 const destinations={surah:'tileSurahIndex',juz:'tileJuzIndex',audio:'tilePlayAudio',bookmarks:'tileBookmarks',prayer:'tilePrayerTimes',dashboard:'tileDashboard',coach:'openCoachBtn',read:'tileReadArabic',salaah:'tileSalaah',hifz:'tileHifz',tajweed:'tileTajweed'};
 const hash=(location.hash||'').slice(1);
