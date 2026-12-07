@@ -2894,38 +2894,84 @@ body.rc-reference {
 @media(max-width:380px){#tileDashboard{grid-template-columns:52px minmax(0,1fr)!important;column-gap:10px!important;padding:12px!important}#tileDashboard .tile-icon{width:48px!important;height:48px!important}.rc-sheet-actions{grid-template-columns:1fr}}
 </style>
 <style id="recite-brand-icon-sizing">.rc-brand{display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(7px,1.8vw,13px)!important;flex-wrap:nowrap!important;min-width:0!important}.rc-wordmark-book-img{width:clamp(48px,13vw,64px)!important;height:clamp(48px,13vw,64px)!important;flex:0 0 clamp(48px,13vw,64px)!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;background:transparent!important;border-radius:0!important;filter:drop-shadow(0 3px 4px #0009)!important}.rc-wordmark{font-size:clamp(30px,7.6vw,48px)!important;letter-spacing:-1px!important}.rc-divider{height:42px!important}.rc-tagline{font-size:clamp(11px,3.0vw,17px)!important;max-width:43%!important;line-height:1.06!important}@media(max-width:360px){.rc-brand{gap:6px!important}.rc-wordmark-book-img{width:42px!important;height:42px!important;flex-basis:42px!important}.rc-wordmark{font-size:28px!important}.rc-divider{height:36px!important}.rc-tagline{font-size:10px!important}}</style>
-<style id="recite-theme-contrast-fix">
-/* Theme contrast repair: only CSS, no polling or runtime work. */
-body.light-mode, body.page-light {
-  color: #172338 !important;
-  background: radial-gradient(1200px 600px at 50% -220px,#e6edfa 0%,#f5f7fb 60%) !important;
+
+<style id="recite-theme-contrast-repair">
+/* Light theme repair: override the fixed reference palette only when light mode is active. */
+body.light-mode.rc-reference {
+  --bg:#f5f7fb !important;
+  --panel:#ffffff !important;
+  --panel-2:#eef2f8 !important;
+  --line:#d1dae8 !important;
+  --text:#1a2233 !important;
+  --muted:#5a6884 !important;
+  --bg-main:#f5f7fb !important;
+  --bg-card:#ffffff !important;
+  --panel-bg:#ffffff !important;
+  --panel-text:#1a2233 !important;
+  --text-main:#1a2233 !important;
+  --text-light:#5a6884 !important;
+  background:radial-gradient(1200px 600px at 50% -220px,#e6edfa 0%,#f5f7fb 60%) !important;
+  color:#1a2233 !important;
 }
-body.light-mode .hijri-card, body.page-light .hijri-card {
+body.light-mode.rc-reference .hijri-card {
+  background:linear-gradient(145deg,#ffffff,#eef3fa) !important;
+  color:#1a2233 !important;
+  border-color:#c49a31 !important;
+  box-shadow:0 8px 22px rgba(26,34,51,.12),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+body.light-mode.rc-reference .hijri-card :is(.hijri-main,.hijri-day-month,.hijri-date,.hijri-number) {
+  color:#1a2233 !important;
+}
+body.light-mode.rc-reference .hijri-card :is(.hijri-sub,.hijri-year,.hijri-alt) {
+  color:#946b08 !important;
+}
+body.light-mode.rc-reference .tile {
+  background:linear-gradient(145deg,#ffffff,#edf2f9) !important;
+  color:#1a2233 !important;
+  border-color:#c49a31 !important;
+  box-shadow:0 7px 18px rgba(26,34,51,.12),inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+body.light-mode.rc-reference .tile-title { color:#1a2233 !important; }
+body.light-mode.rc-reference .tile-sub { color:#53627c !important; }
+body.light-mode.rc-reference #tileDashboard .tile-list,
+body.light-mode.rc-reference #tileDashboard .tile-list li,
+body.light-mode.rc-reference #tileDashboard .tile-list span,
+body.light-mode.rc-reference #tileDashboard .tile-list-item {
+  color:#53627c !important;
+}
+body.light-mode.rc-reference .coach-bar {
   color:#172338 !important;
+  box-shadow:0 7px 18px rgba(26,34,51,.16),inset 0 1px 0 rgba(255,255,255,.55) !important;
 }
-body.light-mode .hijri-sub, body.page-light .hijri-sub { color:#9a7414 !important; }
-body.light-mode .hijri-main, body.page-light .hijri-main,
-body.light-mode .hijri-main *, body.page-light .hijri-main *,
-body.light-mode .hijri-alt, body.page-light .hijri-alt {
-  color:#172338 !important;
+body.light-mode.rc-reference .rc-bottom-nav {
+  background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(237,242,249,.98)) !important;
+  border-color:#c49a31 !important;
+  box-shadow:0 -5px 22px rgba(26,34,51,.14) !important;
 }
-body.light-mode .hijri-year, body.page-light .hijri-year { color:#9a7414 !important; }
-body.light-mode #tileDashboard .tile-list,
-body.page-light #tileDashboard .tile-list,
-body.light-mode #tileDashboard .tile-list li,
-body.page-light #tileDashboard .tile-list li { color:#52627d !important; }
-body.light-mode .tile-title, body.page-light .tile-title,
-body.light-mode .tile-subtitle, body.page-light .tile-subtitle { color:#172338 !important; }
-body.light-mode .coach-bar, body.page-light .coach-bar { color:#172338 !important; }
-body.light-mode .islamic-dates, body.page-light .islamic-dates,
-body.light-mode .islamic-dates *, body.page-light .islamic-dates * { color:#172338; }
-body.light-mode .islamic-dates .date-value, body.page-light .islamic-dates .date-value { color:#2a6fe0 !important; }
-body.page-dark .hijri-main, body.page-dark .hijri-main *,
-body.page-dark .hijri-alt { color:#f4f6fb !important; }
-body.page-dark .hijri-sub { color:#e3bd45 !important; }
-body.page-dark #tileDashboard .tile-list,
-body.page-dark #tileDashboard .tile-list li { color:#aebbd0 !important; }
+body.light-mode.rc-reference .rc-bottom-nav button { color:#33415a !important; }
+body.light-mode.rc-reference .rc-bottom-nav button[aria-current="page"] { color:#946b08 !important; }
+body.light-mode.rc-reference .rc-bottom-nav button[aria-current="page"]::after { background:#d6a82f !important; }
+body.light-mode.rc-reference .rc-bottom-nav svg {
+  filter:drop-shadow(0 1px 1px rgba(26,34,51,.12)) !important;
+}
+body.light-mode.rc-reference .rc-brand { color:#1a2233 !important; }
+body.light-mode.rc-reference .rc-tagline { color:#8a650d !important; text-shadow:none !important; }
+body.light-mode.rc-reference .home-topbar { border-color:#c49a31 !important; }
+body.light-mode.rc-reference .home-menu,
+body.light-mode.rc-reference .islamic-dates,
+body.light-mode.rc-reference .progress-trigger,
+body.light-mode.rc-reference .progress-menu {
+  background:linear-gradient(180deg,#ffffff,#eef2f8) !important;
+  color:#1a2233 !important;
+}
+body.light-mode.rc-reference .islamic-dates :is(.date-name,.date-hijri,.date-countdown,.date-gregorian),
+body.light-mode.rc-reference .islamic-dates :is(strong,b,span) { color:#1a2233; }
+body.light-mode.rc-reference .islamic-dates .date-gregorian { color:#2a6fe0 !important; }
+body.light-mode.rc-reference .home-menu-item,
+body.light-mode.rc-reference .home-menu-item strong,
+body.light-mode.rc-reference .home-menu-item small { color:#1a2233 !important; }
 </style>
+
 </head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
