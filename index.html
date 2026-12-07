@@ -2808,7 +2808,45 @@ body.rc-reference .rc-bottom-nav{display:grid}
 body.rc-reference{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
 @media(min-width:700px){.rc-brand{max-width:900px}.rc-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(900px,calc(100% - 32px));border-radius:22px 22px 0 0}}
 @media(max-width:370px){body.rc-reference .tile{grid-template-columns:34% minmax(0,1fr)!important;padding:9px!important;min-height:125px!important}.rc-quran{width:43px}.rc-wordmark{font-size:31px}.rc-divider{height:39px}.rc-tagline{font-size:11px}}
-</style></head>
+</style>
+<style id="recite-icon-finish">
+/* Dimensional gold finish for the reference-style icon family */
+body.rc-reference .tile-icon svg,
+body.rc-reference .coach-bar svg,
+body.rc-reference .rc-brand svg,
+body.rc-reference .home-topbar svg {
+  filter: drop-shadow(0 3px 2px rgba(0,0,0,.55))
+          drop-shadow(0 0 5px rgba(242,190,76,.18));
+}
+body.rc-reference .tile-icon {
+  filter: drop-shadow(0 4px 4px rgba(0,0,0,.42));
+}
+body.rc-reference .rc-bottom-nav svg {
+  width: 27px; height: 27px; flex: 0 0 auto;
+  fill: url(#rcNavGoldFill);
+  stroke: #fff0b0; stroke-width: 1.15;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.55));
+}
+body.rc-reference .rc-bottom-nav button[aria-current="page"] svg {
+  fill: #ffd65e; stroke: #fff0a0;
+  filter: drop-shadow(0 0 5px rgba(255,204,76,.42));
+}
+body.rc-reference .rc-bottom-nav button {
+  touch-action: manipulation;
+}
+body.rc-reference .rc-bottom-nav {
+  padding-bottom: max(7px, env(safe-area-inset-bottom));
+}
+body.rc-reference {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+}
+</style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+  <defs><linearGradient id="rcNavGoldFill" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff0a5"/><stop offset=".45" stop-color="#ffd04c"/><stop offset="1" stop-color="#b97813"/>
+  </linearGradient></defs>
+</svg>
+</head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
 (function () {
@@ -14600,4 +14638,92 @@ body .index-tab-grid .index-tab.active{border-color:#c9a227;background:rgba(201,
 })();
 </script>
 
-<nav class="rc-bottom-nav" aria-label="Main navigation"><button type="button" data-rc-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3Z"/></svg><span>Home</span></button><button type="button" data-rc-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 3h3"/></svg><span>Today</span></button><button type="button" data-rc-nav="bookmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg><span>Bookmarks</span></button><button type="button" data-rc-nav="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span></button><button type="button" data-rc-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19 13 2-1-2-1-.5-2 1-2-2-2-2 1-2-.5-1-2-1 2-2 .5-2-1-2 2 1 2-.5 2-2 1 2 1 .5 2-1 2 2 2 2-1 2 .5 1 2 1-2 2-.5 2 1 2-2-1-2 .5-2Z"/></svg><span>Settings</span></button></nav><script id="recite-reference-nav">(()=>{const nav=document.querySelector('.rc-bottom-nav');if(!nav)return;const mainHome=document.getElementById('screenHome');const main=!!mainHome;const salaah=!!document.querySelector('header button[aria-label="Learn Salaah home"]');const read=!!document.querySelector('.overview-summary');const isHome=()=>{if(main)return !mainHome.hidden&&getComputedStyle(mainHome).display!=='none';if(salaah){const b=[...document.querySelectorAll('nav[aria-label="Sections"] button')].find(x=>/^home$/i.test(x.textContent.trim()));return !!b&&(b.getAttribute('aria-pressed')==='true'||b.classList.contains('active')||b.classList.contains('gold-featured'));}if(read){const t=document.querySelector('.overview-summary');const panel=document.getElementById('test-panel');return !!t&&getComputedStyle(t).display!=='none'&&(!panel||!panel.classList.contains('active'));}return false};const sync=()=>{nav.hidden=!isHome()};const findClick=(arr)=>{const els=[...document.querySelectorAll('button,[role="tab"],a')];const e=els.find(x=>!nav.contains(x)&&arr.some(v=>x.textContent.trim().toLowerCase()===v));if(e)e.click()};nav.addEventListener('click',e=>{const b=e.target.closest('button[data-rc-nav]');if(!b)return;const key=b.dataset.rcNav;nav.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');if(key==='home'){if(main){mainHome.hidden=false;mainHome.style.display='';}else if(salaah)findClick(['home']);else if(read)findClick(['overview','home']);}if(key==='today'){if(main){document.getElementById('hijriCard')?.click();}else findClick(['today','calendar']);}if(key==='bookmarks'){if(main)document.getElementById('tileBookmarks')?.click();else findClick(['bookmarks','saved verses']);}if(key==='more'){const m=document.getElementById('homeMenuBtn')||document.querySelector('button[aria-label="Open menu"]');m?.click();}if(key==='settings'){if(main){const p=document.querySelector('.prayer-settings-btn');if(p)p.click();else findClick(['settings','preferences']);}else findClick(['settings','preferences']);}});new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','style','aria-pressed']});sync();})();</script></body></html>
+<nav class="rc-bottom-nav" aria-label="Main navigation"><button type="button" data-rc-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3Z"/></svg><span>Home</span></button><button type="button" data-rc-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 3h3"/></svg><span>Today</span></button><button type="button" data-rc-nav="bookmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg><span>Bookmarks</span></button><button type="button" data-rc-nav="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span></button><button type="button" data-rc-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19 13 2-1-2-1-.5-2 1-2-2-2-2 1-2-.5-1-2-1 2-2 .5-2-1-2 2 1 2-.5 2-2 1 2 1 .5 2-1 2 2 2 2-1 2 .5 1 2 1-2 2-.5 2 1 2-2-1-2 .5-2Z"/></svg><span>Settings</span></button></nav><script id="recite-reference-nav">
+(()=> {
+  'use strict';
+  const nav = document.querySelector('.rc-bottom-nav');
+  if (!nav) return;
+
+  const mainHome = document.getElementById('screenHome');
+  const isMain = !!mainHome;
+  const sections = document.querySelector('nav[aria-label="Sections"]');
+  const isSalaah = !!sections && [...sections.querySelectorAll('button')].some(b => /^home$/i.test(b.textContent.trim()));
+  const overview = document.querySelector('.overview-summary');
+  const isRead = !!overview;
+
+  const setHidden = hidden => {
+    if (nav.hidden !== hidden) nav.hidden = hidden;
+  };
+  const isHome = () => {
+    if (isMain) return !mainHome.hidden && getComputedStyle(mainHome).display !== 'none';
+    if (isSalaah) {
+      const home = [...sections.querySelectorAll('button')].find(b => /^home$/i.test(b.textContent.trim()));
+      return !!home && home.getAttribute('aria-pressed') === 'true';
+    }
+    if (isRead) {
+      const panel = document.getElementById('test-panel');
+      return getComputedStyle(overview).display !== 'none' && (!panel || !panel.classList.contains('active'));
+    }
+    return false;
+  };
+  const sync = () => {
+    setHidden(!isHome());
+    if (!nav.hidden) {
+      nav.querySelectorAll('button').forEach(b => {
+        if (b.dataset.rcNav === 'home') b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
+      });
+    }
+  };
+  const findAndClick = labels => {
+    const wanted = labels.map(x => x.toLowerCase());
+    const candidates = [...document.querySelectorAll('button,[role="tab"],a')]
+      .filter(el => !nav.contains(el));
+    const target = candidates.find(el => wanted.includes((el.textContent || '').trim().toLowerCase()));
+    if (target) target.click();
+    return !!target;
+  };
+  const route = key => {
+    if (key === 'home') {
+      if (isMain) {
+        mainHome.hidden = false;
+        mainHome.style.display = '';
+      } else if (isSalaah) {
+        const home = [...sections.querySelectorAll('button')].find(b => /^home$/i.test(b.textContent.trim()));
+        home?.click();
+      } else if (isRead) {
+        findAndClick(['overview', 'home']);
+      }
+    } else if (key === 'today') {
+      if (isMain) document.getElementById('hijriCard')?.click();
+      else findAndClick(['today', 'calendar', 'hijri']);
+    } else if (key === 'bookmarks') {
+      if (isMain) document.getElementById('tileBookmarks')?.click();
+      else findAndClick(['bookmarks', 'saved verses', 'bookmark']);
+    } else if (key === 'more') {
+      const menu = document.getElementById('homeMenuBtn') || document.querySelector('button[aria-label="Open menu"]');
+      if (menu) menu.click(); else findAndClick(['more', 'menu']);
+    } else if (key === 'settings') {
+      const settings = document.querySelector('#settingsBtn,#openSettings,#settingsButton,.prayer-settings-btn');
+      if (settings && !nav.contains(settings)) settings.click();
+      else findAndClick(['settings', 'preferences', 'app settings']);
+    }
+    window.setTimeout(sync, 0);
+  };
+
+  nav.addEventListener('click', event => {
+    const button = event.target.closest('button[data-rc-nav]');
+    if (!button) return;
+    event.preventDefault();
+    route(button.dataset.rcNav);
+  });
+
+  // Re-check only after user navigation. Avoid a document-wide MutationObserver:
+  // the app updates DOM frequently, and observing the whole body can cause a UI freeze.
+  document.addEventListener('click', event => {
+    if (!nav.contains(event.target)) window.setTimeout(sync, 0);
+  }, true);
+
+  sync();
+})();
+</script></body></html>
