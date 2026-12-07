@@ -875,6 +875,48 @@ body.rc-reference {
 .coach-icon img{width:100%;height:100%;max-width:100%;max-height:100%}
 .rc-wordmark-book-img{width:100%;height:100%}
 </style>
+
+<style id="read-theme-contrast-fix">
+/* Keep the whole lesson surface in the selected theme; prevent light header / dark lesson split. */
+body.light-mode {
+  background:radial-gradient(1200px 600px at 50% -220px,#e6edfa 0%,#f5f7fb 60%) !important;
+  color:#1a2233 !important;
+}
+body.light-mode .screen,
+body.light-mode .content-card,
+body.light-mode .vowel-desc,
+body.light-mode .info-modal,
+body.light-mode .lesson-panel {
+  background:linear-gradient(180deg,#ffffff,#eef2f8) !important;
+  color:#1a2233 !important;
+  border-color:#d1dae8 !important;
+}
+body.light-mode .screen h1, body.light-mode .screen h2,
+body.light-mode .screen h3, body.light-mode .screen label,
+body.light-mode .screen strong, body.light-mode .screen b,
+body.light-mode .content-card h1, body.light-mode .content-card h2,
+body.light-mode .content-card h3 { color:#1a2233 !important; }
+body.light-mode .screen p, body.light-mode .screen li,
+body.light-mode .screen small, body.light-mode .content-card p,
+body.light-mode .vowel-desc p { color:#5a6884 !important; }
+body.light-mode .nav-tab:not(.active),
+body.light-mode .grid-cell, body.light-mode .practice-cell {
+  background:linear-gradient(180deg,#ffffff,#e9eef6) !important;
+  color:#26354d !important;
+  border-color:#c9a227 !important;
+}
+body.light-mode .grid-cell *, body.light-mode .practice-cell * { color:inherit !important; }
+body.light-mode .alphabet-grid button, body.light-mode .grid-row button {
+  color:#26354d !important;
+}
+body.light-mode .status-bar { color:#26354d !important; }
+body:not(.light-mode) .screen,
+body:not(.light-mode) .content-card,
+body:not(.light-mode) .vowel-desc {
+  color:var(--text-main,#e8edf7);
+}
+</style>
+
 </head>
 <body data-theme="midnight" class="rc-reference">
     <script>try{if(localStorage.getItem('qc.theme')==='light')document.body.classList.add('light-mode');}catch(e){}</script>
