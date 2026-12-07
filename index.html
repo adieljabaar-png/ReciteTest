@@ -14734,12 +14734,73 @@ body .index-tab-grid .index-tab.active{border-color:#c9a227;background:rgba(201,
 <button data-rc-dest="tileSurahIndex"><span class="rc-sheet-icon">📖</span>Surah index</button><button data-rc-dest="tileJuzIndex"><span class="rc-sheet-icon">📚</span>Juz index</button><button data-rc-dest="tilePlayAudio"><span class="rc-sheet-icon">🎧</span>Play audio</button><button data-rc-dest="tileBookmarks"><span class="rc-sheet-icon">🔖</span>Bookmarks</button><button data-rc-dest="tilePrayerTimes"><span class="rc-sheet-icon">🕌</span>Prayer Times</button><button data-rc-dest="tileDashboard"><span class="rc-sheet-icon">▥</span>Dashboard</button><button data-rc-dest="openCoachBtn" class="rc-sheet-wide"><span class="rc-sheet-icon">🎙</span>Quran Recitation Coach</button><button data-rc-dest="tileReadArabic"><span class="rc-sheet-icon">📗</span>Read Arabic</button><button data-rc-dest="tileSalaah"><span class="rc-sheet-icon">☪</span>Salaah</button><button data-rc-dest="tileHifz"><span class="rc-sheet-icon">🧠</span>Hifz Test</button><button data-rc-dest="tileTajweed"><span class="rc-sheet-icon">✦</span>Tajweed Colors</button><button data-rc-dest="homeMenuAbout" class="rc-sheet-wide"><span class="rc-sheet-icon">ℹ</span>About app</button></div></div>
 <div id="rcSettingsSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Settings"><h2>Settings</h2><div class="rc-sheet-actions"><button data-rc-setting="theme"><span class="rc-sheet-icon">☾</span>Appearance</button><button data-rc-setting="notifications"><span class="rc-sheet-icon">♢</span>Notifications</button><button data-rc-setting="prayer"><span class="rc-sheet-icon">🕌</span>Prayer settings</button></div></div>
 <nav class="rc-bottom-nav" aria-label="Main navigation"><button type="button" data-rc-nav="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v10h-6v-6H9v6H3Z"/></svg><span>Home</span></button><button type="button" data-rc-nav="today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18M7 14h3m4 0h3m-10 3h3"/></svg><span>Today</span></button><button type="button" data-rc-nav="bookmarks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9Z"/></svg><span>Bookmarks</span></button><button type="button" data-rc-nav="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>More</span></button><button type="button" data-rc-nav="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19 13 2-1-2-1-.5-2 1-2-2-2-2 1-2-.5-1-2-1 2-2 .5-2-1-2 2 1 2-.5 2-2 1 2 1 .5 2-1 2 2 2 2-1 2 .5 1 2 1-2 2-.5 2 1 2-2-1-2 .5-2Z"/></svg><span>Settings</span></button></nav><script id="recite-reference-nav">(()=>{'use strict';
-const nav=document.querySelector('.rc-bottom-nav');if(!nav)return;const home=document.getElementById('screenHome');
-const ids=['rcTodaySheet','rcMoreSheet','rcSettingsSheet'];const sheets=ids.map(id=>document.getElementById(id)).filter(Boolean);const byId=id=>document.getElementById(id);const close=()=>sheets.forEach(x=>x.hidden=true);const click=id=>{const e=byId(id);if(e){e.click();return true}return false};const visible=()=>!!home&&!home.hidden&&getComputedStyle(home).display!=='none';const sync=()=>nav.hidden=!visible();
-const show=id=>{close();const e=byId(id);if(e)e.hidden=false};const updateToday=()=>{try{if(typeof renderPrayerScreen==='function')renderPrayerScreen()}catch(_){}byId('rcTodayDate').textContent=byId('hijriCard')?.innerText?.replace(/\s+/g,' ').trim()||new Date().toLocaleDateString();const src=byId('prayerList'),dst=byId('rcTodayPrayerRows');if(src&&dst){dst.replaceChildren(...[...src.querySelectorAll('.prayer-row')].map(r=>r.cloneNode(true)))}};
-const route=k=>{close();if(k==='home'){if(typeof showScreen==='function')showScreen('home')}else if(k==='bookmarks'){click('tileBookmarks')}else if(k==='today'){updateToday();show('rcTodaySheet')}else if(k==='more'){show('rcMoreSheet')}else if(k==='settings'){show('rcSettingsSheet')}sync()};
-nav.addEventListener('click',e=>{const b=e.target.closest('[data-rc-nav]');if(!b)return;e.preventDefault();e.stopPropagation();route(b.dataset.rcNav)});
-byId('rcTodaySheet')?.addEventListener('click',e=>{const b=e.target.closest('[data-rc-today]');if(!b)return;close();if(b.dataset.rcToday==='calendar')click('hijriCard');else click('tilePrayerTimes')});
-byId('rcMoreSheet')?.addEventListener('click',e=>{const b=e.target.closest('[data-rc-dest]');if(!b)return;close();click(b.dataset.rcDest)});
-byId('rcSettingsSheet')?.addEventListener('click',e=>{const b=e.target.closest('[data-rc-setting]');if(!b)return;close();if(b.dataset.rcSetting==='theme')click('homeThemeBtn');else if(b.dataset.rcSetting==='notifications')click('homeMenuNotify');else if(b.dataset.rcSetting==='prayer'){click('tilePrayerTimes');setTimeout(()=>click('prayerSettingsBtn'),0)}});
-document.addEventListener('click',e=>{if(sheets.some(x=>!x.hidden)&&!e.target.closest('.rc-tab-sheet')&&!e.target.closest('.rc-bottom-nav'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});const observer=home?new MutationObserver(sync):null;if(observer)observer.observe(home,{attributes:true,attributeFilter:['hidden','style']});sync();setTimeout(()=>{const key=(location.hash||'').slice(1);const targets={surah:'tileSurahIndex',juz:'tileJuzIndex',audio:'tilePlayAudio',bookmarks:'tileBookmarks',prayer:'tilePrayerTimes',dashboard:'tileDashboard',coach:'openCoachBtn',read:'tileReadArabic',salaah:'tileSalaah',hifz:'tileHifz',tajweed:'tileTajweed'};if(key==='today'){const b=nav.querySelector('[data-rc-nav="today"]');b?.click()}else if(key==='settings'){const b=nav.querySelector('[data-rc-nav="settings"]');b?.click()}else if(targets[key]){document.getElementById(targets[key])?.click()}},250);})();</script></body></html>
+const nav=document.querySelector('.rc-bottom-nav');
+if(!nav)return;
+const byId=id=>document.getElementById(id);
+const home=byId('screenHome');
+const sheetIds=['rcTodaySheet','rcMoreSheet','rcSettingsSheet'];
+const sheets=sheetIds.map(byId).filter(Boolean);
+const close=()=>sheets.forEach(el=>el.hidden=true);
+const show=id=>{close();const el=byId(id);if(el)el.hidden=false;};
+const invoke=id=>{const el=byId(id);if(el&&!el.disabled){el.click();return true;}return false;};
+const homeVisible=()=>!!home&&!home.hidden&&getComputedStyle(home).display!=='none';
+const sync=()=>{nav.hidden=!homeVisible();};
+const today=()=>{
+  try{if(typeof renderPrayerScreen==='function')renderPrayerScreen();}catch(_){}
+  const date=byId('rcTodayDate'), hijri=byId('hijriCard');
+  if(date)date.textContent=hijri?.innerText?.replace(/\s+/g,' ').trim()||new Date().toLocaleDateString();
+  const src=byId('prayerList'),dst=byId('rcTodayPrayerRows');
+  if(src&&dst)dst.replaceChildren(...Array.from(src.querySelectorAll('.prayer-row'),r=>r.cloneNode(true)));
+};
+const route=key=>{
+  close();
+  if(key==='home'){if(typeof showScreen==='function')showScreen('home');}
+  else if(key==='bookmarks'){
+    if(typeof showScreen==='function')showScreen('bookmarks');
+    if(typeof renderBookmarksScreen==='function')renderBookmarksScreen();
+  } else if(key==='today'){today();show('rcTodaySheet');}
+  else if(key==='more'){show('rcMoreSheet');}
+  else if(key==='settings'){show('rcSettingsSheet');}
+  sync();
+};
+nav.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-rc-nav]');
+  if(!button)return;
+  e.preventDefault();e.stopPropagation();
+  route(button.dataset.rcNav);
+});
+byId('rcTodaySheet')?.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-rc-today]');if(!button)return;
+  close();
+  if(button.dataset.rcToday==='calendar')invoke('hijriCard');
+  else invoke('tilePrayerTimes');
+});
+byId('rcMoreSheet')?.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-rc-dest]');if(!button)return;
+  close();invoke(button.dataset.rcDest);
+});
+byId('rcSettingsSheet')?.addEventListener('click',e=>{
+  const button=e.target.closest('button[data-rc-setting]');if(!button)return;
+  close();
+  if(button.dataset.rcSetting==='theme'){
+    if(typeof flipTheme==='function')flipTheme();else invoke('homeThemeBtn');
+  } else if(button.dataset.rcSetting==='notifications')invoke('homeMenuNotify');
+  else if(button.dataset.rcSetting==='prayer'){
+    invoke('tilePrayerTimes');
+    window.setTimeout(()=>invoke('prayerSettingsBtn'),0);
+  }
+});
+document.addEventListener('click',e=>{
+  if(sheets.some(el=>!el.hidden)&&!e.target.closest('.rc-tab-sheet')&&!e.target.closest('.rc-bottom-nav'))close();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+if(home){
+  new MutationObserver(sync).observe(home,{attributes:true,attributeFilter:['hidden','style','class']});
+}
+const bodyObserver=new MutationObserver(sync);
+bodyObserver.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style']});
+sync();
+const destinations={surah:'tileSurahIndex',juz:'tileJuzIndex',audio:'tilePlayAudio',bookmarks:'tileBookmarks',prayer:'tilePrayerTimes',dashboard:'tileDashboard',coach:'openCoachBtn',read:'tileReadArabic',salaah:'tileSalaah',hifz:'tileHifz',tajweed:'tileTajweed'};
+const hash=(location.hash||'').slice(1);
+if(hash==='today')route('today');else if(hash==='settings')route('settings');else if(destinations[hash])invoke(destinations[hash]);
+})();</script></body></html>
