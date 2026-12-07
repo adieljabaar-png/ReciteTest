@@ -4152,7 +4152,8 @@ let followOnly   = localStorage.getItem('qc.followOnly') !== '0';
 let reciteMode = false, reciteLocked = false;   /* Recite tab: Follow engine + online ayah search */
 let hideText     = localStorage.getItem('qc.hideText') === '1';
 let revealAllText = false;
-let theme        = localStorage.getItem('qc.theme') || 'dark';
+let theme = 'dark';
+try { theme = localStorage.getItem('qc.theme') === 'light' ? 'light' : 'dark'; } catch (_) {}
 let viewerShowTranslation = localStorage.getItem('qc.viewerTranslation') === '1';
 let currentVolume = parseFloat(localStorage.getItem('qc.volume'));
 if(!isFinite(currentVolume)) currentVolume = 1;
@@ -11813,7 +11814,7 @@ function closeViewer(){
   refreshAudioRowStates();
 }
 qvBack.addEventListener('click', () => { closeViewer(); });
-qvDark.addEventListener('click', () => { theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('qc.theme', theme); applyTheme(); showViewerChrome(); });
+qvDark.addEventListener('click', () => { flipTheme(); showViewerChrome(); });
 document.addEventListener('fullscreenchange', () => { updateFullscreenIcon(); updateViewerFullscreenIcon(); });
 document.addEventListener('webkitfullscreenchange', () => { updateFullscreenIcon(); updateViewerFullscreenIcon(); });
 qvPlay.addEventListener('click', () => {
@@ -13576,15 +13577,23 @@ function openFeedbackModal(){
 function applyTheme(){
   const isLight = theme === 'light';
   document.body.classList.toggle('light-mode', isLight);
+  document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
   const glyph = isLight ? '☀️' : '🌙';
-  if(themeBtn) themeBtn.textContent = glyph;
-  if(homeThemeBtn) homeThemeBtn.textContent = glyph;
-  if(qvDark) qvDark.textContent = glyph;
-  applyPageColor();
+  [themeBtn, homeThemeBtn, qvDark].forEach(btn => {
+    if (!btn) return;
+    btn.textContent = glyph;
+    btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+    btn.setAttribute('aria-pressed', String(isLight));
+  });
+  try { applyPageColor(); } catch (_) {}
   const meta = document.querySelector('meta[name="theme-color"]');
   if(meta) meta.setAttribute('content', isLight ? '#f5f7fb' : '#0d1119');
 }
-function flipTheme(){ theme = theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('qc.theme', theme); applyTheme(); }
+function flipTheme(){
+  theme = theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('qc.theme', theme); } catch (_) {}
+  applyTheme();
+}
 if(themeBtn) themeBtn.addEventListener('click', flipTheme);
 if(homeThemeBtn) homeThemeBtn.addEventListener('click', flipTheme);
 /* Keep Recite, Read Arabic and Learn Salaah on the same theme */
