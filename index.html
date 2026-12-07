@@ -2894,6 +2894,38 @@ body.rc-reference {
 @media(max-width:380px){#tileDashboard{grid-template-columns:52px minmax(0,1fr)!important;column-gap:10px!important;padding:12px!important}#tileDashboard .tile-icon{width:48px!important;height:48px!important}.rc-sheet-actions{grid-template-columns:1fr}}
 </style>
 <style id="recite-brand-icon-sizing">.rc-brand{display:flex!important;align-items:center!important;justify-content:center!important;gap:clamp(7px,1.8vw,13px)!important;flex-wrap:nowrap!important;min-width:0!important}.rc-wordmark-book-img{width:clamp(48px,13vw,64px)!important;height:clamp(48px,13vw,64px)!important;flex:0 0 clamp(48px,13vw,64px)!important;max-width:64px!important;max-height:64px!important;object-fit:contain!important;background:transparent!important;border-radius:0!important;filter:drop-shadow(0 3px 4px #0009)!important}.rc-wordmark{font-size:clamp(30px,7.6vw,48px)!important;letter-spacing:-1px!important}.rc-divider{height:42px!important}.rc-tagline{font-size:clamp(11px,3.0vw,17px)!important;max-width:43%!important;line-height:1.06!important}@media(max-width:360px){.rc-brand{gap:6px!important}.rc-wordmark-book-img{width:42px!important;height:42px!important;flex-basis:42px!important}.rc-wordmark{font-size:28px!important}.rc-divider{height:36px!important}.rc-tagline{font-size:10px!important}}</style>
+<style id="recite-theme-contrast-fix">
+/* Theme contrast repair: only CSS, no polling or runtime work. */
+body.light-mode, body.page-light {
+  color: #172338 !important;
+  background: radial-gradient(1200px 600px at 50% -220px,#e6edfa 0%,#f5f7fb 60%) !important;
+}
+body.light-mode .hijri-card, body.page-light .hijri-card {
+  color:#172338 !important;
+}
+body.light-mode .hijri-sub, body.page-light .hijri-sub { color:#9a7414 !important; }
+body.light-mode .hijri-main, body.page-light .hijri-main,
+body.light-mode .hijri-main *, body.page-light .hijri-main *,
+body.light-mode .hijri-alt, body.page-light .hijri-alt {
+  color:#172338 !important;
+}
+body.light-mode .hijri-year, body.page-light .hijri-year { color:#9a7414 !important; }
+body.light-mode #tileDashboard .tile-list,
+body.page-light #tileDashboard .tile-list,
+body.light-mode #tileDashboard .tile-list li,
+body.page-light #tileDashboard .tile-list li { color:#52627d !important; }
+body.light-mode .tile-title, body.page-light .tile-title,
+body.light-mode .tile-subtitle, body.page-light .tile-subtitle { color:#172338 !important; }
+body.light-mode .coach-bar, body.page-light .coach-bar { color:#172338 !important; }
+body.light-mode .islamic-dates, body.page-light .islamic-dates,
+body.light-mode .islamic-dates *, body.page-light .islamic-dates * { color:#172338; }
+body.light-mode .islamic-dates .date-value, body.page-light .islamic-dates .date-value { color:#2a6fe0 !important; }
+body.page-dark .hijri-main, body.page-dark .hijri-main *,
+body.page-dark .hijri-alt { color:#f4f6fb !important; }
+body.page-dark .hijri-sub { color:#e3bd45 !important; }
+body.page-dark #tileDashboard .tile-list,
+body.page-dark #tileDashboard .tile-list li { color:#aebbd0 !important; }
+</style>
 </head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
@@ -13178,41 +13210,7 @@ function exportCoachHistoryPdf(){
   }).join('');
   const w=window.open('','_blank');
   if(!w){showToast('Allow pop-ups to open the PDF print view.');return;}
-  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style>
-<style id="recite-theme-contrast-fix">
-/* Theme contrast repair: only CSS, no polling or runtime work. */
-body.light-mode, body.page-light {
-  color: #172338 !important;
-  background: radial-gradient(1200px 600px at 50% -220px,#e6edfa 0%,#f5f7fb 60%) !important;
-}
-body.light-mode .hijri-card, body.page-light .hijri-card {
-  color:#172338 !important;
-}
-body.light-mode .hijri-sub, body.page-light .hijri-sub { color:#9a7414 !important; }
-body.light-mode .hijri-main, body.page-light .hijri-main,
-body.light-mode .hijri-main *, body.page-light .hijri-main *,
-body.light-mode .hijri-alt, body.page-light .hijri-alt {
-  color:#172338 !important;
-}
-body.light-mode .hijri-year, body.page-light .hijri-year { color:#9a7414 !important; }
-body.light-mode #tileDashboard .tile-list,
-body.page-light #tileDashboard .tile-list,
-body.light-mode #tileDashboard .tile-list li,
-body.page-light #tileDashboard .tile-list li { color:#52627d !important; }
-body.light-mode .tile-title, body.page-light .tile-title,
-body.light-mode .tile-subtitle, body.page-light .tile-subtitle { color:#172338 !important; }
-body.light-mode .coach-bar, body.page-light .coach-bar { color:#172338 !important; }
-body.light-mode .islamic-dates, body.page-light .islamic-dates,
-body.light-mode .islamic-dates *, body.page-light .islamic-dates * { color:#172338; }
-body.light-mode .islamic-dates .date-value, body.page-light .islamic-dates .date-value { color:#2a6fe0 !important; }
-body.page-dark .hijri-main, body.page-dark .hijri-main *,
-body.page-dark .hijri-alt { color:#f4f6fb !important; }
-body.page-dark .hijri-sub { color:#e3bd45 !important; }
-body.page-dark #tileDashboard .tile-list,
-body.page-dark #tileDashboard .tile-list li { color:#aebbd0 !important; }
-</style>
-
-</head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script></body></html>'); w.document.close();
+  w.document.open(); w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Recite History</title><style>body{font:14px Arial,sans-serif;color:#111;margin:28px}h1{font-size:22px}article{break-inside:avoid;border:1px solid #bbb;border-radius:8px;padding:12px;margin:12px 0}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0;line-height:1.45}@media print{button{display:none}}</style></head><body><h1>Recite — Recitation History</h1><p>Generated '+safe(historyDateTime(Date.now()))+'</p>'+(rows||'<p>No sessions recorded.</p>')+'<script>window.onload=function(){window.print();};<\/script></body></html>'); w.document.close();
 }
 
 (function wireProgressMenu(){
