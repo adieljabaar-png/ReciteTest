@@ -3819,6 +3819,8 @@ const QTEXT_STYLES = [
   { id:'madani',    name:'Madani',             note:'KFGQPC Uthmanic Hafs (Madinah Mushaf)',   sample:'مَٰلِكِ يَوْمِ ٱلدِّينِ ۝ إِيَّاكَ نَعْبُدُ' }
 ];
 /* 'indopak' and 'nastaleeq' share the IndoPak text pipeline; the rest use Uthmani (Hafs) text. */
+/* Show the sukun as the half-moon (crescent) form U+06E1 instead of a full circle U+0652, in every style. */
+function halfMoonSukun(t){ return String(t).replace(/\u0652/g, '\u06E1'); }
 function qtUsesIndoPakText(){ const q = currentQText(); return q === 'indopak' || q === 'nastaleeq'; }
 function currentQText(){
   try{ const v = localStorage.getItem(QTEXT_KEY); if(QTEXT_STYLES.some(x => x.id === v)) return v; }catch(_){}
@@ -11686,7 +11688,7 @@ function renderReaderPage(pageNumber, token){
       if(shouldShowBismillah(a.surah)){
         const b = document.createElement('div'); b.className = 'mushaf-bismillah-line';
         const o1 = document.createElement('span'); o1.className = 'bism-orn'; o1.setAttribute('aria-hidden','true'); o1.textContent = '۞';
-        const t = document.createElement('span'); t.className = 'bism-text'; t.textContent = qtUsesIndoPakText() ? IP_BISMILLAH : BISMILLAH_UTHMANI;
+        const t = document.createElement('span'); t.className = 'bism-text'; t.textContent = halfMoonSukun(qtUsesIndoPakText() ? IP_BISMILLAH : BISMILLAH_UTHMANI);
         const o2 = document.createElement('span'); o2.className = 'bism-orn'; o2.setAttribute('aria-hidden','true'); o2.textContent = '۞';
         b.appendChild(o1); b.appendChild(t); b.appendChild(o2);
         h.appendChild(b);   /* Bismillah now lives INSIDE the Surah rectangle */
@@ -11733,7 +11735,7 @@ function renderReaderPage(pageNumber, token){
     if(pageNumber===122 && !content.querySelector('.ayah')) span.classList.add('juz-start');
     if(pageNumber===201) span.classList.remove('juz-start');
     if(pageNumber===202 && !content.querySelector('.ayah')) span.classList.add('juz-start');
-    span.appendChild(document.createTextNode(text + ' '));
+    span.appendChild(document.createTextNode(halfMoonSukun(text) + ' '));
     const mark = document.createElement('span'); mark.className = 'mushaf-ayah-mark'; mark.textContent = toAr(displayAyah);
     span.appendChild(mark);
     if(isSajdah){ const sj = document.createElement('span'); sj.className = 'mushaf-sajdah-mark'; sj.textContent = '۩'; sj.title = 'Sajidah verse'; span.appendChild(sj); sajdahRefs.push(verseKey); }
