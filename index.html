@@ -2851,6 +2851,17 @@ body.rc-reference .tile-icon{grid-column:1;grid-row:1/3;display:flex!important;a
 body.rc-reference .tile-icon svg{width:min(100%,100px);height:auto;max-height:100px;overflow:visible}
 body.rc-reference .tile-title{grid-column:2;grid-row:1;align-self:end;color:#fff!important;font-size:clamp(16px,4.2vw,21px)!important;line-height:1.12!important;font-weight:800!important}
 body.rc-reference .tile-sub{grid-column:2;grid-row:2;align-self:start;color:#dbe5f4!important;font-size:clamp(11px,3vw,14px)!important;line-height:1.35!important;white-space:normal!important}
+/* Centre the labels within the text column, matching the Prayer Times tile. */
+body.rc-reference #tileSurahIndex .tile-title,
+body.rc-reference #tileSurahIndex .tile-sub,
+body.rc-reference #tileJuzIndex .tile-title,
+body.rc-reference #tileJuzIndex .tile-sub,
+body.rc-reference #tilePlayAudio .tile-title,
+body.rc-reference #tilePlayAudio .tile-sub{
+  width:100%!important;
+  text-align:center!important;
+  justify-self:stretch!important;
+}
 body.rc-reference .coach-bar{background:linear-gradient(135deg,#ffe58e,#e9ad24)!important;color:#08172b!important;border:1px solid #ffe08a!important;border-radius:24px!important;box-shadow:0 8px 22px #0007!important}
 body.rc-reference .rc-bottom-nav{display:grid}
 .rc-bottom-nav{position:fixed;z-index:10000;left:10px;right:10px;bottom:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:7px 3px calc(7px + env(safe-area-inset-bottom,0px));border:1px solid #d9aa4d;border-bottom:0;border-radius:22px 22px 0 0;background:linear-gradient(180deg,#102641f5,#061326fa);box-shadow:0 -5px 24px #0007;backdrop-filter:blur(16px);box-sizing:border-box}
@@ -13777,11 +13788,13 @@ function openInfoModal(){
       '<li><b>Tafseer:</b> enable Tafseer from the Surah or Juz index, choose a language and edition (English — Ibn Kathir, English — Maarif-ul-Quran, or Turkish — Ibn Kathir), then tap an ayah to show its Tafseer below the verse in place of the translation. Tafseer is cached for repeat access; an internet connection is needed for the first download.</li>' +
       '<li><b>Bookmarks:</b> save verses and return to them later.</li>' +
       '<li><b>Reading progress:</b> continue from your saved place and use the available jump and navigation controls.</li>' +
+      '<li><b>Quran Reader Text styles:</b> choose IndoPak, IndoPak Nastaleeq, Amiri Quran, Scheherazade New, Noto Naskh Arabic, Madani, or Current Quran Text (Uthmani) in Settings. This choice changes the Quran Reader only.</li>' +
     '</ul></div>' +
     '<div class="feature"><h3><span class="fnum">2</span> 🎙️ Recitation coach — three modes</h3><ul>' +
       '<li><b>Follow:</b> live word-by-word highlighting as you recite. History records the Surah, ayah range, last ayah reached, and date/time when Hide text is not ticked.</li>' +
       '<li><b>Tajweed:</b> recitation feedback and available Tajweed rule checks.</li>' +
       '<li><b>Recite:</b> begin reciting without first choosing a surah; the identified Quran passage appears during the session.</li>' +
+      '<li><b>Quran Coach Text styles:</b> choose IndoPak, IndoPak Nastaleeq, Amiri Quran, Scheherazade New, Noto Naskh Arabic, Madani, or Current Quran Text (Uthmani) in Settings. This choice changes the Quran Coach only and is saved separately from the Reader text style.</li>' +
       '<li><b>Hide text / Reveal text:</b> practise from memory. When Hide text is ticked, the session is filed under <b>Follow with hidden text</b>; any ayah revealed is marked in that session.</li>' +
       '<li><b>History:</b> review each Follow and Tajweed session with its date and time. Follow records the Surah and ayah range practised with hidden text, the last ayah reached, and any ayah revealed using the Reveal control. Tajweed records the passage, accuracy, mistakes and progress report.</li>' +
       '<li><b>PDF export:</b> save your History report as a PDF from the History tab; use <b>reset history?</b> at the bottom of the list to clear saved logs.</li>' +
