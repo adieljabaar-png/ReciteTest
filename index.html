@@ -3123,16 +3123,18 @@ body.light-mode #screenCoach .toggle.mode-pill[data-mode].active{
 #screenPrayer .sub-header h1{grid-column:2;grid-row:1;flex:none;text-align:center;white-space:nowrap;overflow:visible;}
 #screenPrayer .sub-header .sub-note{grid-column:3;grid-row:1;justify-self:end;}
 
-/* Coach heading is on its own centered row; status and Info share a row beneath it. */
-#screenCoach .coach-screen-header{display:flex;flex-direction:column;align-items:stretch;gap:.45rem;padding:.35rem 0 .55rem;}
-#screenCoach .coach-title{display:block;flex:none;width:100%;box-sizing:border-box;text-align:center;padding:0;margin:0;color:#ffe19a;font:700 clamp(34px,8vw,56px)/.95 Georgia,'Times New Roman',serif;letter-spacing:-1.5px;text-shadow:0 2px 5px #000;white-space:nowrap;}
-#screenCoach .coach-header-controls{display:flex;align-items:center;justify-content:space-between;gap:.5rem;}
+/* Keep Coach title between Back and moon, sized to fit on narrow portrait screens. */
+#screenCoach .coach-screen-header{display:block;padding:.35rem 0 .55rem;}
+#screenCoach .coach-header-controls{display:flex;align-items:center;gap:.45rem;width:100%;min-width:0;}
+#screenCoach .coach-header-controls #btnBackHome{flex:0 0 auto;}
+#screenCoach .coach-title{display:block;flex:1 1 auto;min-width:0;text-align:center;padding:0;margin:0;color:#ffe19a;font:700 clamp(12px,4vw,17px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:-.35px;text-shadow:0 2px 5px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#screenCoach .coach-header-controls #btnTheme{flex:0 0 auto;}
 #screenCoach .coach-status-row{display:flex;align-items:stretch;gap:.5rem;width:100%;min-width:0;margin-bottom:.5rem;}
 #screenCoach .coach-status-row .statusbar{flex:1 1 auto;min-width:0;}
 #screenCoach #btnInfo{flex:0 0 auto;align-self:stretch;min-height:0;height:auto;padding:0 .9rem;}
 @media(max-width:420px){
-  #screenCoach .coach-screen-header{gap:.4rem;}
-  #screenCoach .coach-title{font-size:clamp(30px,8vw,38px);}
+  #screenCoach .coach-header-controls{gap:.3rem;}
+  #screenCoach .coach-title{font-size:clamp(11px,3.8vw,15px);letter-spacing:-.45px;}
   #screenCoach .coach-status-row{gap:.35rem;}
   #screenCoach .coach-status-row .statusbar{padding:.65rem .7rem;gap:.45rem;}
   #screenCoach .coach-status-row .statusbar .hint{max-width:38%;}
@@ -3507,9 +3509,9 @@ body.light-mode #screenCoach .toggle.mode-pill[data-mode].active{
 </div>
 <div class="app screen" id="screenCoach" hidden="">
   <header class="coach-screen-header">
-    <span class="coach-title">Quran Recitation Coach</span>
     <div class="coach-header-controls">
       <button id="btnBackHome" class="back-pill" aria-label="Back to home">Back</button>
+      <span class="coach-title">Quran Recitation Coach</span>
       <button id="btnTheme" class="iconbtn" aria-label="Toggle theme">🌙</button>
     </div>
   </header>
