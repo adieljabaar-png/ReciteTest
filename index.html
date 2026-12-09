@@ -6232,7 +6232,7 @@ async function applyTajweedColorsToCoach(){
   coachTajweedReady = false;
   updateTajweedStatusChip();
   if (mode !== 'surah' || !words.length) return;
-  if (followOnly) return;
+  if (followOnly || reciteMode) return;
   addFeedback('🎨 Loading Tajweed colors…', false, true);
   let verses;
   try{ verses = await fetchCoachTajweed(surahNum); }
@@ -6248,7 +6248,7 @@ async function applyTajweedColorsToCoach(){
     return;
   }
   if (gen !== coachTajweedGen) return;
-  if (followOnly) return;
+  if (followOnly || reciteMode) return;
   const tajMap = new Map();
   verses.forEach(v => {
     let verseKey = v.verse_key || (surahNum + ':' + v.verse_number);
@@ -9404,8 +9404,8 @@ async function loadSurah(n, keepFeedback){
     renderVerses(arJson.data.ayahs, translations);
     setStatus('Ready', 'idle', surahMeta.numberOfAyahs + ' ayahs · ' + (micPermission==='granted' ? 'Mic on' : 'Tap Start reciting to allow mic'));
     if(!keepFeedback) feedbackEl.innerHTML = '<div class="line"><b>' + surahMeta.englishName + '</b> <span class="ar">' + surahMeta.name + '</span> — loaded.</div>';
-    if (!followOnly){ coachTajweedApplied = false; coachTajweedReady = false; applyTajweedColorsToCoach(); }
-    else { fetchCoachTajweed(surahNum).catch(() => {}); }
+    if (!followOnly && !reciteMode){ coachTajweedApplied = false; coachTajweedReady = false; applyTajweedColorsToCoach(); }
+    else { removeTajweedColorsFromCoach(); }
   }catch(e){ console.error('[QuranCoach] loadSurah failed:', e); showLoadError(e); }
 }
 function describeError(e){ if(!e) return 'Unknown error'; if(e.name === 'AbortError') return 'Request timed out after ' + (FETCH_TIMEOUT_MS/1000) + ' s'; if(e.message) return e.message; return String(e); }
