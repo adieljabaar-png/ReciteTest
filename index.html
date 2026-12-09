@@ -373,6 +373,7 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
   font-synthesis:none;
   font-kerning:normal;
   text-rendering:geometricPrecision;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1,"locl" 1;
 }
 #screenCoach #pageEl .w,
 #screenCoach #pageEl .w-deco,
@@ -9396,6 +9397,31 @@ function explainFetchFailure(settled){
   if(!settled.value.ok) return 'HTTP ' + settled.value.status + ' ' + (settled.value.statusText || '');
   return 'unknown error';
 }
+
+/* Quran Coach Uthmani text is sourced from the same Quran.com v4 field as the Reader.
+   Keep AlQuranCloud for Coach metadata/translations, but never let its alternate
+   orthography replace the Reader's canonical text in Coach. */
+async function fetchCoachReaderUthmani(surahNumber, expectedCount){
+  const total = Math.max(1, Number(expectedCount) || 1);
+  const pageCount = Math.ceil(total / 50);
+  const pages = await Promise.all(Array.from({length:pageCount}, async (_, i) => {
+    const url = QURAN_API_V4 + '/verses/by_chapter/' + Number(surahNumber) +
+      '?fields=text_uthmani&per_page=50&page=' + (i + 1);
+    const res = await fetchWithTimeout(url, FETCH_TIMEOUT_MS);
+    if(!res.ok) throw new Error('Quran Reader text source HTTP ' + res.status);
+    const json = await res.json();
+    if(!json || !Array.isArray(json.verses)) throw new Error('Invalid Quran Reader text response');
+    return json.verses;
+  }));
+  const byKey = new Map();
+  pages.flat().forEach(v => {
+    if(v && v.verse_key && typeof v.text_uthmani === 'string')
+      byKey.set(String(v.verse_key), v.text_uthmani);
+  });
+  if(byKey.size !== total) throw new Error('Quran Reader text source returned an incomplete Surah');
+  return byKey;
+}
+
 async function loadSurah(n, keepFeedback){
   stopEverything(true);
   mode = 'surah'; surahNum = Math.min(114, Math.max(1, Math.round(n)||1));
@@ -9419,6 +9445,17 @@ async function loadSurah(n, keepFeedback){
     const arJson = await arSettled.value.json();
     if(arJson.code !== 200 || !arJson.data || !arJson.data.ayahs) throw new Error('Unexpected Arabic API response');
     surahMeta = { number: arJson.data.number, name: arJson.data.name, englishName: arJson.data.englishName, numberOfAyahs: arJson.data.numberOfAyahs };
+    /* Uthmani Coach text must match the Quran Reader character-for-character.
+       Preserve the Coach verse objects and metadata; replace only their Arabic text. */
+    if(!qtUsesIndoPakText(currentCoachQText())){
+      const readerText = await fetchCoachReaderUthmani(surahNum, surahMeta.numberOfAyahs);
+      arJson.data.ayahs.forEach(a => {
+        const key = surahNum + ':' + Number(a.numberInSurah);
+        const exactText = readerText.get(key);
+        if(typeof exactText !== 'string') throw new Error('Missing Reader Quran text for ' + key);
+        a.text = exactText;
+      });
+    }
     const firstAyah = arJson.data.ayahs && arJson.data.ayahs[0];
     surahStartPage = (firstAyah && typeof firstAyah.page === 'number') ? firstAyah.page : 1;
     applyModeUI();
