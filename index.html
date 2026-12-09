@@ -367,17 +367,21 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 #screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="uthmani"] #pageEl{
   font-family:'Amiri','Amiri Quran','Scheherazade New',serif;-webkit-text-stroke:0;
 }
+/* Match the Reader's normal Arabic shaping defaults in ordinary Coach mode.
+   Do not force mark/mkmk/locl features or geometricPrecision here: WebKit's
+   Arabic mark positioning can differ under that forced feature combination.
+   The browser/font must position the original downloaded combining marks. */
 #screenCoach:not(.coach-tajweed-mode) #pageEl{
   font-synthesis:none;
   font-kerning:normal;
-  font-variant-ligatures:contextual common-ligatures;
-  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1,"locl" 1;
-  text-rendering:geometricPrecision;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1;
+  text-rendering:optimizeLegibility;
 }
 #screenCoach:not(.coach-tajweed-mode) #pageEl .w,
 #screenCoach:not(.coach-tajweed-mode) #pageEl .w-deco,
 #screenCoach:not(.coach-tajweed-mode) #pageEl .ayah{
-  font-feature-settings:inherit;font-kerning:inherit;font-variant-ligatures:inherit;
+  font-feature-settings:inherit;
+  font-kerning:inherit;
 }
 #screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="indopak"] #pageEl .mushaf-inner,
 #screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.4;}
