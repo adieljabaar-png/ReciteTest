@@ -15687,7 +15687,7 @@ const destinations={surah:'tileSurahIndex',juz:'tileJuzIndex',audio:'tilePlayAud
 const hash=(location.hash||'').slice(1);
 if(hash==='today')route('today');else if(hash==='settings')route('settings');else if(destinations[hash])invoke(destinations[hash]);
 })();</script><script id="swipe-back-home">
-/* Short left-to-right swipe returns to the Home screen from:
+/* Short left-to-right or right-to-left swipe returns to the Home screen from:
    Surah index, Juz index, Play audio, Prayer Times, Dashboard, Quran Recitation Coach, Bookmarks;
    and to the Dashboard from Hifz Test and Tajweed Colors.
    It "presses" the screen's own (hidden) Back control, so all existing clean-up (stop audio/mic,
@@ -15766,9 +15766,9 @@ if(hash==='today')route('today');else if(hash==='settings')route('settings');els
     var s = g; g = null;
     if (!s || !e.changedTouches.length) return;
     var t = e.changedTouches[0];
-    var dx = t.clientX - s.x, dy = t.clientY - s.y;
-    if (dx < MIN_DX) return;                                    /* left-to-right only, long enough */
-    if (Math.abs(dy) > MAX_DY || Math.abs(dy) > dx * RATIO) return;
+    var dx = t.clientX - s.x, dy = t.clientY - s.y, absDx = Math.abs(dx);
+    if (absDx < MIN_DX) return;                                 /* left-to-right or right-to-left, long enough */
+    if (Math.abs(dy) > MAX_DY || Math.abs(dy) > absDx * RATIO) return;
     if (Date.now() - s.t > MAX_MS) return;
     var scr = activeScreen();
     if (!scr || scr.backId !== s.backId) return;                /* screen changed mid-gesture */
