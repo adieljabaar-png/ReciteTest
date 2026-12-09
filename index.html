@@ -344,16 +344,43 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 .rc-qtext-item .qt-sample[data-qs="noto"]{font-family:'Noto Naskh Arabic','Amiri Quran',serif}
 .rc-qtext-item .qt-sample[data-qs="madani"]{font-family:'UthmanicHafs','KFGQPC Uthmanic Script HAFS','Amiri Quran',serif}
 .rc-qtext-item .qt-sample[data-qs="uthmani"]{font-family:'Amiri','Amiri Quran',serif}
-/* Coach typography is isolated from the Reader and Play Audio screens. */
-#screenCoach[data-coach-qtext="indopak"] #pageEl,
-#screenCoach[data-coach-qtext="nastaleeq"] #pageEl{font-family:'IndoPakNastaleeq','Al Qalam Quran','Noto Nastaliq Urdu','Amiri',serif;-webkit-text-stroke:.45px currentColor;}
-#screenCoach[data-coach-qtext="amirq"] #pageEl{font-family:'Amiri Quran','Amiri','Scheherazade New',serif;-webkit-text-stroke:0;}
-#screenCoach[data-coach-qtext="schez"] #pageEl{font-family:'Scheherazade New','Amiri Quran','Amiri',serif;-webkit-text-stroke:0;}
-#screenCoach[data-coach-qtext="noto"] #pageEl{font-family:'Noto Naskh Arabic','Amiri Quran','Amiri',serif;-webkit-text-stroke:0;}
-#screenCoach[data-coach-qtext="madani"] #pageEl{font-family:'UthmanicHafs','KFGQPC Uthmanic Script HAFS','Amiri Quran',serif;-webkit-text-stroke:0;}
-#screenCoach[data-coach-qtext="uthmani"] #pageEl{font-family:'Amiri','Amiri Quran','Scheherazade New',serif;-webkit-text-stroke:0;}
-#screenCoach[data-coach-qtext="indopak"] #pageEl .mushaf-inner,
-#screenCoach[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.4;}
+/* Coach ordinary Follow/Recite text mirrors the Reader's Quran font stacks and
+   OpenType Arabic mark positioning. Tajweed is deliberately excluded so its
+   existing glyphs, colours and typography remain unchanged. */
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="indopak"] #pageEl,
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="nastaleeq"] #pageEl{
+  font-family:'IndoPakNastaleeq','Al Qalam Quran','Noto Nastaliq Urdu','Amiri',serif;
+  -webkit-text-stroke:.6px currentColor;
+}
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="amirq"] #pageEl{
+  font-family:'Amiri Quran','Amiri','Scheherazade New','Noto Naskh Arabic',serif;-webkit-text-stroke:0;
+}
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="schez"] #pageEl{
+  font-family:'Scheherazade New','Amiri Quran','Amiri','Noto Naskh Arabic',serif;-webkit-text-stroke:0;
+}
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="noto"] #pageEl{
+  font-family:'Noto Naskh Arabic','Amiri Quran','Scheherazade New','Amiri',serif;-webkit-text-stroke:0;
+}
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="madani"] #pageEl{
+  font-family:'UthmanicHafs','KFGQPC Uthmanic Script HAFS','Amiri Quran','Scheherazade New','Amiri',serif;-webkit-text-stroke:0;
+}
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="uthmani"] #pageEl{
+  font-family:'Amiri','Amiri Quran','Scheherazade New',serif;-webkit-text-stroke:0;
+}
+#screenCoach:not(.coach-tajweed-mode) #pageEl{
+  font-synthesis:none;
+  font-kerning:normal;
+  font-variant-ligatures:contextual common-ligatures;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1,"locl" 1;
+  text-rendering:geometricPrecision;
+}
+#screenCoach:not(.coach-tajweed-mode) #pageEl .w,
+#screenCoach:not(.coach-tajweed-mode) #pageEl .w-deco,
+#screenCoach:not(.coach-tajweed-mode) #pageEl .ayah{
+  font-feature-settings:inherit;font-kerning:inherit;font-variant-ligatures:inherit;
+}
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="indopak"] #pageEl .mushaf-inner,
+#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.4;}
 .rc-qtext-back{margin-bottom:10px;min-height:36px!important;padding:6px 12px!important;width:auto;font-size:.8rem!important}
 </style>
 <title>Quran Recitation Coach</title>
@@ -3164,6 +3191,38 @@ body.light-mode #screenCoach .toggle.mode-pill[data-mode].active{
   #screenCoach #btnInfo{padding:0 .7rem;}
 }
 </style>
+
+<style id="recite-bottom-nav-viewport-fix">
+/* Keep the main navigation attached to the device viewport, not the scrolling content. */
+html body > nav.rc-bottom-nav,
+body > .rc-bottom-nav {
+  position: fixed !important;
+  top: auto !important;
+  bottom: 0 !important;
+  left: 10px !important;
+  right: 10px !important;
+  width: auto !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 2147483000 !important;
+  box-sizing: border-box !important;
+  padding-bottom: max(7px, env(safe-area-inset-bottom, 0px)) !important;
+  -webkit-transform: none !important;
+}
+@media (min-width: 700px) {
+  html body > nav.rc-bottom-nav,
+  body > .rc-bottom-nav {
+    left: 50% !important;
+    right: auto !important;
+    width: min(900px, calc(100% - 32px)) !important;
+    transform: translateX(-50%) !important;
+    -webkit-transform: translateX(-50%) !important;
+  }
+}
+body.rc-reference {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+}
+</style>
 </head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
@@ -3977,16 +4036,24 @@ const QTEXT_STYLES = [
   { id:'uthmani',   name:'Current Quran Text (Uthmani)', note:'Original Uthmani text currently used by the Coach', sample:'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝' }
 ];
 /* IndoPak styles use IndoPak source text; all other styles use Uthmani Hafs text. */
-/* Show the sukun as a half-moon, never a full circle, in all six scripts.
-   Embedded IndoPak font (indopak + nastaleeq): U+0652 is the half-moon glyph and U+06E1 is a full ring, so use U+0652.
-   Naskh / Uthmani fonts (Amiri Quran, Scheherazade, Noto Naskh, Madani): U+06E1 is the half-moon (head of khah) and U+0652 is a ring, so use U+06E1.
-   Silent-letter marks get the same half-moon. */
+/* Normalize every displayed sukun / silent-letter zero to the half-moon
+   glyph supported by the selected script. Keep the source Quran string intact:
+   this helper is display-only and must never be used to build ASR/Tajweed tokens.
+   IndoPak fonts: U+0652 renders as the half-moon; U+06E1 can render as a ring.
+   Naskh/Uthmani fonts: U+06E1 is the half-moon; U+0652 can render as a ring.
+   U+06DF (small high rounded zero) and U+06E0 (small high upright zero) are
+   silent-letter marks and are normalized too in every script. */
 function halfMoonSukun(t, style){
   const q = style || currentQText();
-  const s = String(t);
-  if(q === 'indopak' || q === 'nastaleeq') return s.replace(/\u06E1/g, '\u0652');   /* any ring (sukun or silent-letter circle) becomes the half-moon */
-  /* Uthmani scripts: sukun circle U+0652 and the silent-letter marks U+06DF (round zero) / U+06E0 (rectangular zero) all become the half-moon U+06E1 */
-  return s.replace(/[\u0652\u06DF\u06E0]/g, '\u06E1');
+  const target = (q === 'indopak' || q === 'nastaleeq') ? '\u0652' : '\u06E1';
+  /* Silent Alif must not carry a sukun/zero sign. Strip only the sukun-family
+     marks attached to an Alif letter; retain Fathah and every other legitimate
+     Quranic vowel/Madd mark. This is display-only; source tokens stay intact. */
+  const alif = '[\u0627\u0622\u0623\u0625\u0671\u0672\u0673\u0675\u0676\u0677\u{1EE00}]';
+  const withoutAlifSukun = String(t).replace(new RegExp('(' + alif + ')([\u064B-\u065F\u0670\u06D6-\u06ED]*)', 'gu'), (cluster, letter, marks) => {
+    return letter + Array.from(marks).filter(mark => !/[\u0652\u06DF\u06E0\u06E1]/u.test(mark)).join('');
+  });
+  return withoutAlifSukun.replace(/[\u0652\u06DF\u06E0\u06E1]/g, target);
 }
 function qtUsesIndoPakText(style){ const q = style || currentQText(); return q === 'indopak' || q === 'nastaleeq'; }
 function currentQText(){
@@ -4460,6 +4527,7 @@ function gregorianToHijri(date){
 const matchLevel = 'strict';
 let followOnly   = localStorage.getItem('qc.followOnly') !== '0';
 let reciteMode = false, reciteLocked = false;   /* Recite tab: Follow engine + online ayah search */
+if(coachScreenEl) coachScreenEl.classList.toggle('coach-tajweed-mode', !followOnly && !reciteMode);
 let hideText     = localStorage.getItem('qc.hideText') === '1';
 let revealAllText = false;
 let theme = 'dark';
@@ -6240,7 +6308,7 @@ async function applyTajweedColorsToCoach(){
       if (!/<span class="tj-/.test(tWord.html)) return;
       sourceColored++;
       if (normArCached(w.raw) !== tWord.norm) return;
-      w.el.innerHTML = tWord.html;
+      w.el.innerHTML = halfMoonSukun(tWord.html, currentCoachQText());
       w.tjRules = parseTajweedWordRules(tWord.html);
       w.normNoSilent = tWord.normNoSilent || w.norm;
       if (w.tjRules) w.tjRules.normNoSilent = w.normNoSilent;
@@ -6279,7 +6347,7 @@ function removeTajweedColorsFromCoach(){
   const tjPill = document.getElementById('modeTajweedBtn');
   if (tjPill){ tjPill.textContent = 'Tajweed'; tjPill.setAttribute('aria-label', 'Tajweed mode'); }
   if (!coachTajweedApplied) return;
-  words.forEach(w => { w.el.textContent = w.raw; w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
+  words.forEach(w => { w.el.textContent = halfMoonSukun(w.raw, currentCoachQText()); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
   coachTajweedApplied = false;
 }
 
@@ -9224,6 +9292,7 @@ function setRecitationMode(modeName){
   reciteReset();
   reciteMode = wantRecite; reciteLocked = false;
   followOnly = newFollow;
+  if(coachScreenEl) coachScreenEl.classList.toggle('coach-tajweed-mode', !newFollow && !wantRecite);
   if(!wantRecite){ try{ localStorage.setItem('qc.followOnly', followOnly ? '1' : '0'); }catch(e){} }
   pendingHeard.length = 0; consecutiveReds = 0;
   lastDirectCommitIdx = -1; lastDirectCommitAt = 0; lastCommitBatchId = -1; silentWarned = false;
@@ -9362,7 +9431,7 @@ function renderVerses(ayahs, translations){
   if(speechRecognition){ speechRecognition.__dead = true; }
   function pushWord(tok, surahId, ayahNum, parent){
     const span=document.createElement('span');
-    span.className='w'; span.textContent=tok;
+    span.className='w'; span.textContent=halfMoonSukun(tok, currentCoachQText());
     const myIndex = words.length;
     span.dataset.idx = String(myIndex);
     parent.appendChild(span);
@@ -9375,7 +9444,7 @@ function renderVerses(ayahs, translations){
   function pushDecoration(tok, parent){
     const span = document.createElement('span');
     span.className = 'w-deco';
-    span.textContent = tok;
+    span.textContent = halfMoonSukun(tok, currentCoachQText());
     parent.appendChild(span);
   }
   let lastSurah = -1;
