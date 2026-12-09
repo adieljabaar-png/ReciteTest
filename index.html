@@ -224,37 +224,6 @@
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<script id="recite-uniform-scale">
-/* Recite uniform screen scaling.
-   Reference design = iPhone portrait (414pt wide). Every size in the override
-   block is multiplied by --u so tabs, text and icons keep the iPhone ratio.
-   Scale stops at 780px column width (u = 780/414). Wide screens use the
-   landscape layout in a single centred column. */
-(function(){
-  var d=document.documentElement, REF=414, MAX=780/REF, MIN=12/15.84, last={w:0,h:0}, raf=0;
-  function ed(){var a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);}
-  function apply(){
-    raf=0;
-    var w=d.clientWidth||window.innerWidth, h=window.innerHeight;
-    if(ed()&&w===last.w&&last.h)h=Math.max(h,last.h);   /* soft keyboard must not rescale */
-    last={w:w,h:h};
-    var u=Math.max(MIN,Math.min(MAX,Math.min(w/REF,Math.max(1,h/REF))));
-    d.style.setProperty('--u',u.toFixed(4));
-    var wide=w>=700||w>h, short=Math.min(w,h);
-    var coarse=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
-    var dev=short<600?'phone':(coarse&&Math.max(w,h)<=1400?'tablet':'desktop');
-    var c=d.classList;
-    c.add('rs'); c.toggle('wide',wide); c.toggle('rs-land',w>h); c.toggle('rs-port',w<=h);
-    ['phone','tablet','desktop'].forEach(function(n){c.toggle('dev-'+n,n===dev);});
-  }
-  function sched(){if(!raf)raf=requestAnimationFrame(apply);}
-  apply();
-  addEventListener('resize',sched,{passive:true});
-  addEventListener('orientationchange',function(){setTimeout(apply,120);setTimeout(apply,400);});
-  document.addEventListener('DOMContentLoaded',apply);
-})();
-</script>
-
 <meta name="theme-color" content="#0d1119">
 <meta name="google-site-verification" content="KYcJNZv6RsJdXAIpwZHUuKMi3_YIYT1OCAjw7guBctQ">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3227,77 +3196,6 @@ body.rc-reference {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
 }
 </style>
-<style id="recite-uniform-scale-css">
-/* ===== Recite uniform scaling (loaded last). --u = screen width / 414, max 780/414 ===== */
-html.rs{
-  --col:calc(394px * var(--u));
-  font-size:calc(15.84px * var(--u)) !important;   /* all rem-based sizes scale with --u */
-}
-html.rs body{overflow-x:hidden}
-html.rs .app{max-width:var(--col) !important;width:100% !important;margin-left:auto !important;margin-right:auto !important}
-/* Wide screens: landscape-mode rendering, single centred column */
-html.rs.wide body{
-  padding-top:calc(var(--safe-top,0px) + .5051rem);
-  padding-bottom:calc(var(--safe-bottom,0px) + .6313rem);
-  padding-left:calc(var(--safe-left,0px) + .8838rem);
-  padding-right:calc(var(--safe-right,0px) + .8838rem);
-}
-html.rs.wide .modal-bg,html.rs.wide .sheet,html.rs.wide .modal,html.rs.wide .dialog{max-height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
-html.rs.wide img,html.rs.wide video,html.rs.wide canvas,html.rs.wide iframe{max-width:100%}
-
-/* ---- Brand header ---- */
-html.rs .rc-brand{max-width:var(--col) !important;width:100% !important;margin:0 auto calc(12px * var(--u)) !important;padding:calc(8px * var(--u)) calc(4px * var(--u)) calc(13px * var(--u)) !important;gap:calc(7.5px * var(--u)) !important;border-bottom-width:calc(2px * var(--u))}
-html.rs .rc-wordmark-book-img,html.rs .rc-quran{width:calc(54px * var(--u)) !important;height:calc(54px * var(--u)) !important;flex:0 0 calc(54px * var(--u)) !important;max-width:none !important;max-height:none !important;object-fit:contain !important}
-html.rs .rc-wordmark{font-size:calc(31.5px * var(--u)) !important;letter-spacing:calc(-1px * var(--u)) !important}
-html.rs .rc-divider{height:calc(42px * var(--u)) !important;width:calc(2px * var(--u)) !important}
-html.rs .rc-tagline{font-size:calc(12.4px * var(--u)) !important;max-width:43% !important}
-
-/* ---- Home: hijri card + tiles ---- */
-html.rs body.rc-reference .home-topbar{gap:calc(10px * var(--u)) !important}
-html.rs body.rc-reference .hijri-card{min-height:calc(112px * var(--u)) !important;padding:calc(12px * var(--u)) !important;border-radius:calc(32px * var(--u)) !important}
-html.rs body.rc-reference .home-tiles{gap:calc(12px * var(--u)) !important}
-html.rs body.rc-reference .tile{min-height:calc(145px * var(--u)) !important;padding:calc(12px * var(--u)) !important;border-radius:calc(24px * var(--u)) !important;grid-template-columns:38% minmax(0,1fr) !important}
-html.rs body.rc-reference .tile-icon{width:calc(42px * var(--u)) !important;height:calc(42px * var(--u)) !important;border-radius:calc(11px * var(--u)) !important;justify-self:center}
-html.rs body.rc-reference .tile-icon img,html.rs body.rc-reference .coach-icon img{width:100% !important;height:100% !important;max-width:100% !important;max-height:100% !important;object-fit:contain !important;aspect-ratio:auto}
-html.rs body.rc-reference .tile-icon svg{width:min(100%,calc(100px * var(--u))) !important;height:auto !important;max-height:calc(100px * var(--u)) !important}
-html.rs body.rc-reference .tile-title{font-size:calc(17.4px * var(--u)) !important}
-html.rs body.rc-reference .tile-sub{font-size:calc(12.4px * var(--u)) !important}
-html.rs body.rc-reference #tileDashboard{grid-template-columns:calc(64px * var(--u)) minmax(0,1fr) !important;column-gap:calc(14px * var(--u)) !important;padding:calc(15px * var(--u)) !important}
-html.rs body.rc-reference #tileDashboard .tile-icon{width:calc(60px * var(--u)) !important;height:calc(60px * var(--u)) !important}
-html.rs body.rc-reference #tileDashboard .tile-title{font-size:calc(17.3px * var(--u)) !important}
-html.rs body.rc-reference #tileDashboard .tile-list{margin-top:calc(27px * var(--u)) !important}
-html.rs body.rc-reference .coach-bar{border-radius:calc(24px * var(--u)) !important}
-html.rs .coach-icon{width:calc(48px * var(--u)) !important;height:calc(48px * var(--u)) !important}
-
-/* ---- Feature tabs (Dashboard etc.) ---- */
-html.rs .home-feature-tabs{gap:calc(10px * var(--u)) !important}
-html.rs .home-feature-tabs .feature-tab,html.rs .dash-top-tabs .streak-bar{padding:calc(10px * var(--u)) !important;gap:calc(8px * var(--u)) !important}
-html.rs .home-feature-tabs .ft-icon,html.rs .dash-top-tabs .streak-fire{width:calc(34px * var(--u)) !important;height:calc(34px * var(--u)) !important;font-size:calc(18px * var(--u)) !important;border-radius:calc(10px * var(--u)) !important}
-html.rs .home-feature-tabs .ft-text strong{font-size:calc(12.5px * var(--u)) !important}
-html.rs .home-feature-tabs .ft-text small{font-size:calc(9.6px * var(--u)) !important}
-
-/* ---- Bottom tab bar: same 5-column bar, scaled ---- */
-html.rs body > nav.rc-bottom-nav,html.rs body > .rc-bottom-nav{
-  left:50% !important;right:auto !important;width:var(--col) !important;max-width:none !important;
-  transform:translateX(-50%) !important;-webkit-transform:translateX(-50%) !important;
-  padding:calc(7px * var(--u)) calc(3px * var(--u)) max(calc(7px * var(--u)),env(safe-area-inset-bottom,0px)) !important;
-  border-radius:calc(22px * var(--u)) calc(22px * var(--u)) 0 0 !important;
-}
-html.rs .rc-bottom-nav button{min-height:calc(53px * var(--u)) !important;gap:calc(3px * var(--u)) !important;padding:calc(2px * var(--u)) calc(1px * var(--u)) !important;font-size:calc(11.6px * var(--u)) !important;line-height:1.1 !important}
-html.rs body.rc-reference .rc-bottom-nav svg,html.rs .rc-bottom-nav svg{width:calc(27px * var(--u)) !important;height:calc(27px * var(--u)) !important;aspect-ratio:1 / 1;flex:0 0 auto !important;overflow:visible}
-html.rs body.rc-reference{padding-bottom:calc(96px * var(--u) + env(safe-area-inset-bottom,0px)) !important}
-html.rs .rc-bottom-nav button[aria-current="page"]::after{height:calc(3px * var(--u)) !important}
-
-/* ---- "More" menu and sheet ---- */
-html.rs .home-menu{width:min(calc(340px * var(--u)),calc(100vw - 24px)) !important}
-html.rs .rc-more-mosque{min-height:calc(92px * var(--u)) !important}
-html.rs .rc-more-mosque img{height:calc(82px * var(--u)) !important;width:min(calc(180px * var(--u)),58%) !important;object-fit:contain !important}
-html.rs .home-menu .home-menu-item{min-height:calc(48px * var(--u)) !important}
-html.rs .rc-tab-sheet{max-width:var(--col) !important;bottom:calc(82px * var(--u) + env(safe-area-inset-bottom,0px)) !important}
-html.rs .rc-tab-sheet button{min-height:calc(44px * var(--u)) !important}
-html.rs .rc-sheet-icon{width:calc(28px * var(--u)) !important}
-</style>
-
 </head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
@@ -6382,7 +6280,15 @@ async function applyTajweedColorsToCoach(){
       if (!/<span class="tj-/.test(tWord.html)) return;
       sourceColored++;
       if (normArCached(w.raw) !== tWord.norm) return;
-      w.el.innerHTML = halfMoonSukun(tWord.html, currentCoachQText());
+      if (w.ipDisp){
+        /* Keep the Indo-Pak glyphs; colour the whole word with its first rule. */
+        const m = /class="(tj-[^"\s]+)/.exec(tWord.html);
+        const sp = document.createElement('span'); if (m) sp.className = m[1];
+        sp.textContent = halfMoonSukun(w.disp, currentCoachQText());
+        w.el.textContent = ''; w.el.appendChild(sp);
+      } else {
+        w.el.innerHTML = halfMoonSukun(tWord.html, currentCoachQText());
+      }
       w.tjRules = parseTajweedWordRules(tWord.html);
       w.normNoSilent = tWord.normNoSilent || w.norm;
       if (w.tjRules) w.tjRules.normNoSilent = w.normNoSilent;
@@ -6421,7 +6327,7 @@ function removeTajweedColorsFromCoach(){
   const tjPill = document.getElementById('modeTajweedBtn');
   if (tjPill){ tjPill.textContent = 'Tajweed'; tjPill.setAttribute('aria-label', 'Tajweed mode'); }
   if (!coachTajweedApplied) return;
-  words.forEach(w => { w.el.textContent = halfMoonSukun(w.raw, currentCoachQText()); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
+  words.forEach(w => { w.el.textContent = halfMoonSukun(w.disp || w.raw, currentCoachQText()); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
   coachTajweedApplied = false;
 }
 
@@ -9476,6 +9382,11 @@ async function loadSurah(n, keepFeedback){
     if(enSettled.status === 'fulfilled' && enSettled.value.ok){
       try{ const enJson = await enSettled.value.json(); if(enJson.code === 200 && enJson.data && Array.isArray(enJson.data.ayahs)) translations = enJson.data.ayahs.map(a => cleanTranslation(a.text)); }catch(_){}
     }
+    /* Display-only: load the Indo-Pak text the embedded font was built for. */
+    coachIPDB = null;
+    if(qtUsesIndoPakText(currentCoachQText())){
+      try{ coachIPDB = await Promise.race([loadIndoPakDB(), new Promise(r => setTimeout(() => r(null), 6000))]); }catch(_){ coachIPDB = null; }
+    }
     renderVerses(arJson.data.ayahs, translations);
     setStatus('Ready', 'idle', surahMeta.numberOfAyahs + ' ayahs · ' + (micPermission==='granted' ? 'Mic on' : 'Tap Start reciting to allow mic'));
     if(!keepFeedback) feedbackEl.innerHTML = '<div class="line"><b>' + surahMeta.englishName + '</b> <span class="ar">' + surahMeta.name + '</span> — loaded.</div>';
@@ -9496,20 +9407,27 @@ function showLoadError(e){
   if(isOffline){ askForInternet(label).then(ok => { if(!ok) return; loadSurah(surahNum, true); }); }
 }
 
+/* Coach display text: Uthmani tokens (w.raw) stay the source for matching, speech
+   and Tajweed logic; only what is DRAWN switches to the Indo-Pak original text
+   so no Uthmani-only mark (hook / ring / apostrophe) reaches the Indo-Pak font. */
+let coachIPDB = null;
+const IP_LETTER_RE = /[\u0621-\u064A\u0671-\u06D3]/;
+function ipSplit(t){ return String(t || '').replace(/[\uE000-\uF8FF]/g, '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean); }
+function ipWordCount(toks){ return toks.filter(t => IP_LETTER_RE.test(t)).length; }
 function renderVerses(ayahs, translations){
   pageEl.classList.remove('mushaf-book');
   pageEl.innerHTML='';
   const inner = document.createElement('div'); inner.className = 'mushaf-inner';
   words=[]; lastCurrentEl = null; longPressTriggered = false;
   if(speechRecognition){ speechRecognition.__dead = true; }
-  function pushWord(tok, surahId, ayahNum, parent){
+  function pushWord(tok, surahId, ayahNum, parent, ipTok){
     const span=document.createElement('span');
-    span.className='w'; span.textContent=halfMoonSukun(tok, currentCoachQText());
+    span.className='w'; span.textContent=halfMoonSukun(ipTok || tok, currentCoachQText());
     const myIndex = words.length;
     span.dataset.idx = String(myIndex);
     parent.appendChild(span);
     const nrm = normArCached(tok);
-    const w = { raw: tok, norm: nrm, phon: phonArCached(tok), phonLoose: phonLooseArCached(tok), len: nrm.length, el: span, surah: surahId, ayah: ayahNum, verse: surahId + ':' + ayahNum, tjRules: null, normNoSilent: null, _muqStuckCount: 0 };
+    const w = { raw: tok, norm: nrm, phon: phonArCached(tok), phonLoose: phonLooseArCached(tok), len: nrm.length, el: span, disp: ipTok || tok, ipDisp: !!ipTok, surah: surahId, ayah: ayahNum, verse: surahId + ':' + ayahNum, tjRules: null, normNoSilent: null, _muqStuckCount: 0 };
     const muq = detectMuqattaat(surahId, ayahNum, nrm);
     if(muq){ w.isMuqattaat = true; w.muqattaatLetters = muq; w.muqattaatCursor = 0; armMuqattaat(w); }
     words.push(w);
@@ -9543,7 +9461,8 @@ function renderVerses(ayahs, translations){
         bl.className = 'ayah bismillah-line';
         bl.dataset.surah = surahId; bl.dataset.ayah = '0';
         if(Number(surahId) !== 1 && JUZ_START_VERSE[surahId + ':' + ayahNum]) bl.classList.add('juz-start');
-        bisTokens.forEach(tok => pushWord(tok, surahId, 0, bl));
+        const bisIP = (coachIPDB && ipWordCount(bisTokens) === ipWordCount(ipSplit(IP_BISMILLAH))) ? ipSplit(IP_BISMILLAH).filter(t => IP_LETTER_RE.test(t)) : null;
+        bisTokens.forEach((tok, bi) => pushWord(tok, surahId, 0, bl, bisIP ? bisIP[bi] : null));
         inner.appendChild(bl);
       }
     }
@@ -9556,10 +9475,33 @@ function renderVerses(ayahs, translations){
     line.dataset.surah = surahId; line.dataset.ayah = displayAyah;
     if(Number(surahId) !== 1 && JUZ_START_VERSE[surahId + ':' + ayahNum]) line.classList.add('juz-start');
     const toks = text.split(/\s+/).filter(Boolean);
-    toks.forEach(tok => {
-      if(!normArCached(tok)){ pushDecoration(tok, line); return; }
-      pushWord(tok, surahId, displayAyah, line);
-    });
+    /* Indo-Pak display tokens for this ayah (only used when word counts line up exactly). */
+    let ipToks = null;
+    if(coachIPDB){
+      const cand = ipSplit(coachIPDB[surahId + ':' + ayahNum]);
+      const uthWords = toks.filter(t => normArCached(t)).length;
+      const candWords = ipWordCount(cand);
+      if(candWords === uthWords) ipToks = cand;
+      else if(candWords === uthWords + 4 && cand.length){
+        /* DB ayah still carries the Bismillah prefix: drop its 4 words. */
+        let drop = 4; let k = 0;
+        while(k < cand.length && drop > 0){ if(IP_LETTER_RE.test(cand[k])) drop--; k++; }
+        ipToks = cand.slice(k);
+      }
+    }
+    if(ipToks){
+      const uthWordToks = toks.filter(t => normArCached(t));
+      let wi = 0;
+      ipToks.forEach(ip => {
+        if(IP_LETTER_RE.test(ip)) pushWord(uthWordToks[wi], surahId, displayAyah, line, ip), wi++;
+        else pushDecoration(ip, line);
+      });
+    } else {
+      toks.forEach(tok => {
+        if(!normArCached(tok)){ pushDecoration(tok, line); return; }
+        pushWord(tok, surahId, displayAyah, line);
+      });
+    }
     const num=document.createElement('span');
     num.className='ayah-num'; num.textContent = toAr(displayAyah);
     line.appendChild(num);
@@ -15246,6 +15188,8 @@ window.setCoachQuranTextStyle=function(id){
   if(coachScreenEl)coachScreenEl.setAttribute('data-coach-qtext',id);
   renderCoach();
   if(changed){try{showToast('Quran Coach Text: '+QTEXT_STYLES.find(x=>x.id===id).name);}catch(_){}}
+  /* Re-render the loaded surah so the new script/encoding is applied immediately. */
+  if(changed){try{ if(typeof mode!=='undefined' && mode==='surah' && typeof surahNum!=='undefined' && surahNum) loadSurah(surahNum,true); }catch(_){}}
 };
 readerList?.addEventListener('click',e=>{const b=e.target.closest('button[data-qt]');if(b)window.setQuranTextStyle(b.dataset.qt);});
 coachList?.addEventListener('click',e=>{const b=e.target.closest('button[data-coach-qt]');if(b)window.setCoachQuranTextStyle(b.dataset.coachQt);});
