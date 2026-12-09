@@ -3154,18 +3154,6 @@ body.light-mode #screenCoach .toggle.mode-pill[data-mode].active{
 #screenPrayer .sub-header #backFromPrayer{justify-self:start;}
 #screenPrayer .sub-header h1{grid-column:2;grid-row:1;flex:none;text-align:center;white-space:nowrap;overflow:visible;}
 #screenPrayer .sub-header .sub-note{grid-column:3;grid-row:1;justify-self:end;}
-/* Live sun / moon tracker: travels a circular arch over the title. */
-#screenPrayer .sub-header{position:relative;}
-#screenPrayer .sub-header > :not(.sky-track){position:relative;z-index:1;}
-.sky-track{position:absolute;left:0;right:0;top:50%;height:0;pointer-events:none;z-index:0;overflow:visible;}
-.sky-body{position:absolute;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;opacity:0;will-change:transform,opacity;pointer-events:none;}
-.sky-body svg{display:block;width:100%;height:100%;overflow:visible;}
-.sky-body.sky-smooth{transition:transform 1s linear;}
-.sky-sun{filter:drop-shadow(0 0 7px rgba(255,200,70,.85));}
-.sky-moon{filter:drop-shadow(0 0 7px rgba(190,210,255,.7));}
-.sky-sun-rays{transform-origin:0 0;animation:skySpin 40s linear infinite;}
-@keyframes skySpin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.sky-sun-rays{animation:none}.sky-body.sky-smooth{transition:none}}
 
 /* Keep Coach title between Back and moon, sized to fit on narrow portrait screens. */
 #screenCoach .coach-screen-header{display:block;padding:.35rem 0 .55rem;}
@@ -3217,6 +3205,7 @@ body.rc-reference {
   padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
 }
 </style>
+<style id="swipe-hook-style">.back-pill[data-swipe-hook]{display:none!important}</style>
 </head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
@@ -3340,7 +3329,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenDashboard" hidden="">
   <div class="sub-header">
-    <button id="backFromDashboard" class="back-pill" type="button">Back</button>
+    <button id="backFromDashboard" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button">Back</button>
     <h1>Dashboard</h1>
     <span class="sub-note">Overview</span>
   </div>
@@ -3434,7 +3423,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenSurahIndex" hidden="">
   <div class="sub-header">
-    <button id="backFromIndex" class="back-pill" type="button" aria-label="Back to home">Back</button>
+    <button id="backFromIndex" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button" aria-label="Back to home">Back</button>
     <h1>Surah index</h1>
     <span class="sub-note">Tap to open</span>
   </div>
@@ -3474,7 +3463,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenJuzIndex" hidden="">
   <div class="sub-header">
-    <button id="backFromJuz" class="back-pill" type="button" aria-label="Back to home">Back</button>
+    <button id="backFromJuz" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button" aria-label="Back to home">Back</button>
     <h1>Juz index</h1>
     <span class="sub-note">Tap to open</span>
   </div>
@@ -3514,7 +3503,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenBookmarks" hidden="">
   <div class="sub-header">
-    <button id="backFromBookmarks" class="back-pill" type="button" aria-label="Back to home">Back</button>
+    <button id="backFromBookmarks" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button" aria-label="Back to home">Back</button>
     <h1>Bookmarks</h1>
     <span class="sub-note">Hold a verse to add</span>
   </div>
@@ -3522,7 +3511,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenAudio" hidden="">
   <div class="sub-header">
-    <button id="backFromAudio" class="back-pill" type="button" aria-label="Back to home">Back</button>
+    <button id="backFromAudio" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button" aria-label="Back to home">Back</button>
     <h1>Play audio</h1>
     <span class="sub-note">Arabic &amp; Translation</span>
   </div>
@@ -3558,27 +3547,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenPrayer" hidden="">
   <div class="sub-header">
-    <div class="sky-track" id="skyTrack" aria-hidden="true">
-      <div class="sky-body sky-sun" id="skySun">
-        <svg viewBox="-16 -16 32 32" width="32" height="32" focusable="false">
-          <defs><radialGradient id="skySunGrad" cx="40%" cy="38%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset="0.6" stop-color="#ffc83d"/><stop offset="1" stop-color="#f08a1c"/></radialGradient></defs>
-          <g class="sky-sun-rays" stroke="#ffcf4a" stroke-width="1.8" stroke-linecap="round">
-            <line x1="0" y1="-10.5" x2="0" y2="-14.5"/><line x1="0" y1="10.5" x2="0" y2="14.5"/>
-            <line x1="-10.5" y1="0" x2="-14.5" y2="0"/><line x1="10.5" y1="0" x2="14.5" y2="0"/>
-            <line x1="-7.4" y1="-7.4" x2="-10.2" y2="-10.2"/><line x1="7.4" y1="7.4" x2="10.2" y2="10.2"/>
-            <line x1="-7.4" y1="7.4" x2="-10.2" y2="10.2"/><line x1="7.4" y1="-7.4" x2="10.2" y2="-10.2"/>
-          </g>
-          <circle r="8" fill="url(#skySunGrad)"/>
-        </svg>
-      </div>
-      <div class="sky-body sky-moon" id="skyMoon">
-        <svg viewBox="-16 -16 32 32" width="30" height="30" focusable="false">
-          <circle r="12" fill="#9fb2d6" fill-opacity="0.2" stroke="#b9c8e6" stroke-opacity="0.35" stroke-width="0.6"/>
-          <g id="skyMoonFlip"><path id="skyMoonLit" fill="#f6f0d6"/></g>
-        </svg>
-      </div>
-    </div>
-    <button id="backFromPrayer" class="back-pill" type="button" aria-label="Back to home">Back</button>
+    <button id="backFromPrayer" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button" aria-label="Back to home">Back</button>
     <h1>Prayer Times</h1>
     <span class="sub-note" id="prayerSubNote">Today</span>
   </div>
@@ -3606,7 +3575,7 @@ body.rc-reference {
 <div class="app screen" id="screenCoach" hidden="">
   <header class="coach-screen-header">
     <div class="coach-header-controls">
-      <button id="btnBackHome" class="back-pill" aria-label="Back to home">Back</button>
+      <button id="btnBackHome" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" aria-label="Back to home">Back</button>
       <span class="coach-title">Quran Recitation Coach</span>
       <button id="btnTheme" class="iconbtn" aria-label="Toggle theme">🌙</button>
     </div>
@@ -3706,7 +3675,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenHifz" hidden="">
   <div class="sub-header">
-    <button id="backFromHifz" class="back-pill" type="button">Back</button>
+    <button id="backFromHifz" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button">Back</button>
     <h1>Hifz Test</h1>
     <span class="sub-note">Memorization mode</span>
   </div>
@@ -3765,7 +3734,7 @@ body.rc-reference {
 </div>
 <div class="app screen" id="screenTajweed" hidden="">
   <div class="sub-header">
-    <button id="backFromTajweed" class="back-pill" type="button">Back</button>
+    <button id="backFromTajweed" class="back-pill" hidden aria-hidden="true" tabindex="-1" data-swipe-hook="1" type="button">Back</button>
     <h1>Tajweed Colors</h1>
     <span class="sub-note">Authoritative Hafs annotations</span>
   </div>
@@ -13063,70 +13032,7 @@ function tickPrayerClock(){
   const el = document.getElementById('pdrTime');
   if(el){ const now = new Date(); el.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds()); }
   updatePrayerCountdown(new Date());
-  try{ updateSkyTracker(new Date()); }catch(_){}
 }
-/* ---- Live sun / moon tracker (Prayer Times header) ----
-   Sun: Sunrise -> Maghrib.  Moon: Maghrib + 1 min -> Fajr.  Nothing between Fajr and Sunrise.
-   Both enter at the right edge at title level, follow a circular arch over the title
-   and leave at the left edge at title level. Driven by the same HH:MM values as the list. */
-const SKY_ARCH_RISE = 64;      /* px the arch peaks above the title line */
-const SKY_EDGE_PAD  = 18;      /* px kept clear at each side */
-const _skyPrev = { sun: null, moon: null };
-function skyHHMMToSec(t){ if(!t || t.indexOf(':') < 0) return null; const a = t.split(':'); const h = parseInt(a[0],10), m = parseInt(a[1],10); return (isFinite(h) && isFinite(m)) ? h*3600 + m*60 : null; }
-function skyMoonAgeFraction(date){
-  const SYN = 29.530588853, REF = Date.UTC(2000,0,6,18,14,0);
-  let age = ((date.getTime() - REF) / 86400000) % SYN; if(age < 0) age += SYN;
-  return age / SYN;                      /* 0 = new, .5 = full */
-}
-function skySetMoonPhase(date){
-  const lit = document.getElementById('skyMoonLit'), flip = document.getElementById('skyMoonFlip');
-  if(!lit || !flip) return;
-  const p = skyMoonAgeFraction(date), r = 12;
-  const rx = Math.max(0.01, r * Math.abs(Math.cos(2 * Math.PI * p)));
-  const waxing = p < 0.5, crescent = Math.cos(2 * Math.PI * p) > 0;
-  lit.setAttribute('d', 'M0 ' + (-r) + ' A' + r + ' ' + r + ' 0 0 1 0 ' + r + ' A' + rx.toFixed(2) + ' ' + r + ' 0 0 ' + (crescent ? 0 : 1) + ' 0 ' + (-r) + ' Z');
-  const south = (typeof prayerState !== 'undefined' && typeof prayerState.lat === 'number' && prayerState.lat < 0);
-  flip.setAttribute('transform', (waxing !== south) ? '' : 'scale(-1 1)');   /* hemisphere-correct orientation */
-}
-function skyPlace(el, key, t, W){
-  if(!el) return;
-  if(t === null || t < 0 || t > 1){ el.style.opacity = '0'; _skyPrev[key] = null; el.classList.remove('sky-smooth'); return; }
-  const m = SKY_EDGE_PAD, chord = Math.max(40, W - 2*m), h = SKY_ARCH_RISE;
-  const R = (chord*chord/4 + h*h) / (2*h);                 /* circle through both edges with sagitta h */
-  const alpha = Math.asin((chord/2) / R);
-  const th = (2*t - 1) * alpha;
-  const x = W/2 - R * Math.sin(th);                         /* t=0 -> right edge, t=1 -> left edge */
-  const y = -(R * Math.cos(th) - (R - h));                  /* 0 at edges, -h at the top */
-  const prev = _skyPrev[key];
-  el.classList.toggle('sky-smooth', prev !== null && Math.abs(t - prev) < 0.05);
-  _skyPrev[key] = t;
-  el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
-  el.style.opacity = String(Math.max(0, Math.min(1, Math.min(t, 1 - t) / 0.03)));
-}
-function updateSkyTracker(now){
-  const track = document.getElementById('skyTrack');
-  if(!track) return;
-  if(typeof screenPrayer !== 'undefined' && screenPrayer && screenPrayer.hidden) return;
-  now = now || new Date();
-  const times = (typeof prayerState !== 'undefined') ? prayerState.todayTimes : null;
-  const sun = document.getElementById('skySun'), moon = document.getElementById('skyMoon');
-  if(!times){ skyPlace(sun, 'sun', null, 0); skyPlace(moon, 'moon', null, 0); return; }
-  const W = track.clientWidth || 360;
-  const nowSec = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
-  const sr = skyHHMMToSec(times.sunrise), mg = skyHHMMToSec(times.maghrib), fj = skyHHMMToSec(times.fajr);
-  let ts = null;
-  if(sr !== null && mg !== null && mg > sr && nowSec >= sr && nowSec <= mg) ts = (nowSec - sr) / (mg - sr);
-  let tm = null;
-  if(mg !== null && fj !== null){
-    const cands = [ [mg + 60, fj + 86400], [mg + 60 - 86400, fj] ];   /* tonight, or last night still in progress */
-    for(const c of cands){ if(nowSec >= c[0] && nowSec <= c[1]){ tm = (nowSec - c[0]) / (c[1] - c[0]); break; } }
-  }
-  if(tm !== null) skySetMoonPhase(now);
-  skyPlace(sun, 'sun', ts, W);
-  skyPlace(moon, 'moon', tm, W);
-}
-document.addEventListener('visibilitychange', () => { if(!document.hidden) try{ updateSkyTracker(new Date()); }catch(_){} });
-window.addEventListener('resize', () => { try{ updateSkyTracker(new Date()); }catch(_){} });
 function startPrayerClock(){ if(prayerClockTimer) return; prayerClockTimer = setInterval(tickPrayerClock, 1000); }
 let prayerAlarmTimer = null;
 let firedAlarms = new Set();
@@ -15417,4 +15323,99 @@ sync();
 const destinations={surah:'tileSurahIndex',juz:'tileJuzIndex',audio:'tilePlayAudio',bookmarks:'tileBookmarks',prayer:'tilePrayerTimes',dashboard:'tileDashboard',coach:'openCoachBtn',read:'tileReadArabic',salaah:'tileSalaah',hifz:'tileHifz',tajweed:'tileTajweed'};
 const hash=(location.hash||'').slice(1);
 if(hash==='today')route('today');else if(hash==='settings')route('settings');else if(destinations[hash])invoke(destinations[hash]);
-})();</script></body></html>
+})();</script><script id="swipe-back-home">
+/* Short left-to-right swipe returns to the Home screen from:
+   Surah index, Juz index, Play audio, Prayer Times, Dashboard, Quran Recitation Coach, Bookmarks;
+   and to the Dashboard from Hifz Test and Tajweed Colors.
+   It "presses" the screen's own (hidden) Back control, so all existing clean-up (stop audio/mic,
+   reset index tabs, etc.) runs exactly as it does when Back is tapped. */
+(function(){
+  'use strict';
+  var SCREENS = [
+    ['screenSurahIndex', 'backFromIndex'],
+    ['screenJuzIndex',   'backFromJuz'],
+    ['screenAudio',      'backFromAudio'],
+    ['screenPrayer',     'backFromPrayer'],
+    ['screenDashboard',  'backFromDashboard'],
+    ['screenCoach',      'btnBackHome'],
+    ['screenBookmarks',  'backFromBookmarks'],
+    ['screenHifz',       'backFromHifz'],       /* -> Dashboard */
+    ['screenTajweed',    'backFromTajweed']     /* -> Dashboard */
+  ];
+  var MIN_DX = 45;        /* px: a very short swipe is enough */
+  var MAX_DY = 40;        /* px: must stay mostly horizontal */
+  var RATIO  = 0.55;      /* |dy| must be under 55% of dx */
+  var MAX_MS = 800;       /* must be a quick gesture, not a slow drag */
+  var IGNORE = 'input,select,textarea,[contenteditable="true"],.volume-slider,.qv-vol-slider,.no-swipe-back';
+  var OVERLAYS = '.modal-bg,.modal,.sheet,.dialog,.rc-tab-sheet,[role="dialog"],[aria-modal="true"]';
+  var g = null;
+
+  function activeScreen(){
+    for (var i = 0; i < SCREENS.length; i++){
+      var el = document.getElementById(SCREENS[i][0]);
+      if (el && !el.hidden) return { el: el, backId: SCREENS[i][1] };
+    }
+    return null;
+  }
+  function isShown(el){
+    if (!el || el.hidden) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
+  }
+  function blocked(target, screenEl){
+    var viewer = document.getElementById('quranViewer');
+    if (viewer && !viewer.hidden) return true;                     /* full-screen reader open */
+    if (document.body.classList.contains('tj-fs-open')) return true;
+    var list = document.querySelectorAll(OVERLAYS);                 /* any popup / sheet / dialog open */
+    for (var i = 0; i < list.length; i++) if (isShown(list[i])) return true;
+    var menus = screenEl.querySelectorAll('.reciter-menu');          /* open dropdown menus */
+    for (var j = 0; j < menus.length; j++) if (isShown(menus[j])) return true;
+    if (target && target.closest){
+      if (target.closest(IGNORE)) return true;
+      /* swipes that start inside a sideways-scrolling area belong to that area */
+      for (var el = target; el && el !== screenEl && el.nodeType === 1; el = el.parentElement){
+        if (el.scrollWidth > el.clientWidth + 2){
+          var ox = getComputedStyle(el).overflowX;
+          if (ox === 'auto' || ox === 'scroll') return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  document.addEventListener('touchstart', function(e){
+    g = null;
+    if (e.touches.length !== 1) return;
+    var scr = activeScreen(); if (!scr) return;
+    if (blocked(e.target, scr.el)) return;
+    var t = e.touches[0];
+    g = { x: t.clientX, y: t.clientY, t: Date.now(), backId: scr.backId, ok: true };
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchmove', function(e){
+    if (!g) return;
+    if (e.touches.length !== 1){ g = null; return; }            /* pinch / second finger cancels */
+    var t = e.touches[0];
+    if (Math.abs(t.clientY - g.y) > MAX_DY * 2) g = null;       /* clearly a vertical scroll */
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchend', function(e){
+    var s = g; g = null;
+    if (!s || !e.changedTouches.length) return;
+    var t = e.changedTouches[0];
+    var dx = t.clientX - s.x, dy = t.clientY - s.y;
+    if (dx < MIN_DX) return;                                    /* left-to-right only, long enough */
+    if (Math.abs(dy) > MAX_DY || Math.abs(dy) > dx * RATIO) return;
+    if (Date.now() - s.t > MAX_MS) return;
+    var scr = activeScreen();
+    if (!scr || scr.backId !== s.backId) return;                /* screen changed mid-gesture */
+    var sel = window.getSelection && window.getSelection();
+    if (sel && String(sel).length > 0) return;                  /* user is selecting text */
+    var back = document.getElementById(s.backId);
+    if (back && !back.disabled) back.click();
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchcancel', function(){ g = null; }, { passive: true, capture: true });
+})();
+</script>
+</body></html>
