@@ -4036,24 +4036,21 @@ const QTEXT_STYLES = [
   { id:'uthmani',   name:'Current Quran Text (Uthmani)', note:'Original Uthmani text currently used by the Coach', sample:'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝' }
 ];
 /* IndoPak styles use IndoPak source text; all other styles use Uthmani Hafs text. */
-/* Normalize every displayed sukun / silent-letter zero to the half-moon
-   glyph supported by the selected script. Keep the source Quran string intact:
-   this helper is display-only and must never be used to build ASR/Tajweed tokens.
-   IndoPak fonts: U+0652 renders as the half-moon; U+06E1 can render as a ring.
-   Naskh/Uthmani fonts: U+06E1 is the half-moon; U+0652 can render as a ring.
-   U+06DF (small high rounded zero) and U+06E0 (small high upright zero) are
-   silent-letter marks and are normalized too in every script. */
+/* Reader's established Quran glyph mapping. Keep this behaviour unchanged. */
 function halfMoonSukun(t, style){
   const q = style || currentQText();
   const target = (q === 'indopak' || q === 'nastaleeq') ? '\u0652' : '\u06E1';
-  /* Silent Alif must not carry a sukun/zero sign. Strip only the sukun-family
-     marks attached to an Alif letter; retain Fathah and every other legitimate
-     Quranic vowel/Madd mark. This is display-only; source tokens stay intact. */
   const alif = '[\u0627\u0622\u0623\u0625\u0671\u0672\u0673\u0675\u0676\u0677\u{1EE00}]';
   const withoutAlifSukun = String(t).replace(new RegExp('(' + alif + ')([\u064B-\u065F\u0670\u06D6-\u06ED]*)', 'gu'), (cluster, letter, marks) => {
     return letter + Array.from(marks).filter(mark => !/[\u0652\u06DF\u06E0\u06E1]/u.test(mark)).join('');
   });
   return withoutAlifSukun.replace(/[\u0652\u06DF\u06E0\u06E1]/g, target);
+}
+/* Ordinary Coach text must match the Reader's genuine vowel/sukun glyphs but
+   must not reinterpret U+06DF/U+06E0 (high zero annotations) as sukun. These
+   two marks are omitted in Coach ordinary text; original Quran data is intact. */
+function coachDisplaySukun(t, style){
+  return halfMoonSukun(String(t).replace(/[\u06DF\u06E0]/g, ''), style || currentCoachQText());
 }
 function qtUsesIndoPakText(style){ const q = style || currentQText(); return q === 'indopak' || q === 'nastaleeq'; }
 function currentQText(){
@@ -6308,7 +6305,7 @@ async function applyTajweedColorsToCoach(){
       if (!/<span class="tj-/.test(tWord.html)) return;
       sourceColored++;
       if (normArCached(w.raw) !== tWord.norm) return;
-      w.el.innerHTML = halfMoonSukun(tWord.html, currentCoachQText());
+      w.el.innerHTML = tWord.html;
       w.tjRules = parseTajweedWordRules(tWord.html);
       w.normNoSilent = tWord.normNoSilent || w.norm;
       if (w.tjRules) w.tjRules.normNoSilent = w.normNoSilent;
@@ -6347,7 +6344,7 @@ function removeTajweedColorsFromCoach(){
   const tjPill = document.getElementById('modeTajweedBtn');
   if (tjPill){ tjPill.textContent = 'Tajweed'; tjPill.setAttribute('aria-label', 'Tajweed mode'); }
   if (!coachTajweedApplied) return;
-  words.forEach(w => { w.el.textContent = halfMoonSukun(w.raw, currentCoachQText()); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
+  words.forEach(w => { w.el.textContent = coachDisplaySukun(w.raw, currentCoachQText()); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
   coachTajweedApplied = false;
 }
 
@@ -9431,7 +9428,7 @@ function renderVerses(ayahs, translations){
   if(speechRecognition){ speechRecognition.__dead = true; }
   function pushWord(tok, surahId, ayahNum, parent){
     const span=document.createElement('span');
-    span.className='w'; span.textContent=halfMoonSukun(tok, currentCoachQText());
+    span.className='w'; span.textContent=coachDisplaySukun(tok, currentCoachQText());
     const myIndex = words.length;
     span.dataset.idx = String(myIndex);
     parent.appendChild(span);
@@ -9444,7 +9441,7 @@ function renderVerses(ayahs, translations){
   function pushDecoration(tok, parent){
     const span = document.createElement('span');
     span.className = 'w-deco';
-    span.textContent = halfMoonSukun(tok, currentCoachQText());
+    span.textContent = coachDisplaySukun(tok, currentCoachQText());
     parent.appendChild(span);
   }
   let lastSurah = -1;
