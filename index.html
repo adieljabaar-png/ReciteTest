@@ -14833,6 +14833,20 @@ function showTextShareModal(text){
 #screenCoach #pageEl .ayah:not(.bismillah-line){display:inline !important;padding:0 !important;margin:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;opacity:1 !important;transition:none !important;}
 #screenCoach #pageEl .ayah:not(.bismillah-line) .ayah-num{display:inline-block;vertical-align:middle;margin:0 .16em;padding:.06em .38em;font-size:.36em;line-height:1.5;border-radius:999px;white-space:nowrap;}
 #screenCoach #pageEl .ayah:not(.bismillah-line) .w{transition:none;}
+/* IMPORTANT: keep Coach word spans in the same inline Arabic shaping run.
+   inline-block creates isolated shaping boxes; on iOS/WebKit this can make
+   a combining Quranic mark at a token boundary appear with a dotted/twisted
+   circle. Inline spans preserve the downloaded codepoints while allowing
+   the browser's Arabic shaper and the selected Quran font to position marks.
+   Tajweed mode is excluded so its existing presentation is untouched. */
+#screenCoach:not(.coach-tajweed-mode) #pageEl .w,
+#screenCoach:not(.coach-tajweed-mode) #pageEl .w-deco{
+  display:inline !important;
+  font-family:inherit !important;
+  font-feature-settings:inherit;
+  font-kerning:inherit;
+  font-variant-ligatures:inherit;
+}
 #screenCoach #pageEl .ayah.bismillah-line{display:block !important;text-align:center;margin:0 0 .55em !important;}
 </style>
 <script>
