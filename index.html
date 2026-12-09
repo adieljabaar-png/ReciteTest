@@ -4036,22 +4036,11 @@ const QTEXT_STYLES = [
   { id:'uthmani',   name:'Current Quran Text (Uthmani)', note:'Original Uthmani text currently used by the Coach', sample:'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ۝' }
 ];
 /* IndoPak styles use IndoPak source text; all other styles use Uthmani Hafs text. */
-/* Reader's established Quran glyph mapping. Keep this behaviour unchanged. */
-function halfMoonSukun(t, style){
-  const q = style || currentQText();
-  const target = (q === 'indopak' || q === 'nastaleeq') ? '\u0652' : '\u06E1';
-  const alif = '[\u0627\u0622\u0623\u0625\u0671\u0672\u0673\u0675\u0676\u0677\u{1EE00}]';
-  const withoutAlifSukun = String(t).replace(new RegExp('(' + alif + ')([\u064B-\u065F\u0670\u06D6-\u06ED]*)', 'gu'), (cluster, letter, marks) => {
-    return letter + Array.from(marks).filter(mark => !/[\u0652\u06DF\u06E0\u06E1]/u.test(mark)).join('');
-  });
-  return withoutAlifSukun.replace(/[\u0652\u06DF\u06E0\u06E1]/g, target);
-}
-/* Ordinary Coach text must match the Reader's genuine vowel/sukun glyphs but
-   must not reinterpret U+06DF/U+06E0 (high zero annotations) as sukun. These
-   two marks are omitted in Coach ordinary text; original Quran data is intact. */
-function coachDisplaySukun(t, style){
-  return halfMoonSukun(String(t).replace(/[\u06DF\u06E0]/g, ''), style || currentCoachQText());
-}
+/* Quran text is displayed exactly as supplied by the selected Quran source.
+   Do not remap, remove, normalize, or redraw Fatḥah, Kasrah, Ḍammah, Sukun,
+   silent-letter annotations, or any other Quran combining marks. */
+function halfMoonSukun(t, style){ return String(t); }
+function coachDisplaySukun(t, style){ return String(t); }
 function qtUsesIndoPakText(style){ const q = style || currentQText(); return q === 'indopak' || q === 'nastaleeq'; }
 function currentQText(){
   try{ const v = localStorage.getItem(QTEXT_KEY); if(QTEXT_STYLES.some(x => x.id === v)) return v; }catch(_){}
