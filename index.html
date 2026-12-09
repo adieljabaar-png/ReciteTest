@@ -6298,7 +6298,15 @@ async function applyTajweedColorsToCoach(){
       if (!/<span class="tj-/.test(tWord.html)) return;
       sourceColored++;
       if (normArCached(w.raw) !== tWord.norm) return;
-      w.el.innerHTML = tWord.html;
+      /* Never replace the Coach's original Quran word with Quran.com Tajweed HTML.
+         That alternate markup can split combining Arabic marks across nested spans,
+         producing the dotted/twisted-circle artifact on iOS/WebKit. Keep the exact
+         downloaded word node and use the annotation only for rule metadata + colour.
+         Word-level colour deliberately avoids splitting Arabic grapheme clusters. */
+      const tajweedClasses = Array.from(new Set(
+        (String(tWord.html).match(/\btj-[a-z0-9_-]+\b/g) || [])
+      ));
+      tajweedClasses.forEach(cls => w.el.classList.add(cls));
       w.tjRules = parseTajweedWordRules(tWord.html);
       w.normNoSilent = tWord.normNoSilent || w.norm;
       if (w.tjRules) w.tjRules.normNoSilent = w.normNoSilent;
@@ -6337,7 +6345,7 @@ function removeTajweedColorsFromCoach(){
   const tjPill = document.getElementById('modeTajweedBtn');
   if (tjPill){ tjPill.textContent = 'Tajweed'; tjPill.setAttribute('aria-label', 'Tajweed mode'); }
   if (!coachTajweedApplied) return;
-  words.forEach(w => { w.el.textContent = coachDisplaySukun(w.raw, currentCoachQText()); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
+  words.forEach(w => { w.el.textContent = coachDisplaySukun(w.raw, currentCoachQText()); w.el.classList.remove('tj-ham_wasl','tj-laam_shamsiyah','tj-madda_normal','tj-madda_permissible','tj-madda_necessary','tj-madda_obligatory','tj-qalqalah','tj-ghunnah','tj-ikhfa','tj-idghaam_ghunnah','tj-idghaam_no_ghunnah','tj-iqlab'); w.tjRules = null; w.normNoSilent = null; w.el.removeAttribute('title'); w.el.removeAttribute('aria-label'); });
   coachTajweedApplied = false;
 }
 
