@@ -367,24 +367,49 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 #screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="uthmani"] #pageEl{
   font-family:'Amiri','Amiri Quran','Scheherazade New',serif;-webkit-text-stroke:0;
 }
-/* Match the Reader's normal Arabic shaping defaults in ordinary Coach mode.
-   Do not force mark/mkmk/locl features or geometricPrecision here: WebKit's
-   Arabic mark positioning can differ under that forced feature combination.
-   The browser/font must position the original downloaded combining marks. */
-#screenCoach:not(.coach-tajweed-mode) #pageEl{
+/* Match Quran Reader Arabic font and shaping settings in Coach for every Coach mode.
+   Keep the original Quran text and Coach word wrappers intact; Tajweed colours remain word-level. */
+#screenCoach #pageEl{
   font-synthesis:none;
   font-kerning:normal;
-  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1;
-  text-rendering:optimizeLegibility;
+  text-rendering:geometricPrecision;
 }
-#screenCoach:not(.coach-tajweed-mode) #pageEl .w,
-#screenCoach:not(.coach-tajweed-mode) #pageEl .w-deco,
-#screenCoach:not(.coach-tajweed-mode) #pageEl .ayah{
+#screenCoach #pageEl .w,
+#screenCoach #pageEl .w-deco,
+#screenCoach #pageEl .ayah{
   font-feature-settings:inherit;
   font-kerning:inherit;
 }
-#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="indopak"] #pageEl .mushaf-inner,
-#screenCoach:not(.coach-tajweed-mode)[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.4;}
+#screenCoach[data-coach-qtext="indopak"] #pageEl,
+#screenCoach[data-coach-qtext="nastaleeq"] #pageEl{
+  font-family:'IndoPakNastaleeq','Al Qalam Quran','Noto Nastaliq Urdu','Amiri',serif;
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1;
+  font-weight:400;
+  -webkit-text-stroke:.6px currentColor;
+}
+#screenCoach[data-coach-qtext="amirq"] #pageEl{
+  font-family:'Amiri Quran','Amiri','Scheherazade New','Noto Naskh Arabic',serif;
+  -webkit-text-stroke:0;
+}
+#screenCoach[data-coach-qtext="schez"] #pageEl{
+  font-family:'Scheherazade New','Amiri Quran','Amiri','Noto Naskh Arabic',serif;
+  -webkit-text-stroke:0;
+}
+#screenCoach[data-coach-qtext="noto"] #pageEl{
+  font-family:'Noto Naskh Arabic','Amiri Quran','Scheherazade New','Amiri',serif;
+  -webkit-text-stroke:0;
+}
+#screenCoach[data-coach-qtext="madani"] #pageEl{
+  font-family:'UthmanicHafs','KFGQPC Uthmanic Script HAFS','Amiri Quran','Scheherazade New','Amiri',serif;
+  -webkit-text-stroke:0;
+}
+#screenCoach[data-coach-qtext="uthmani"] #pageEl{
+  font-family:'Amiri','Amiri Quran','Scheherazade New',serif;
+  -webkit-text-stroke:0;
+}
+#screenCoach:not([data-coach-qtext="indopak"]):not([data-coach-qtext="nastaleeq"]) #pageEl{
+  font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1,"locl" 1;
+}
 .rc-qtext-back{margin-bottom:10px;min-height:36px!important;padding:6px 12px!important;width:auto;font-size:.8rem!important}
 </style>
 <title>Quran Recitation Coach</title>
@@ -14845,10 +14870,12 @@ function showTextShareModal(text){
 #screenCoach #pageEl .ayah:not(.bismillah-line){display:inline !important;padding:0 !important;margin:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;opacity:1 !important;transition:none !important;}
 #screenCoach #pageEl .ayah:not(.bismillah-line) .ayah-num{display:inline-block;vertical-align:middle;margin:0 .16em;padding:.06em .38em;font-size:.36em;line-height:1.5;border-radius:999px;white-space:nowrap;}
 #screenCoach #pageEl .ayah:not(.bismillah-line) .w{transition:none;}
-/* Keep Coach word spans in the same inline Arabic shaping run in every mode.
-   inline-block can isolate Quranic combining marks and produce dotted/twisted
-   circles on iOS/WebKit. Inline wrappers preserve the downloaded codepoints
-   and let the browser/font position marks; Tajweed colour classes remain intact. */
+/* IMPORTANT: keep Coach word spans in the same inline Arabic shaping run.
+   inline-block creates isolated shaping boxes; on iOS/WebKit this can make
+   a combining Quranic mark at a token boundary appear with a dotted/twisted
+   circle. Inline spans preserve the downloaded codepoints while allowing
+   the browser's Arabic shaper and the selected Quran font to position marks.
+   Tajweed colouring is retained; only the text shaping is shared. */
 #screenCoach #pageEl .w,
 #screenCoach #pageEl .w-deco{
   display:inline !important;
