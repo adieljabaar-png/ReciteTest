@@ -352,6 +352,15 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 #screenCoach[data-coach-qtext="noto"] #pageEl{font-family:'Noto Naskh Arabic','Amiri Quran','Amiri',serif;-webkit-text-stroke:0;}
 #screenCoach[data-coach-qtext="madani"] #pageEl{font-family:'UthmanicHafs','KFGQPC Uthmanic Script HAFS','Amiri Quran',serif;-webkit-text-stroke:0;}
 #screenCoach[data-coach-qtext="uthmani"] #pageEl{font-family:'Amiri','Amiri Quran','Scheherazade New',serif;-webkit-text-stroke:0;}
+/* Same shaping settings the Reader applies, so marks position identically in the Coach. */
+#screenCoach[data-coach-qtext="indopak"] #pageEl,
+#screenCoach[data-coach-qtext="nastaleeq"] #pageEl{font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1;font-weight:400;}
+#screenCoach[data-coach-qtext="amirq"] #pageEl,
+#screenCoach[data-coach-qtext="schez"] #pageEl,
+#screenCoach[data-coach-qtext="noto"] #pageEl,
+#screenCoach[data-coach-qtext="madani"] #pageEl,
+#screenCoach[data-coach-qtext="uthmani"] #pageEl{font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1,"locl" 1;font-synthesis:none;text-rendering:geometricPrecision;font-weight:400;}
+#screenCoach #pageEl .w,#screenCoach #pageEl .w-deco,#screenCoach #pageEl .w [class^="tj-"]{font-family:inherit;font-feature-settings:inherit;font-synthesis:inherit;-webkit-text-stroke:inherit;}
 #screenCoach[data-coach-qtext="indopak"] #pageEl .mushaf-inner,
 #screenCoach[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.4;}
 .rc-qtext-back{margin-bottom:10px;min-height:36px!important;padding:6px 12px!important;width:auto;font-size:.8rem!important}
@@ -6280,15 +6289,7 @@ async function applyTajweedColorsToCoach(){
       if (!/<span class="tj-/.test(tWord.html)) return;
       sourceColored++;
       if (normArCached(w.raw) !== tWord.norm) return;
-      if (w.ipDisp){
-        /* Keep the Indo-Pak glyphs; colour the whole word with its first rule. */
-        const m = /class="(tj-[^"\s]+)/.exec(tWord.html);
-        const sp = document.createElement('span'); if (m) sp.className = m[1];
-        sp.textContent = halfMoonSukun(w.disp, currentCoachQText());
-        w.el.textContent = ''; w.el.appendChild(sp);
-      } else {
-        w.el.innerHTML = halfMoonSukun(tWord.html, currentCoachQText());
-      }
+      coachApplyTajweedKeepText(w, tWord.html);
       w.tjRules = parseTajweedWordRules(tWord.html);
       w.normNoSilent = tWord.normNoSilent || w.norm;
       if (w.tjRules) w.tjRules.normNoSilent = w.normNoSilent;
@@ -6319,6 +6320,59 @@ async function applyTajweedColorsToCoach(){
   addFeedback('🎨 Tajweed colors applied — ' + applied + ' colored word' + (applied === 1 ? '' : 's') + '.', false, true);
 }
 
+/* Colour a word using Tajweed rule classes WITHOUT replacing its text. The Tajweed
+   source (Quran.com text_uthmani_tajweed) is a different encoding from the displayed
+   text, so its characters must never be drawn: only its colour classes are transplanted
+   onto the word's own (Reader-identical) letters, cluster by cluster (letter + marks). */
+function coachClusters(str){
+  const out = [];
+  for(const ch of Array.from(String(str))){
+    const isMark = new RegExp(TASHKEEL.source).test(ch);
+    if(isMark && out.length) out[out.length - 1].t += ch; else out.push({ t: ch, cls: null });
+  }
+  return out;
+}
+function coachApplyTajweedKeepText(w, tjHtml){
+  const style = currentCoachQText();
+  const base = w.disp || w.raw;
+  const host = document.createElement('div'); host.innerHTML = tjHtml;
+  const tjClusters = [];
+  (function walk(node, cls){
+    node.childNodes.forEach(n => {
+      if(n.nodeType === 3){
+        for(const ch of Array.from(n.nodeValue)){
+          const isMark = new RegExp(TASHKEEL.source).test(ch);
+          if(isMark && tjClusters.length){ const c = tjClusters[tjClusters.length - 1]; c.t += ch; if(!c.cls && cls) c.cls = cls; }
+          else tjClusters.push({ t: ch, cls: cls });
+        }
+      } else if(n.nodeType === 1){
+        const m = /(?:^|\s)(tj-[^\s]+)/.exec(n.getAttribute('class') || '');
+        walk(n, m ? m[1] : cls);
+      }
+    });
+  })(host, null);
+  const baseClusters = coachClusters(base);
+  w.el.textContent = '';
+  if(baseClusters.length === tjClusters.length){
+    let cur = null;
+    baseClusters.forEach((c, i) => {
+      const cls = tjClusters[i].cls;
+      const txt = halfMoonSukun(c.t, style);
+      if(!cur || cur.cls !== cls){
+        cur = { cls: cls, node: cls ? document.createElement('span') : document.createTextNode('') };
+        if(cls) cur.node.className = cls;
+        w.el.appendChild(cur.node);
+      }
+      if(cur.cls) cur.node.textContent += txt; else cur.node.nodeValue += txt;
+    });
+  } else {
+    /* Letter counts differ between encodings: colour the whole word with its first rule. */
+    const m = /class="(tj-[^"\s]+)/.exec(tjHtml);
+    const sp = document.createElement('span'); if(m) sp.className = m[1];
+    sp.textContent = halfMoonSukun(base, style);
+    w.el.appendChild(sp);
+  }
+}
 function removeTajweedColorsFromCoach(){
   coachTajweedGen++;
   coachTajweedReady = false;
