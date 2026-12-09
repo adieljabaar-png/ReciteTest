@@ -3242,6 +3242,199 @@ body.rc-reference {
 }
 </style>
 <style id="swipe-hook-style">.back-pill[data-swipe-hook]{display:none!important}</style>
+<style id="rc-widescreen-adaptive">
+/* Wide-screen PC & TV adaptation across all screens: proportional text scaling, distortion-free icon ratios, neat tab fit. */
+@media (min-width: 900px) {
+  html {
+    font-size: clamp(17px, 1.3vw, 21px);
+  }
+  body.rc-reference {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .app,
+  body.rc-reference .app {
+    max-width: min(1240px, 92vw) !important;
+  }
+  .rc-brand {
+    max-width: min(1240px, 92vw) !important;
+    gap: clamp(12px, 1.3vw, 22px) !important;
+    padding: 12px 8px 16px !important;
+  }
+  .rc-wordmark-book-img {
+    width: clamp(64px, 4.6vw, 84px) !important;
+    height: clamp(64px, 4.6vw, 84px) !important;
+    flex: 0 0 clamp(64px, 4.6vw, 84px) !important;
+    max-width: 84px !important;
+    max-height: 84px !important;
+    object-fit: contain !important;
+  }
+  .rc-wordmark {
+    font-size: clamp(46px, 3.3vw, 62px) !important;
+    letter-spacing: -1px !important;
+  }
+  .rc-divider {
+    height: clamp(44px, 3.2vw, 60px) !important;
+  }
+  .rc-tagline {
+    font-size: clamp(17px, 1.25vw, 23px) !important;
+    max-width: 46% !important;
+  }
+
+  /* Home & shared tiles / tabs */
+  body.rc-reference .home-tiles {
+    gap: clamp(14px, 1.25vw, 22px) !important;
+  }
+  body.rc-reference .tile {
+    min-height: clamp(160px, 13vw, 220px) !important;
+    padding: clamp(14px, 1.3vw, 24px) !important;
+    grid-template-columns: 36% minmax(0, 1fr) !important;
+  }
+  body.rc-reference .tile-icon svg,
+  body.rc-reference .tile-icon img {
+    width: auto !important;
+    height: auto !important;
+    max-width: min(100%, clamp(96px, 7.2vw, 136px)) !important;
+    max-height: clamp(96px, 7.2vw, 136px) !important;
+    object-fit: contain !important;
+  }
+  body.rc-reference .tile-title {
+    font-size: clamp(20px, 1.55vw, 28px) !important;
+    line-height: 1.15 !important;
+    overflow-wrap: break-word;
+  }
+  body.rc-reference .tile-sub {
+    font-size: clamp(14px, 1.05vw, 19px) !important;
+    line-height: 1.35 !important;
+  }
+
+  /* Dashboard tile on Home */
+  body.rc-reference #tileDashboard {
+    grid-template-columns: clamp(68px, 5vw, 96px) minmax(0, 1fr) !important;
+    column-gap: clamp(14px, 1.3vw, 22px) !important;
+    padding: clamp(16px, 1.4vw, 24px) !important;
+  }
+  body.rc-reference #tileDashboard .tile-icon {
+    width: clamp(62px, 4.6vw, 88px) !important;
+    height: clamp(62px, 4.6vw, 88px) !important;
+  }
+  body.rc-reference #tileDashboard .tile-title {
+    font-size: clamp(20px, 1.5vw, 27px) !important;
+  }
+  body.rc-reference #tileDashboard .tile-list-item {
+    font-size: clamp(14px, 1.02vw, 18px) !important;
+  }
+
+  /* Hijri card & Coach bar */
+  body.rc-reference .hijri-card {
+    padding: clamp(14px, 1.35vw, 24px) !important;
+  }
+  body.rc-reference .coach-bar {
+    padding: clamp(14px, 1.2vw, 22px) clamp(18px, 1.6vw, 28px) !important;
+    gap: clamp(12px, 1.2vw, 20px) !important;
+  }
+  body.rc-reference .coach-bar .coach-icon {
+    width: clamp(46px, 3.4vw, 64px) !important;
+    height: clamp(46px, 3.4vw, 64px) !important;
+    flex: 0 0 auto !important;
+  }
+  body.rc-reference .coach-bar .coach-icon img,
+  body.rc-reference .coach-bar .coach-icon svg {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  /* Dashboard & feature tabs across screens */
+  .feature-tab {
+    min-height: clamp(58px, 4.4vw, 82px);
+    padding: clamp(10px, 0.95vw, 18px) clamp(12px, 1.2vw, 22px);
+    gap: clamp(10px, 1vw, 18px);
+  }
+  .feature-tab .ft-icon {
+    width: clamp(42px, 3.1vw, 58px) !important;
+    height: clamp(42px, 3.1vw, 58px) !important;
+    font-size: clamp(21px, 1.55vw, 29px) !important;
+    flex: 0 0 auto;
+  }
+  .feature-tab .ft-text {
+    min-width: 0;
+  }
+  .feature-tab .ft-title {
+    font-size: clamp(16px, 1.18vw, 22px);
+    line-height: 1.2;
+  }
+  .feature-tab .ft-sub {
+    font-size: clamp(12px, 0.9vw, 17px);
+    line-height: 1.3;
+  }
+
+  /* Bottom navigation bar */
+  html body > nav.rc-bottom-nav,
+  body > .rc-bottom-nav,
+  .rc-bottom-nav {
+    width: min(1240px, calc(100% - 48px)) !important;
+    padding: 9px 8px calc(9px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .rc-bottom-nav button {
+    font-size: clamp(13px, 0.92vw, 17px) !important;
+    gap: 6px !important;
+  }
+  body.rc-reference .rc-bottom-nav svg,
+  .rc-bottom-nav svg {
+    width: clamp(28px, 2vw, 36px) !important;
+    height: clamp(28px, 2vw, 36px) !important;
+    flex: 0 0 auto !important;
+  }
+
+  /* Prayer celestial stage scaling on wide screens */
+  #screenPrayer .prayer-celestial-stage {
+    grid-template-rows: clamp(18px, 1.6vh, 26px) clamp(32px, 2.5vw, 44px);
+  }
+  #screenPrayer .prayer-celestial-track {
+    height: clamp(32px, 2.5vw, 44px);
+  }
+  #screenPrayer .prayer-celestial-icon {
+    width: clamp(30px, 2.2vw, 40px);
+    height: clamp(30px, 2.2vw, 40px);
+  }
+  #screenPrayer .prayer-celestial-icon svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Prevent text overflow inside tabs/cards across Surah, Juz, Bookmarks, Audio, Hifz, Tajweed, Coach */
+  .index-setting-tabs button,
+  .surah-row,
+  .juz-card,
+  .prayer-row,
+  .coach-status-row .statusbar,
+  .mode-pill,
+  .history-tab {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (min-width: 1440px) {
+  html {
+    font-size: clamp(20px, 1.25vw, 25px);
+  }
+  body.rc-reference {
+    padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .app,
+  body.rc-reference .app,
+  .rc-brand {
+    max-width: min(1480px, 90vw) !important;
+  }
+  html body > nav.rc-bottom-nav,
+  body > .rc-bottom-nav,
+  .rc-bottom-nav {
+    width: min(1480px, calc(100% - 64px)) !important;
+  }
+}
+</style>
 </head>
 <body class="page-dark tajweed-full rc-reference">
 <script>
@@ -13116,7 +13309,8 @@ function computeCelestialState(now, times, trackWidth){
   const isha = parsePrayerSec(times.isha);
   if([fajr, sunrise, dhuhr, asr, maghrib, isha].some(v => v === null)) return { mode: 'none', leftPx: 0 };
 
-  const iconW = 28;
+  const sunNode = document.getElementById('prayerSunIcon');
+  const iconW = (sunNode && sunNode.offsetWidth) ? sunNode.offsetWidth : (window.innerWidth >= 900 ? Math.min(40, Math.max(30, window.innerWidth * 0.022)) : 28);
   const w = Math.max(trackWidth || window.innerWidth || 360, 120);
   const xStart = w - 3 - iconW;          // 3px from right edge
   const xQ1    = 0.75 * w - iconW / 2;   // 1/4 from right to left
@@ -13188,6 +13382,20 @@ function tickPrayerClock(){
   updatePrayerCountdown(now);
   updatePrayerCelestial(now);
 }
+function updateWideScreenMode(){
+  const w = window.innerWidth || document.documentElement.clientWidth || 0;
+  const h = window.innerHeight || document.documentElement.clientHeight || 0;
+  const isWide = w >= 900;
+  const isTV = w >= 1440 || (w >= 1200 && h >= 720 && window.devicePixelRatio <= 1.5);
+  document.body.classList.toggle('rc-wide', isWide);
+  document.body.classList.toggle('rc-tv', isTV);
+  document.documentElement.dataset.viewport = isTV ? 'tv' : (isWide ? 'pc' : 'mobile');
+  if(typeof updatePrayerCelestial === 'function') updatePrayerCelestial(new Date());
+}
+window.addEventListener('resize', updateWideScreenMode, { passive: true });
+window.addEventListener('orientationchange', updateWideScreenMode, { passive: true });
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', updateWideScreenMode);
+else updateWideScreenMode();
 function startPrayerClock(){ if(prayerClockTimer) return; prayerClockTimer = setInterval(tickPrayerClock, 1000); }
 let prayerAlarmTimer = null;
 let firedAlarms = new Set();
