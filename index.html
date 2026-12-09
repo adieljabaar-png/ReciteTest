@@ -6232,7 +6232,7 @@ async function applyTajweedColorsToCoach(){
   coachTajweedReady = false;
   updateTajweedStatusChip();
   if (mode !== 'surah' || !words.length) return;
-  if (followOnly || reciteMode) return;
+  if (followOnly) return;
   addFeedback('🎨 Loading Tajweed colors…', false, true);
   let verses;
   try{ verses = await fetchCoachTajweed(surahNum); }
@@ -6248,7 +6248,7 @@ async function applyTajweedColorsToCoach(){
     return;
   }
   if (gen !== coachTajweedGen) return;
-  if (followOnly || reciteMode) return;
+  if (followOnly) return;
   const tajMap = new Map();
   verses.forEach(v => {
     let verseKey = v.verse_key || (surahNum + ':' + v.verse_number);
@@ -9404,8 +9404,8 @@ async function loadSurah(n, keepFeedback){
     renderVerses(arJson.data.ayahs, translations);
     setStatus('Ready', 'idle', surahMeta.numberOfAyahs + ' ayahs · ' + (micPermission==='granted' ? 'Mic on' : 'Tap Start reciting to allow mic'));
     if(!keepFeedback) feedbackEl.innerHTML = '<div class="line"><b>' + surahMeta.englishName + '</b> <span class="ar">' + surahMeta.name + '</span> — loaded.</div>';
-    if (!followOnly && !reciteMode){ coachTajweedApplied = false; coachTajweedReady = false; applyTajweedColorsToCoach(); }
-    else { removeTajweedColorsFromCoach(); }
+    if (!followOnly){ coachTajweedApplied = false; coachTajweedReady = false; applyTajweedColorsToCoach(); }
+    else { fetchCoachTajweed(surahNum).catch(() => {}); }
   }catch(e){ console.error('[QuranCoach] loadSurah failed:', e); showLoadError(e); }
 }
 function describeError(e){ if(!e) return 'Unknown error'; if(e.name === 'AbortError') return 'Request timed out after ' + (FETCH_TIMEOUT_MS/1000) + ' s'; if(e.message) return e.message; return String(e); }
@@ -14845,14 +14845,12 @@ function showTextShareModal(text){
 #screenCoach #pageEl .ayah:not(.bismillah-line){display:inline !important;padding:0 !important;margin:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important;opacity:1 !important;transition:none !important;}
 #screenCoach #pageEl .ayah:not(.bismillah-line) .ayah-num{display:inline-block;vertical-align:middle;margin:0 .16em;padding:.06em .38em;font-size:.36em;line-height:1.5;border-radius:999px;white-space:nowrap;}
 #screenCoach #pageEl .ayah:not(.bismillah-line) .w{transition:none;}
-/* IMPORTANT: keep Coach word spans in the same inline Arabic shaping run.
-   inline-block creates isolated shaping boxes; on iOS/WebKit this can make
-   a combining Quranic mark at a token boundary appear with a dotted/twisted
-   circle. Inline spans preserve the downloaded codepoints while allowing
-   the browser's Arabic shaper and the selected Quran font to position marks.
-   Tajweed mode is excluded so its existing presentation is untouched. */
-#screenCoach:not(.coach-tajweed-mode) #pageEl .w,
-#screenCoach:not(.coach-tajweed-mode) #pageEl .w-deco{
+/* Keep Coach word spans in the same inline Arabic shaping run in every mode.
+   inline-block can isolate Quranic combining marks and produce dotted/twisted
+   circles on iOS/WebKit. Inline wrappers preserve the downloaded codepoints
+   and let the browser/font position marks; Tajweed colour classes remain intact. */
+#screenCoach #pageEl .w,
+#screenCoach #pageEl .w-deco{
   display:inline !important;
   font-family:inherit !important;
   font-feature-settings:inherit;
