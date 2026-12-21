@@ -1,0 +1,44 @@
+{
+  "id": "/widget.html",
+  "name": "Recite Prayer Times",
+  "short_name": "Prayer Times",
+  "description": "Live prayer times synced with Recite.",
+  "start_url": "./widget.html",
+  "scope": "./widget.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071410",
+  "theme_color": "#071410",
+  "categories": [
+    "lifestyle",
+    "utilities"
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "./icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png?v=2",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?v=2",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Prayer Times</title>
+  <meta name="description" content="Live prayer times synced with Recite.">
+  <meta name="theme-color" content="#071410">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Prayer Times">
+  <link rel="manifest" href="./widget-manifest.json?v=1">
+  <link rel="apple-touch-icon" href="./icon-192.png?v=2">
+  <style>
+    :root{color-scheme:dark}
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;background:#071410;color:#f4f1ea;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px calc(32px + env(safe-area-inset-bottom));gap:14px;min-height:100vh}
+    .sizes{display:flex;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:4px}
+    .sizes button{appearance:none;border:0;background:transparent;color:#9ab0a7;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer}
+    .sizes button.active{background:#d9b86c;color:#0f261f}
+    .face{width:100%;max-width:390px;background:linear-gradient(160deg,#123529,#0a1d17);border:1px solid rgba(217,184,108,.3);border-radius:20px;padding:18px;box-shadow:0 18px 42px rgba(0,0,0,.48)}
+    .face.is-small{max-width:210px;padding:14px}
+    .face.is-large{max-width:440px;padding:20px}
+    .top{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;margin-bottom:8px}
+    .brand{color:#d9b86c;font-weight:700;letter-spacing:.08em}
+    .city{color:#9ab0a7;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .lbl{font-size:10px;color:#9ab0a7;font-weight:600;letter-spacing:.06em}
+    .hero{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+    .time{font-size:30px;font-weight:700}
+    .cd{font-size:13px;font-weight:600;color:#d9b86c}
+    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+    .cell{text-align:center;padding:7px 2px;border-radius:8px}
+    .cell.active{background:#1c4a3a}
+    .cell span{display:block;font-size:9px;color:#9ab0a7}
+    .cell.active span{color:#d9b86c;font-weight:700}
+    .cell b{display:block;font-size:11.5px;margin-top:2px}
+    .foot{margin-top:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.08);display:flex;justify-content:space-between;font-size:10px;color:#9ab0a7}
+    .tip{max-width:390px;text-align:center;font-size:12.5px;line-height:1.5;color:#dce6e1;background:rgba(28,74,58,.45);border:1px solid rgba(217,184,108,.24);border-radius:12px;padding:11px 14px}
+    .tip strong{color:#d9b86c}
+    .share-ico{display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;width:20px;height:20px;margin:0 2px;border-radius:5px;background:rgba(217,184,108,.18);border:1px solid rgba(217,184,108,.4);color:#d9b86c}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .actions button,.actions a{appearance:none;text-decoration:none;border:1px solid rgba(217,184,108,.35);background:#173d31;color:#f4f1ea;border-radius:12px;padding:9px 14px;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center}
+    .actions button.primary{background:#d9b86c;color:#0f261f;border-color:#d9b86c}
+    .ios-pointer{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;color:#d9b86c;font-size:11px;font-weight:600;pointer-events:none;opacity:.95}
+    .ios-pointer svg{width:18px;height:18px}
+    [hidden]{display:none!important}
+  </style>
+</head>
+<body>
+  <div class="sizes" role="group" aria-label="Widget size">
+    <button type="button" data-s="small">Small</button>
+    <button type="button" data-s="medium" class="active">Medium</button>
+    <button type="button" data-s="large">Large</button>
+  </div>
+
+  <div class="face is-medium" id="face"></div>
+
+  <div class="tip" id="tip" hidden></div>
+
+  <div class="actions">
+    <button type="button" class="primary" id="installBtn" hidden>Add to Home Screen</button>
+    <button type="button" id="copyBtn">Copy Widget Link</button>
+    <a href="./" id="openRecite">Open Recite</a>
+  </div>
+
+  <div class="ios-pointer" id="iosPointer" hidden aria-hidden="true">
+    <span>Safari Share</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M6 13l6 6 6-6"/></svg>
+  </div>
+
+  <script>
+  (function(){
+    const PRAYER_METHODS={Egypt:{fajr:19.5,isha:17.5,asrFactor:1,maghrib:0,ishaInterval:0},MWL:{fajr:18,isha:17,asrFactor:1,maghrib:0,ishaInterval:0},ISNA:{fajr:15,isha:15,asrFactor:1,maghrib:0,ishaInterval:0},Makkah:{fajr:18.5,isha:0,asrFactor:1,maghrib:0,ishaInterval:90},Karachi:{fajr:18,isha:18,asrFactor:1,maghrib:0,ishaInterval:0},Dubai:{fajr:18.2,isha:18.2,asrFactor:1,maghrib:0,ishaInterval:0},Kuwait:{fajr:18,isha:17.5,asrFactor:1,maghrib:0,ishaInterval:0},Qatar:{fajr:18,isha:0,asrFactor:1,maghrib:0,ishaInterval:90},Singapore:{fajr:20,isha:18,asrFactor:1,maghrib:0,ishaInterval:0},Turkey:{fajr:18,isha:17,asrFactor:1,maghrib:0,ishaInterval:0},Tehran:{fajr:17.7,isha:14,asrFactor:1,maghrib:4.5,ishaInterval:0},Jafari:{fajr:16,isha:14,asrFactor:1,maghrib:4,ishaInterval:0}};
+    const LABELS=[["fajr","Fajr"],["sunrise","Sunrise"],["dhuhr","Dhuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"]];
+    const FARDH=[["fajr","Fajr"],["dhuhr","Dhuhr"],["asr","Asr"],["maghrib","Maghrib"],["isha","Isha"]];
+    const IOS_SHARE_SVG='<span class="share-ico" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>';
+
+    function computePrayerTimes(e,t,a,n,r){const o=Math.PI/180,i=180/Math.PI,s=e=>Math.sin(e*o),l=e=>Math.cos(e*o),c=e=>Math.tan(e*o),d=e=>i*Math.asin(Math.max(-1,Math.min(1,e))),u=e=>i*Math.acos(Math.max(-1,Math.min(1,e))),h=(e,t)=>i*Math.atan2(e,t),m=e=>i*Math.atan(1/e),p=(e,t)=>(e-=t*Math.floor(e/t))<0?e+t:e,f=e=>p(e,360),g=e=>p(e,24);const y=function(e,t,a){t<=2&&(e-=1,t+=12);const n=Math.floor(e/100),r=2-n+Math.floor(n/4);return Math.floor(365.25*(e+4716))+Math.floor(30.6001*(t+1))+a+r-1524.5}(e.getFullYear(),e.getMonth()+1,e.getDate())-a/360,v=-e.getTimezoneOffset()/60,b=PRAYER_METHODS[n]||PRAYER_METHODS.Egypt,w="Hanafi"===r?2:1;function S(e){const t=e-2451545,a=f(357.529+.98560028*t),n=f(280.459+.98564736*t),r=f(n+1.915*s(a)+.02*s(2*a)),o=23.439-36e-8*t,i=n/15-g(h(l(o)*s(r),l(r))/15);return{declination:d(s(o)*s(r)),equation:i}}function T(e){return g(12-S(y+e).equation)}function A(e,a,n){const r=S(y+a).declination,o=T(a),i=(-s(e)-s(r)*s(t))/(l(r)*l(t));if(i>1||i<-1)return NaN;const c=u(i)/15;return o+(n?-c:c)}const E=5/24,k=.25,M=.5,I=13/24,C=.75,x=.75;let L=A(b.fajr,E,!0),P=A(.833,k,!0),R=T(M),N=function(e){const a=S(y+e).declination;return A(-m(w+c(Math.abs(t-a))),e,!1)}(I),O=A(.833,C,!1),H=b.maghrib>0?A(b.maghrib,C,!1):O,_=b.isha>0?A(b.isha,x,!1):NaN;if(isFinite(P)&&isFinite(O)){const e=O-P;if(e>0&&e<24){const t=(24-e)/2,a=(e,a)=>isFinite(e)?e-a>t?a+t:e:a+t;L=((e,a)=>isFinite(e)?a-e>t?a-t:e:a-t)(L,P),isFinite(_)&&(_=a(_,O))}}const B=v-a/15,D=e=>isFinite(e)?e+B:NaN,q={fajr:D(L),sunrise:D(P),dhuhr:D(R),asr:D(N),maghrib:D(H),isha:D(_)};return b.ishaInterval>0&&isFinite(q.maghrib)&&(q.isha=q.maghrib+b.ishaInterval/60),q}
+
+    const pad2=n=>String(n).padStart(2,"0");
+    const toMins=t=>{if(!t||t.indexOf(":")===-1)return null;const a=t.split(":").map(Number);return a[0]*60+a[1];};
+    const fmtCd=m=>{const s=Math.max(0,Math.round(m));const h=Math.floor(s/60),r=s%60;return h>0?h+"h "+r+"m":r+"m";};
+    const isIOS=()=>{const ua=navigator.userAgent||"";return /iPad|iPhone|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);};
+    const isAndroid=()=>/android/i.test(navigator.userAgent||"");
+    const isStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+
+    function loadSettings(){
+      let saved=null;
+      try{const raw=localStorage.getItem("qc.prayer");if(raw)saved=JSON.parse(raw);}catch(_){}
+      const st={
+        city:(saved&&saved.city)||"",
+        lat:saved&&typeof saved.lat==="number"&&isFinite(saved.lat)?saved.lat:null,
+        lng:saved&&typeof saved.lng==="number"&&isFinite(saved.lng)?saved.lng:null,
+        method:(saved&&saved.method&&PRAYER_METHODS[saved.method])?saved.method:"Egypt",
+        asr:(saved&&(saved.asr==="Hanafi"||saved.asr==="Standard"))?saved.asr:"Standard",
+        offsets:Object.assign({fajr:0,sunrise:0,dhuhr:0,asr:0,maghrib:0,isha:0},(saved&&saved.offsets)||{}),
+      };
+      const p=new URLSearchParams(location.search);
+      const lat=parseFloat(p.get("lat")),lng=parseFloat(p.get("lng"));
+      if(isFinite(lat)&&isFinite(lng)){st.lat=lat;st.lng=lng;}
+      if(p.get("city"))st.city=p.get("city");
+      if(p.get("method")&&PRAYER_METHODS[p.get("method")])st.method=p.get("method");
+      if(p.get("asr")==="Hanafi"||p.get("asr")==="Standard")st.asr=p.get("asr");
+      LABELS.forEach(([k])=>{
+        if(p.has("o_"+k)){
+          const n=parseInt(p.get("o_"+k),10);
+          if(isFinite(n))st.offsets[k]=Math.max(-59,Math.min(59,n));
+        }
+      });
+      if(st.lat===null||st.lng===null){
+        st.lat=-34.0419;st.lng=18.5067;
+        if(!st.city)st.city="Cape Town";
+      }
+      return st;
+    }
+
+    function snapshot(st){
+      const raw=computePrayerTimes(new Date(),st.lat,st.lng,st.method,st.asr);
+      const times={};
+      LABELS.forEach(([k])=>{
+        let h=raw[k];
+        if(typeof h!=="number"||!isFinite(h)){times[k]="--:--";return;}
+        h+=(Number(st.offsets[k])||0)/60;
+        h=((h%24)+24)%24;
+        let hr=Math.floor(h),mn=Math.round(60*(h-hr));
+        if(mn===60){mn=0;hr=(hr+1)%24;}
+        times[k]=pad2(hr)+":"+pad2(mn);
+      });
+      const now=new Date(),nowMins=now.getHours()*60+now.getMinutes();
+      let next=null;
+      for(const [k,n] of FARDH){
+        const pm=toMins(times[k]);
+        if(pm!==null&&pm>nowMins){next={key:k,name:n,time:times[k],mins:pm-nowMins};break;}
+      }
+      if(!next){
+        const fm=toMins(times.fajr);
+        next={key:"fajr",name:"Fajr",time:times.fajr||"--:--",mins:fm!==null?(1440-nowMins+fm):0};
+      }
+      return {city:st.city||"Prayer Times",method:st.method,asr:st.asr,times,nextKey:next.key,nextName:next.name,nextTime:next.time,countdown:fmtCd(next.mins)};
+    }
+
+    const params=new URLSearchParams(location.search);
+    let activeSize=(params.get("size")||(location.hash.match(/^#size=(small|medium|large)$/i)||[])[1]||localStorage.getItem("recite.widget.size")||"medium").toLowerCase();
+    if(!["small","medium","large"].includes(activeSize))activeSize="medium";
+
+    function buildUrl(size){
+      const st=loadSettings();
+      const u=new URL(location.href.split("#")[0]);
+      u.searchParams.set("lat",st.lat.toFixed(4));
+      u.searchParams.set("lng",st.lng.toFixed(4));
+      if(st.city)u.searchParams.set("city",st.city);
+      u.searchParams.set("method",st.method);
+      u.searchParams.set("asr",st.asr);
+      LABELS.forEach(([k])=>{const v=Number(st.offsets[k]||0);if(v)u.searchParams.set("o_"+k,String(v));else u.searchParams.delete("o_"+k);});
+      u.searchParams.set("size",size||activeSize);
+      return u.toString();
+    }
+
+    function draw(){
+      const snap=snapshot(loadSettings());
+      const face=document.getElementById("face");
+      face.className="face is-"+activeSize;
+      const cells=FARDH.map(([k,n])=>'<div class="cell'+(snap.nextKey===k?" active":"")+'"><span>'+n+'</span><b>'+(snap.times[k]||"--:--")+'</b></div>').join("");
+      face.innerHTML=
+        '<div class="top"><span class="brand">RECITE</span><span class="city">'+snap.city+'</span></div>'+
+        '<div class="lbl">NEXT • '+snap.nextName.toUpperCase()+'</div>'+
+        '<div class="hero"><span class="time">'+snap.nextTime+'</span><span class="cd">in '+snap.countdown+'</span></div>'+
+        (activeSize==="small"?'<div class="foot"><span>'+snap.method+'</span><span>'+snap.asr+'</span></div>':'<div class="grid">'+cells+'</div>')+
+        (activeSize==="large"?'<div class="foot"><span>Sunrise '+(snap.times.sunrise||"--:--")+'</span><span>'+snap.method+' • '+snap.asr+'</span></div>':'');
+      document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("active",b.dataset.s===activeSize));
+    }
+
+    function updateTip(){
+      const tip=document.getElementById("tip");
+      const ptr=document.getElementById("iosPointer");
+      if(isStandalone()){
+        tip.hidden=true;
+        ptr.hidden=true;
+        return;
+      }
+      if(isIOS()){
+        tip.innerHTML="Tap Safari’s own "+IOS_SHARE_SVG+" <strong>Share</strong> button below → <strong>Add to Home Screen</strong>. It will install as <strong>Prayer Times</strong>.";
+        tip.hidden=false;
+        ptr.hidden=false;
+      }else if(isAndroid()){
+        tip.innerHTML="Tap <strong>Add to Home Screen</strong> below (or Chrome’s <strong>⋮ menu → Add to Home screen</strong>) to install <strong>Prayer Times</strong>.";
+        tip.hidden=false;
+        ptr.hidden=true;
+      }else{
+        tip.innerHTML="Use your browser’s <strong>Install / Add to Home screen</strong> menu to pin <strong>Prayer Times</strong>.";
+        tip.hidden=false;
+        ptr.hidden=true;
+      }
+    }
+
+    let deferredPrompt=null;
+    const installBtn=document.getElementById("installBtn");
+    window.addEventListener("beforeinstallprompt",e=>{
+      e.preventDefault();
+      deferredPrompt=e;
+      if(!isStandalone())installBtn.hidden=false;
+    });
+    window.addEventListener("appinstalled",()=>{
+      deferredPrompt=null;
+      installBtn.hidden=true;
+      updateTip();
+    });
+    installBtn.addEventListener("click",async()=>{
+      if(!deferredPrompt)return;
+      deferredPrompt.prompt();
+      try{await deferredPrompt.userChoice;}catch(_){}
+      deferredPrompt=null;
+      installBtn.hidden=true;
+    });
+
+    document.querySelectorAll("[data-s]").forEach(b=>b.addEventListener("click",()=>{
+      activeSize=b.dataset.s;
+      try{localStorage.setItem("recite.widget.size",activeSize);}catch(_){}
+      try{history.replaceState(null,"",buildUrl(activeSize));}catch(_){}
+      draw();
+    }));
+
+    const copyBtn=document.getElementById("copyBtn");
+    copyBtn.addEventListener("click",async()=>{
+      const url=buildUrl(activeSize);
+      let ok=false;
+      try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(url);ok=true;}}catch(_){}
+      if(ok){copyBtn.textContent="Link Copied";setTimeout(()=>{copyBtn.textContent="Copy Widget Link";},2000);}
+      else{try{window.prompt("Copy this Prayer Times link:",url);}catch(_){}}
+    });
+
+    draw();
+    updateTip();
+    setInterval(draw,30000);
+  })();
+  </script>
+</body>
+</html>

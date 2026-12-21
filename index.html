@@ -4686,30 +4686,20 @@ if("loading"===document.readyState)document.addEventListener("DOMContentLoaded",
     liveTimer = setInterval(draw, 30000);
   }
 
-  window.openWidgetTabAction = async function(){
-    if(isIOS()){
-      try{ history.replaceState(null, "", location.pathname + location.search + "#widget=" + activeSize); }catch(_){ location.hash = "widget=" + activeSize; }
-      showLiveWidget(IOS_TIP_HTML);
-      return;
-    }
-    if(isAndroid()){
-      try{
-        if(typeof deferredPrompt !== "undefined" && deferredPrompt && typeof runNativeInstallPrompt === "function"){
-          const ok = await runNativeInstallPrompt();
-          if(ok){
-            if(typeof setInstallRecorded === "function") setInstallRecorded();
-            if(typeof updateInstallMenuItem === "function") updateInstallMenuItem();
-            if(typeof showToast === "function") showToast("📲 Adding Recite to your Home Screen…", 4000);
-            return;
-          }
-        }
-      }catch(_){}
-      try{ history.replaceState(null, "", location.pathname + location.search + "#widget=" + activeSize); }catch(_){ location.hash = "widget=" + activeSize; }
-      showLiveWidget('Tap Chrome’s <strong>⋮ menu</strong> → <strong>Add to Home screen</strong> to place this widget shortcut.');
-      return;
-    }
-    try{ history.replaceState(null, "", location.pathname + location.search + "#widget=" + activeSize); }catch(_){ location.hash = "widget=" + activeSize; }
-    showLiveWidget('Use your browser’s <strong>Add to Home screen / Install</strong> menu to pin this live widget.');
+  window.openWidgetTabAction = function(){
+    const st = readState();
+    const u = new URL("./widget.html", location.href);
+    if(st.lat !== null) u.searchParams.set("lat", st.lat.toFixed(4));
+    if(st.lng !== null) u.searchParams.set("lng", st.lng.toFixed(4));
+    if(st.city) u.searchParams.set("city", st.city);
+    if(st.method) u.searchParams.set("method", st.method);
+    if(st.asr) u.searchParams.set("asr", st.asr);
+    LABELS.forEach(([k])=>{
+      const v = Number(st.offsets[k] || 0);
+      if(v) u.searchParams.set("o_" + k, String(v));
+    });
+    u.searchParams.set("size", activeSize);
+    location.href = u.toString();
   };
 
   function applyParamsFromUrl(){
