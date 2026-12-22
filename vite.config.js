@@ -7,6 +7,7 @@ module.exports = defineConfig({
       input: {
         main: resolve(__dirname, 'index.html'),
         read: resolve(__dirname, 'read.html'),
+        widget: resolve(__dirname, 'widget.html'),
       },
     },
   },
