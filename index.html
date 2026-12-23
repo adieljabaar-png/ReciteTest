@@ -308,7 +308,7 @@ body.viewer-read-mode .qv-slot .mushaf.mushaf-book .mushaf-ruku-mark{font-family
 src:local('KFGQPC Uthmanic Script HAFS'),local('KFGQPC HAFS Uthmanic Script'),local('UthmanicHafs'),
 url('https://verses.quran.foundation/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2'),
 url('https://quran.com/fonts/quran/hafs/uthmanic_hafs/UthmanicHafs1Ver18.woff2') format('woff2');}
-body[data-qtext="nastaleeq"]{--qt-font:'IndoPakNastaleeq','Al Qalam Quran','Noto Nastaliq Urdu','Amiri',serif;--qt-scale:1;--qt-lh:2.3;--qt-stroke:.6px;}
+body[data-qtext="nastaleeq"]{--qt-font:'IndoPakNastaleeq','Al Qalam Quran','Amiri',serif;--qt-scale:1;--qt-lh:2.3;--qt-stroke:.6px;}
 body[data-qtext="amirq"]  {--qt-font:'Amiri Quran','Amiri','Scheherazade New','Noto Naskh Arabic',serif;--qt-scale:1;--qt-lh:2.55;}
 body[data-qtext="schez"]  {--qt-font:'Scheherazade New','Amiri Quran','Amiri','Noto Naskh Arabic',serif;--qt-scale:1.1;--qt-lh:2.6;}
 body[data-qtext="noto"]   {--qt-font:'Noto Naskh Arabic','Amiri Quran','Scheherazade New','Amiri',serif;--qt-scale:.94;--qt-lh:2.7;}
@@ -335,8 +335,8 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 .rc-qtext-item .qt-check{grid-row:1;grid-column:2;width:22px;height:22px;border-radius:50%;border:1.5px solid #b88d3e;display:inline-flex;align-items:center;justify-content:center;color:#102b49;font-size:.8rem;font-weight:800}
 .rc-qtext-item[aria-checked="true"]{border-color:#f5d78a;background:linear-gradient(180deg,#1d4170,#0f2a49)}
 .rc-qtext-item[aria-checked="true"] .qt-check{background:#f5d78a}
-.rc-qtext-item .qt-sample[data-qs="indopak"]{font-family:'IndoPakNastaleeq','Amiri',serif;-webkit-text-stroke:.6px currentColor}
-.rc-qtext-item .qt-sample[data-qs="nastaleeq"]{font-family:'IndoPakNastaleeq','Noto Nastaliq Urdu','Amiri',serif;-webkit-text-stroke:.6px currentColor}
+.rc-qtext-item .qt-sample[data-qs="indopak"]{font-family:'IndoPakNastaleeq','Al Qalam Quran','Amiri',serif;font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1;font-synthesis:none;text-rendering:geometricPrecision;font-weight:400;-webkit-text-stroke:.6px currentColor}
+.rc-qtext-item .qt-sample[data-qs="nastaleeq"]{font-family:'IndoPakNastaleeq','Al Qalam Quran','Amiri',serif;font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1;font-synthesis:none;text-rendering:geometricPrecision;font-weight:400;-webkit-text-stroke:.6px currentColor}
 .rc-qtext-item .qt-sample[data-qs="amirq"]{font-family:'Amiri Quran','Amiri',serif}
 .rc-qtext-item .qt-sample[data-qs="schez"]{font-family:'Scheherazade New','Amiri Quran',serif}
 .rc-qtext-item .qt-sample[data-qs="noto"]{font-family:'Noto Naskh Arabic','Amiri Quran',serif}
@@ -344,7 +344,7 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 .rc-qtext-item .qt-sample[data-qs="uthmani"]{font-family:'Amiri','Amiri Quran',serif}
 /* Coach typography is isolated from the Reader and Play Audio screens. */
 #screenCoach[data-coach-qtext="indopak"] #pageEl,
-#screenCoach[data-coach-qtext="nastaleeq"] #pageEl{font-family:'IndoPakNastaleeq','Al Qalam Quran','Noto Nastaliq Urdu','Amiri',serif;-webkit-text-stroke:.45px currentColor;}
+#screenCoach[data-coach-qtext="nastaleeq"] #pageEl{font-family:'IndoPakNastaleeq','Al Qalam Quran','Amiri',serif;font-synthesis:none;text-rendering:geometricPrecision;-webkit-text-stroke:.6px currentColor;}
 #screenCoach[data-coach-qtext="amirq"] #pageEl{font-family:'Amiri Quran','Amiri','Scheherazade New',serif;-webkit-text-stroke:0;}
 #screenCoach[data-coach-qtext="schez"] #pageEl{font-family:'Scheherazade New','Amiri Quran','Amiri',serif;-webkit-text-stroke:0;}
 #screenCoach[data-coach-qtext="noto"] #pageEl{font-family:'Noto Naskh Arabic','Amiri Quran','Amiri',serif;-webkit-text-stroke:0;}
@@ -360,7 +360,7 @@ body[data-qtext]:not([data-qtext="indopak"]).viewer-read-mode .qv-slot .mushaf.m
 #screenCoach[data-coach-qtext="uthmani"] #pageEl{font-feature-settings:"kern" 1,"liga" 1,"calt" 1,"rlig" 1,"mark" 1,"mkmk" 1,"locl" 1;font-synthesis:none;text-rendering:geometricPrecision;font-weight:400;}
 #screenCoach #pageEl .w,#screenCoach #pageEl .w-deco,#screenCoach #pageEl .w [class^="tj-"]{font-family:inherit;font-feature-settings:inherit;font-synthesis:inherit;-webkit-text-stroke:inherit;}
 #screenCoach[data-coach-qtext="indopak"] #pageEl .mushaf-inner,
-#screenCoach[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.4;}
+#screenCoach[data-coach-qtext="nastaleeq"] #pageEl .mushaf-inner{line-height:2.3;}
 .rc-qtext-back{margin-bottom:10px;min-height:36px!important;padding:6px 12px!important;width:auto;font-size:.8rem!important}
 </style>
 <title>Quran Recitation Coach</title>
