@@ -5723,7 +5723,7 @@ nav.rc-bottom-nav button[aria-current="page"]::after {
       nav.className = "coach-page-nav no-swipe-back";
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
-      prevBtn.textContent = "‹ Prev";
+      prevBtn.textContent = "Prev ›";
       prevBtn.disabled = coachPageIdx <= 0;
       prevBtn.addEventListener("click", e=>{
         e.stopPropagation();
@@ -5736,14 +5736,14 @@ nav.rc-bottom-nav button[aria-current="page"]::after {
 
       const nextBtn = document.createElement("button");
       nextBtn.type = "button";
-      nextBtn.textContent = "Next ›";
+      nextBtn.textContent = "‹ Next";
       nextBtn.disabled = coachPageIdx >= coachPages.length - 1;
       nextBtn.addEventListener("click", e=>{
         e.stopPropagation();
         if(coachPageIdx < coachPages.length - 1){ coachPageIdx++; renderCurrentCoachPage(); pEl.scrollTop = 0; }
       });
 
-      nav.append(prevBtn, lbl, nextBtn);
+      nav.append(nextBtn, lbl, prevBtn);
       inner.appendChild(nav);
     }
 
