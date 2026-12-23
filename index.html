@@ -5542,7 +5542,7 @@ nav.rc-bottom-nav button[aria-current="page"]::after {
   }
 
   function collectPages(){
-    const pEl = document.getElementById("page");
+    const pEl = document.getElementById("pageEl");
     if(!pEl) return [];
     const seen = new Set();
     const list = [];
@@ -5554,7 +5554,7 @@ nav.rc-bottom-nav button[aria-current="page"]::after {
   }
 
   function clearPagedChrome(){
-    const pEl = document.getElementById("page");
+    const pEl = document.getElementById("pageEl");
     if(!pEl) return;
     pEl.querySelectorAll(".coach-page-header-row, .coach-page-nav").forEach(n=>n.remove());
     pEl.querySelectorAll(".ayah.is-coach-page-visible").forEach(el=>el.classList.remove("is-coach-page-visible"));
@@ -5562,7 +5562,7 @@ nav.rc-bottom-nav button[aria-current="page"]::after {
   }
 
   function renderCurrentCoachPage(){
-    const pEl = document.getElementById("page");
+    const pEl = document.getElementById("pageEl");
     if(!pEl) return;
     const inner = pEl.querySelector(".mushaf-inner");
     if(!inner) return;
@@ -5663,7 +5663,7 @@ nav.rc-bottom-nav button[aria-current="page"]::after {
   let sx = 0, sy = 0;
   document.addEventListener("touchstart", e=>{
     if(getLayout() !== "page" || !e.touches || e.touches.length !== 1) return;
-    const pEl = document.getElementById("page");
+    const pEl = document.getElementById("pageEl");
     if(!pEl || !pEl.contains(e.target)) return;
     sx = e.touches[0].clientX;
     sy = e.touches[0].clientY;
