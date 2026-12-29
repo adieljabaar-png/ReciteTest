@@ -1446,75 +1446,6 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
 </head>
 <body>
 
-<!-- HOME SCREEN -->
-<main class="app" id="screenRemindersHome">
-  <header class="top-bar">
-    <div class="header-spacer" aria-hidden="true"></div>
-    <div class="header-title-wrap">
-      <h1>Daily Reminders</h1>
-      <div class="subtitle">Recite Companion</div>
-    </div>
-    <button class="icon-btn" id="themeToggleHome" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
-  </header>
-
-  <section class="hero-card" aria-label="Daily Reminders verse" style="text-align:center;padding:20px 18px">
-    <div class="hero-arabic" dir="rtl" style="margin-bottom:0">وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا</div>
-  </section>
-
-  <section class="home-tabs-grid" aria-label="Daily Reminders sections">
-    <button class="reminder-home-tab asmaa-tab" id="tabAsmaaUlHusnaa" type="button">
-      <div class="tab-badge-icon" aria-hidden="true">✨</div>
-      <div class="tab-content">
-        <div class="tab-arabic-sub" dir="rtl">أَسْمَاءُ اللَّهِ الْحُسْنَى</div>
-        <div class="tab-title">Asmaa ul Husnaa</div>
-        <div class="tab-desc">99 Names of Allah with meanings &amp; offline audio</div>
-      </div>
-      <div class="tab-arrow" aria-hidden="true">›</div>
-    </button>
-
-    <button class="reminder-home-tab duah-tab" id="tabDailyDuahs" type="button">
-      <div class="tab-badge-icon" aria-hidden="true">🤲</div>
-      <div class="tab-content">
-        <div class="tab-arabic-sub" dir="rtl">الْأَدْعِيَةُ الْيَوْمِيَّةُ</div>
-        <div class="tab-title">Daily Duah’s</div>
-        <div class="tab-desc">Arabic &amp; English supplications with reasons &amp; origins</div>
-      </div>
-      <div class="tab-arrow" aria-hidden="true">›</div>
-    </button>
-
-    <button class="reminder-home-tab hadith-tab" id="tabHadith" type="button">
-      <div class="tab-badge-icon" aria-hidden="true">📚</div>
-      <div class="tab-content">
-        <div class="tab-arabic-sub" dir="rtl">الْأَحَادِيثُ الصَّحِيحَةُ</div>
-        <div class="tab-title">Hadith</div>
-        <div class="tab-desc">Bukhari, Muslim &amp; Jami‘ at-Tirmidhi • offline download</div>
-      </div>
-      <div class="tab-arrow" aria-hidden="true">›</div>
-    </button>
-
-    <button class="reminder-home-tab ramadan-tab" id="tabRamadan" type="button">
-      <div class="tab-badge-icon" aria-hidden="true">🌙</div>
-      <div class="tab-content">
-        <div class="tab-arabic-sub" dir="rtl">رَمَضَانُ الْمُبَارَكُ</div>
-        <div class="tab-title">Ramadan</div>
-        <div class="tab-desc">Verified fasting rewards from Hadith &amp; daily duah’s</div>
-      </div>
-      <div class="tab-arrow" aria-hidden="true">›</div>
-    </button>
-
-    <button class="reminder-home-tab tasbih-tab" id="tabTasbih" type="button" style="grid-column:1 / -1">
-      <div class="tab-badge-icon" aria-hidden="true">📿</div>
-      <div class="tab-content">
-        <div class="tab-arabic-sub" dir="rtl">تَسْبِيحُ الذِّكْرِ</div>
-        <div class="tab-title">Tasbih</div>
-        <div class="tab-desc">Interactive pearl bead counter • swipe each pearl to count</div>
-      </div>
-      <div class="tab-arrow" aria-hidden="true">›</div>
-    </button>
-  </section>
-
-
-</main>
 
 <!-- ASMAA UL HUSNAA SCREEN -->
 <main class="app" id="screenAsmaa" hidden>
@@ -1943,7 +1874,6 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
     const isLight = mode === 'light';
     document.body.classList.toggle('light-mode', isLight);
     const icon = isLight ? '🌙' : '☀️';
-    document.getElementById('themeToggleHome').textContent = icon;
     document.getElementById('themeToggleAsmaa').textContent = icon;
     const tDuah = document.getElementById('themeToggleDuahs');
     if(tDuah) tDuah.textContent = icon;
@@ -1972,7 +1902,6 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
     try{ localStorage.setItem('qc.theme', next); }catch(e){}
   }
   applyTheme(getInitialTheme());
-  document.getElementById('themeToggleHome').addEventListener('click', toggleTheme);
   document.getElementById('themeToggleAsmaa').addEventListener('click', toggleTheme);
   document.getElementById('themeToggleDuahs').addEventListener('click', toggleTheme);
   document.getElementById('themeToggleHadith').addEventListener('click', toggleTheme);
@@ -1980,22 +1909,23 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
   document.getElementById('themeToggleTasbih').addEventListener('click', toggleTheme);
 
   // Screen navigation
-  const screenHome = document.getElementById('screenRemindersHome');
   const screenAsmaa = document.getElementById('screenAsmaa');
   const screenDuahs = document.getElementById('screenDailyDuahs');
   const screenHadith = document.getElementById('screenHadith');
   const screenRamadan = document.getElementById('screenRamadan');
   const screenTasbih = document.getElementById('screenTasbih');
 
+  function goToDashboard(){
+    const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
+  }
   function hideAllScreens(){
-    screenHome.hidden = true;
     screenAsmaa.hidden = true;
     screenDuahs.hidden = true;
     screenHadith.hidden = true;
     screenRamadan.hidden = true;
     screenTasbih.hidden = true;
   }
-  function showHome(){ hideAllScreens(); screenHome.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showAsmaa(){ hideAllScreens(); screenAsmaa.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showDuahs(){ hideAllScreens(); screenDuahs.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showHadith(){
@@ -2006,16 +1936,6 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
   }
   function showRamadan(){ hideAllScreens(); screenRamadan.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showTasbih(){ hideAllScreens(); screenTasbih.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
-
-  document.getElementById('tabAsmaaUlHusnaa').addEventListener('click', showAsmaa);
-  document.getElementById('tabDailyDuahs').addEventListener('click', showDuahs);
-  document.getElementById('tabHadith').addEventListener('click', showHadith);
-  document.getElementById('tabRamadan').addEventListener('click', showRamadan);
-  document.getElementById('tabTasbih').addEventListener('click', showTasbih);
-  const _bHome = document.getElementById('backToHomeBtn'); if(_bHome) _bHome.addEventListener('click', showHome);
-  const _bDuah = document.getElementById('backToHomeFromDuahsBtn'); if(_bDuah) _bDuah.addEventListener('click', showHome);
-  const _bHadith = document.getElementById('backToHomeFromHadithBtn'); if(_bHadith) _bHadith.addEventListener('click', showHome);
-  const _bRamadan = document.getElementById('backToHomeFromRamadanBtn'); if(_bRamadan) _bRamadan.addEventListener('click', showHome);
 
   // Initial hash routing runs at the end of this script after all modules initialize.
 
@@ -3599,20 +3519,8 @@ Source: ${d.source}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    // 3. On Tasbih, Hadith, Asmaa ul Husnaa, or Ramadan, return directly to Dashboard screen of index.html
-    if(!screenAsmaa.hidden || !screenHadith.hidden || !screenRamadan.hidden || !screenTasbih.hidden){
-      const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
-      window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
-      return;
-    }
-    // 4. On Daily Duah's sub-screen, return to reminders.html Home Screen
-    if(!screenDuahs.hidden){
-      showHome();
-      return;
-    }
-    // 5. On reminders.html Home Screen, return to Dashboard screen of index.html
-    const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
-    window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
+    // 3. Always return directly to Dashboard screen of index.html
+    goToDashboard();
   }
 
   document.addEventListener('touchstart', (e) => {
@@ -3876,6 +3784,7 @@ Source: ${d.source}`;
     else if(h === '#hadith') showHadith();
     else if(h === '#ramadan') showRamadan();
     else if(h === '#tasbih') showTasbih();
+    else goToDashboard();
   }
   applyHashRoute();
   window.addEventListener('hashchange', applyHashRoute);
