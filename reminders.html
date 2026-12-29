@@ -2017,11 +2017,7 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
   const _bHadith = document.getElementById('backToHomeFromHadithBtn'); if(_bHadith) _bHadith.addEventListener('click', showHome);
   const _bRamadan = document.getElementById('backToHomeFromRamadanBtn'); if(_bRamadan) _bRamadan.addEventListener('click', showHome);
 
-  if(window.location.hash === '#asmaa') showAsmaa();
-  if(window.location.hash === '#duahs') showDuahs();
-  if(window.location.hash === '#hadith') showHadith();
-  if(window.location.hash === '#ramadan') showRamadan();
-  if(window.location.hash === '#tasbih') showTasbih();
+  // Initial hash routing runs at the end of this script after all modules initialize.
 
   // Render 99 Names colourful rectangle grid
   const namesGrid = document.getElementById('namesGrid');
@@ -3872,6 +3868,17 @@ Source: ${d.source}`;
 
   renderTasbihDhikrRow();
   updateTasbihDisplay();
+
+  function applyHashRoute(){
+    const h = (window.location.hash || '').toLowerCase();
+    if(h === '#asmaa') showAsmaa();
+    else if(h === '#duahs') showDuahs();
+    else if(h === '#hadith') showHadith();
+    else if(h === '#ramadan') showRamadan();
+    else if(h === '#tasbih') showTasbih();
+  }
+  applyHashRoute();
+  window.addEventListener('hashchange', applyHashRoute);
 })();
 </script>
 </body>
