@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Daily Reminders — Asmaa ul Husnaa | Recite</title>
 <meta name="theme-color" content="#0b1f3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +51,13 @@ body.light-mode{
   --shadow:0 6px 20px rgba(26,34,51,.08);
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{min-height:100%}
+html,body{
+  min-height:100%;
+  touch-action:pan-y;
+  -webkit-text-size-adjust:100%;
+  overscroll-behavior-x:none;
+}
+.header-spacer{width:40px;height:40px;flex-shrink:0}
 body{
   font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   color:var(--text);
@@ -804,6 +810,66 @@ body.light-mode .section-mini-title{color:#8f6900}
   margin-top:16px;
   flex-wrap:wrap;
 }
+.hadith-mode-row{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+}
+.hadith-mode-btn{
+  flex:1;
+  padding:10px 12px;
+  border-radius:12px;
+  border:1px solid var(--card-border);
+  background:var(--panel);
+  color:var(--muted);
+  font-size:.84rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease, color .15s ease;
+}
+.hadith-mode-btn.active{
+  border-color:var(--gold);
+  background:rgba(201,162,39,.16);
+  color:var(--gold-hi);
+}
+body.light-mode .hadith-mode-btn.active{
+  background:rgba(166,124,0,.13);
+  color:#6b4e00;
+}
+.ws-scope-row{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.ws-search-row{
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+}
+.ws-search-row .search-input{flex:1;min-width:0}
+mark.hl{
+  background:rgba(231,181,72,.38);
+  color:inherit;
+  border-radius:4px;
+  padding:0 2px;
+}
+body.light-mode mark.hl{
+  background:rgba(231,181,72,.45);
+}
+.open-book-mini{
+  padding:5px 10px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--surface);
+  color:var(--gold-light);
+  font-size:.72rem;
+  font-weight:800;
+  cursor:pointer;
+}
+.open-book-mini:hover{border-color:var(--gold);background:var(--surface-hover)}
+
 .loading-box{
   text-align:center;
   padding:32px 16px;
@@ -1163,7 +1229,7 @@ body.light-mode .section-mini-title{color:#8f6900}
 <!-- HOME SCREEN -->
 <main class="app" id="screenRemindersHome">
   <header class="top-bar">
-    <a class="nav-btn" href="index.html#dashboard">‹ Dashboard</a>
+    <div class="header-spacer" aria-hidden="true"></div>
     <div class="header-title-wrap">
       <h1>Daily Reminders</h1>
       <div class="subtitle">Recite Companion</div>
@@ -1223,7 +1289,7 @@ body.light-mode .section-mini-title{color:#8f6900}
 <!-- ASMAA UL HUSNAA SCREEN -->
 <main class="app" id="screenAsmaa" hidden>
   <header class="top-bar">
-    <button class="nav-btn" id="backToHomeBtn" type="button">‹ Home</button>
+    <div class="header-spacer" aria-hidden="true"></div>
     <div class="header-title-wrap">
       <h1>Asmaa ul Husnaa</h1>
       <div class="subtitle">99 Names of Allah</div>
@@ -1264,7 +1330,7 @@ body.light-mode .section-mini-title{color:#8f6900}
 <!-- DAILY DUAH'S SCREEN -->
 <main class="app" id="screenDailyDuahs" hidden>
   <header class="top-bar">
-    <button class="nav-btn" id="backToHomeFromDuahsBtn" type="button">‹ Home</button>
+    <div class="header-spacer" aria-hidden="true"></div>
     <div class="header-title-wrap">
       <h1>Daily Duah’s</h1>
       <div class="subtitle">Authentic Supplications &amp; History</div>
@@ -1287,7 +1353,7 @@ body.light-mode .section-mini-title{color:#8f6900}
 <!-- HADITH SCREEN -->
 <main class="app" id="screenHadith" hidden>
   <header class="top-bar">
-    <button class="nav-btn" id="backToHomeFromHadithBtn" type="button">‹ Home</button>
+    <div class="header-spacer" aria-hidden="true"></div>
     <div class="header-title-wrap">
       <h1>Hadith</h1>
       <div class="subtitle">Bukhari, Muslim &amp; Jami‘ at-Tirmidhi</div>
@@ -1320,6 +1386,27 @@ body.light-mode .section-mini-title{color:#8f6900}
       <button class="dl-btn secondary" id="exportCollectionBtn" type="button">Export JSON</button>
     </div>
   </section>
+
+  <!-- BROWSE / WORD SEARCH MODE TOGGLE -->
+  <div class="hadith-mode-row" id="hadithModeRow" role="tablist" aria-label="Hadith browse mode">
+    <button class="hadith-mode-btn active" id="modeBrowseBooksBtn" type="button" role="tab" aria-selected="true">📚 Browse Books</button>
+    <button class="hadith-mode-btn" id="modeWordSearchBtn" type="button" role="tab" aria-selected="false">🔍 Word Search</button>
+  </div>
+
+  <!-- WORD SEARCH VIEW (Search across ALL hadiths in collection(s)) -->
+  <div id="hadithWordSearchView" hidden>
+    <div class="ws-search-row">
+      <input class="search-input" id="wsQueryInput" type="search" placeholder="Search any word (English, Arabic, or Hadith #)…" aria-label="Search words across all hadiths">
+      <button class="dl-btn" id="wsSearchBtn" type="button">Search</button>
+    </div>
+    <div class="ws-scope-row">
+      <button class="cat-chip active" id="wsScopeCurrentBtn" type="button">Current Collection</button>
+      <button class="cat-chip" id="wsScopeAllBtn" type="button">All 3 Collections</button>
+      <span class="count-chip" id="wsStatusChip">Enter a word to search</span>
+    </div>
+    <div id="wsResultsContainer" class="hadith-items"></div>
+    <div class="pagination-bar" id="wsPagination"></div>
+  </div>
 
   <!-- BOOKS LIST VIEW -->
   <div id="hadithBooksView">
@@ -1359,7 +1446,7 @@ body.light-mode .section-mini-title{color:#8f6900}
 <!-- RAMADAN SCREEN -->
 <main class="app" id="screenRamadan" hidden>
   <header class="top-bar">
-    <button class="nav-btn" id="backToHomeFromRamadanBtn" type="button">‹ Home</button>
+    <div class="header-spacer" aria-hidden="true"></div>
     <div class="header-title-wrap">
       <h1>Ramadan</h1>
       <div class="subtitle">Verified Fasting Rewards &amp; Daily Duah’s</div>
@@ -1629,10 +1716,10 @@ body.light-mode .section-mini-title{color:#8f6900}
   document.getElementById('tabDailyDuahs').addEventListener('click', showDuahs);
   document.getElementById('tabHadith').addEventListener('click', showHadith);
   document.getElementById('tabRamadan').addEventListener('click', showRamadan);
-  document.getElementById('backToHomeBtn').addEventListener('click', showHome);
-  document.getElementById('backToHomeFromDuahsBtn').addEventListener('click', showHome);
-  document.getElementById('backToHomeFromHadithBtn').addEventListener('click', showHome);
-  document.getElementById('backToHomeFromRamadanBtn').addEventListener('click', showHome);
+  const _bHome = document.getElementById('backToHomeBtn'); if(_bHome) _bHome.addEventListener('click', showHome);
+  const _bDuah = document.getElementById('backToHomeFromDuahsBtn'); if(_bDuah) _bDuah.addEventListener('click', showHome);
+  const _bHadith = document.getElementById('backToHomeFromHadithBtn'); if(_bHadith) _bHadith.addEventListener('click', showHome);
+  const _bRamadan = document.getElementById('backToHomeFromRamadanBtn'); if(_bRamadan) _bRamadan.addEventListener('click', showHome);
 
   if(window.location.hash === '#asmaa') showAsmaa();
   if(window.location.hash === '#duahs') showDuahs();
@@ -2692,6 +2779,295 @@ Source: ${d.source}`;
     });
   });
 
+  // --- Hadith Global Word Search (across entire books/collections) ---
+  const modeBrowseBooksBtn = document.getElementById('modeBrowseBooksBtn');
+  const modeWordSearchBtn = document.getElementById('modeWordSearchBtn');
+  const hadithModeRow = document.getElementById('hadithModeRow');
+  const hadithWordSearchView = document.getElementById('hadithWordSearchView');
+  const wsQueryInput = document.getElementById('wsQueryInput');
+  const wsSearchBtn = document.getElementById('wsSearchBtn');
+  const wsScopeCurrentBtn = document.getElementById('wsScopeCurrentBtn');
+  const wsScopeAllBtn = document.getElementById('wsScopeAllBtn');
+  const wsStatusChip = document.getElementById('wsStatusChip');
+  const wsResultsContainer = document.getElementById('wsResultsContainer');
+  const wsPagination = document.getElementById('wsPagination');
+
+  let wsScope = 'current'; // 'current' | 'all'
+  let wsResults = [];
+  let wsPage = 1;
+  const WS_PAGE_SIZE = 20;
+  const memFullCache = {};
+
+  function escapeHtml(s){
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function escapeRegex(s){
+    return String(s || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+  function highlightText(text, query){
+    const safe = escapeHtml(text);
+    const q = (query || '').trim();
+    if(!q || q.length < 2) return safe;
+    try{
+      const re = new RegExp('(' + escapeRegex(q) + ')', 'gi');
+      return safe.replace(re, '<mark class="hl">$1</mark>');
+    }catch(e){ return safe; }
+  }
+
+  function setHadithMode(mode){
+    const isSearch = mode === 'search';
+    modeBrowseBooksBtn.classList.toggle('active', !isSearch);
+    modeBrowseBooksBtn.setAttribute('aria-selected', !isSearch ? 'true' : 'false');
+    modeWordSearchBtn.classList.toggle('active', isSearch);
+    modeWordSearchBtn.setAttribute('aria-selected', isSearch ? 'true' : 'false');
+    hadithReaderView.hidden = true;
+    hadithBooksView.hidden = isSearch;
+    hadithWordSearchView.hidden = !isSearch;
+    if(isSearch) setTimeout(() => wsQueryInput.focus(), 50);
+  }
+  modeBrowseBooksBtn.addEventListener('click', () => setHadithMode('browse'));
+  modeWordSearchBtn.addEventListener('click', () => setHadithMode('search'));
+
+  wsScopeCurrentBtn.addEventListener('click', () => {
+    wsScope = 'current';
+    wsScopeCurrentBtn.classList.add('active');
+    wsScopeAllBtn.classList.remove('active');
+  });
+  wsScopeAllBtn.addEventListener('click', () => {
+    wsScope = 'all';
+    wsScopeAllBtn.classList.add('active');
+    wsScopeCurrentBtn.classList.remove('active');
+  });
+
+  async function ensureCollectionLoaded(colKey){
+    if(memFullCache[colKey]) return memFullCache[colKey];
+    const cached = await hdbGet(`full:${colKey}`);
+    if(cached && cached.eng && Array.isArray(cached.eng.hadiths)){
+      memFullCache[colKey] = cached;
+      return cached;
+    }
+    const col = HADITH_COLLECTIONS[colKey];
+    const [engFull, araFull] = await Promise.all([
+      fetchJsonWithFallback([
+        `${HADITH_CDN_BASE}/editions/${col.engEdition}.min.json`,
+        `${HADITH_CDN_BASE}/editions/${col.engEdition}.json`
+      ]),
+      fetchJsonWithFallback([
+        `${HADITH_CDN_BASE}/editions/${col.araEdition}.min.json`,
+        `${HADITH_CDN_BASE}/editions/${col.araEdition}.json`
+      ]).catch(() => ({ hadiths: [] }))
+    ]);
+    const payload = { eng: engFull, ara: araFull, savedAt: new Date().toISOString() };
+    memFullCache[colKey] = payload;
+    hdbSet(`full:${colKey}`, payload).catch(() => {});
+    savedBookKeys.add(`full:${colKey}`);
+    return payload;
+  }
+
+  function findBookMetaForHadith(meta, h){
+    if(!meta) return { no: '', name: '' };
+    const sections = meta.sections || meta.section || {};
+    const details = meta.section_details || meta.section_detail || {};
+    if(h.reference && h.reference.book !== undefined){
+      const k = String(h.reference.book);
+      if(sections[k]) return { no: k, name: String(sections[k]).trim() };
+    }
+    const hn = Number(h.hadithnumber);
+    for(const secNo of Object.keys(details)){
+      const d = details[secNo] || {};
+      const f = Number(d.hadithnumber_first);
+      const l = Number(d.hadithnumber_last);
+      if(Number.isFinite(hn) && Number.isFinite(f) && Number.isFinite(l) && hn >= f && hn <= l){
+        return { no: secNo, name: String(sections[secNo] || ('Book ' + secNo)).trim() };
+      }
+    }
+    return { no: '', name: '' };
+  }
+
+  async function runWordSearch(){
+    const qRaw = wsQueryInput.value.trim();
+    if(!qRaw){
+      wsStatusChip.textContent = 'Enter a word to search';
+      wsResultsContainer.innerHTML = '<div class="empty-state">Type any keyword (e.g. prayer, mercy, fasting, intention, charity), Arabic word, or Hadith number to search across the books.</div>';
+      wsPagination.innerHTML = '';
+      return;
+    }
+    const qLower = qRaw.toLowerCase();
+    const targets = wsScope === 'all' ? ['bukhari', 'muslim', 'tirmidhi'] : [activeColKey];
+    wsSearchBtn.disabled = true;
+    wsStatusChip.textContent = 'Searching…';
+    wsResultsContainer.innerHTML = `<div class="loading-box">Searching ${targets.map(k => HADITH_COLLECTIONS[k].title).join(', ')}…<br><small style="font-weight:500">First search downloads &amp; caches the collection for instant offline word searches.</small></div>`;
+    wsPagination.innerHTML = '';
+
+    try{
+      const matches = [];
+      for(const colKey of targets){
+        const col = HADITH_COLLECTIONS[colKey];
+        wsStatusChip.textContent = `Loading ${col.title}…`;
+        const data = await ensureCollectionLoaded(colKey);
+        const engList = (data.eng && data.eng.hadiths) || [];
+        const araList = (data.ara && data.ara.hadiths) || [];
+        const araMap = new Map();
+        for(let i = 0; i < araList.length; i++){
+          araMap.set(String(araList[i].hadithnumber), araList[i].text || '');
+        }
+        const meta = data.eng && data.eng.metadata;
+        for(let i = 0; i < engList.length; i++){
+          const en = engList[i];
+          const enText = String(en.text || '');
+          const arText = String(araMap.get(String(en.hadithnumber)) || '');
+          const isMatch =
+            String(en.hadithnumber) === qRaw ||
+            enText.toLowerCase().includes(qLower) ||
+            arText.includes(qRaw);
+          if(isMatch){
+            const bMeta = findBookMetaForHadith(meta, en);
+            const ref = en.reference || {};
+            matches.push({
+              colKey,
+              colTitle: col.title,
+              palClass: col.palClass,
+              hadithnumber: en.hadithnumber,
+              arabicnumber: en.arabicnumber || en.hadithnumber,
+              bookNo: bMeta.no || (ref.book !== undefined ? String(ref.book) : ''),
+              bookName: bMeta.name,
+              hadithInBook: ref.hadith,
+              english: enText.trim(),
+              arabic: arText.trim(),
+              grades: en.grades || []
+            });
+          }
+        }
+      }
+      wsResults = matches;
+      wsPage = 1;
+      wsStatusChip.textContent = matches.length === 1 ? '1 Match' : `${matches.length.toLocaleString()} Matches`;
+      renderWordSearchResults(qRaw);
+    }catch(err){
+      wsStatusChip.textContent = 'Search error';
+      wsResultsContainer.innerHTML = '<div class="empty-state">Unable to download the Hadith collection for searching. Check your internet connection and try again.</div>';
+    }
+    wsSearchBtn.disabled = false;
+  }
+
+  function renderWordSearchResults(qRaw){
+    if(wsResults.length === 0){
+      wsResultsContainer.innerHTML = `<div class="empty-state">No hadiths found containing “${escapeHtml(qRaw)}”. Try another spelling or switch to All 3 Collections.</div>`;
+      wsPagination.innerHTML = '';
+      return;
+    }
+    const totalPages = Math.max(1, Math.ceil(wsResults.length / WS_PAGE_SIZE));
+    if(wsPage > totalPages) wsPage = totalPages;
+    const start = (wsPage - 1) * WS_PAGE_SIZE;
+    const slice = wsResults.slice(start, start + WS_PAGE_SIZE);
+
+    const frag = document.createDocumentFragment();
+    slice.forEach((h) => {
+      const card = document.createElement('article');
+      card.className = `hadith-card ${h.palClass}`;
+      const bookRef = h.bookNo && h.hadithInBook ? `Book ${h.bookNo}, Hadith ${h.hadithInBook}` : (h.bookNo ? `Book ${h.bookNo}` : '');
+      const arBlock = h.arabic ? `<div class="hadith-arabic-text" dir="rtl">${highlightText(h.arabic, qRaw)}</div>` : '';
+      const enBlock = h.english ? `<div class="hadith-english-text">${highlightText(h.english, qRaw)}</div>` : '';
+      const gradeLabel = (h.grades && h.grades.length && h.grades[0].grade) ? h.grades[0].grade : (h.colKey === 'tirmidhi' ? 'Jami‘ at-Tirmidhi' : 'Authentic (Sahih)');
+
+      card.innerHTML =
+        `<div class="hadith-card-head">` +
+          `<div class="hadith-ref-badges">` +
+            `<span class="h-badge">${h.colTitle}</span>` +
+            `<span class="h-badge subtle">Hadith #${h.hadithnumber}</span>` +
+            (bookRef ? `<span class="h-badge subtle">${bookRef}</span>` : ``) +
+          `</div>` +
+          `<div style="display:flex;gap:6px">` +
+            (h.bookNo ? `<button class="open-book-mini" type="button">Open Book</button>` : ``) +
+            `<button class="duah-copy-btn" type="button">Copy</button>` +
+          `</div>` +
+        `</div>` +
+        arBlock +
+        enBlock +
+        `<div class="hadith-foot">` +
+          `<span>${h.bookName ? escapeHtml(h.bookName) : h.colTitle}</span>` +
+          `<span>${escapeHtml(gradeLabel)}</span>` +
+        `</div>`;
+
+      const copyBtn = card.querySelector('.duah-copy-btn');
+      copyBtn.addEventListener('click', () => {
+        const text = `${h.colTitle} — Hadith #${h.hadithnumber}${bookRef ? ' (' + bookRef + ')' : ''}\n\n${h.arabic ? h.arabic + '\n\n' : ''}${h.english}`;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+          }).catch(() => {});
+        }
+      });
+
+      const openBtn = card.querySelector('.open-book-mini');
+      if(openBtn){
+        openBtn.addEventListener('click', async () => {
+          if(h.colKey !== activeColKey){
+            activeColKey = h.colKey;
+            colBtnBukhari.classList.toggle('active', h.colKey === 'bukhari');
+            colBtnMuslim.classList.toggle('active', h.colKey === 'muslim');
+            colBtnTirmidhi.classList.toggle('active', h.colKey === 'tirmidhi');
+            await loadCollectionMetadata(h.colKey);
+          }
+          const targetBook = activeBooks.find(b => String(b.no) === String(h.bookNo)) || { no: h.bookNo, name: h.bookName || ('Book ' + h.bookNo), first: '', last: '' };
+          hadithWordSearchView.hidden = true;
+          modeBrowseBooksBtn.classList.add('active');
+          modeWordSearchBtn.classList.remove('active');
+          await openBook(targetBook);
+          hadithTextSearch.value = String(h.hadithnumber);
+          activeHadithPage = 1;
+          renderHadithReader();
+        });
+      }
+      frag.appendChild(card);
+    });
+    wsResultsContainer.innerHTML = '';
+    wsResultsContainer.appendChild(frag);
+
+    wsPagination.innerHTML = '';
+    if(totalPages > 1){
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'nav-btn';
+      prevBtn.textContent = '‹ Prev';
+      prevBtn.disabled = wsPage <= 1;
+      prevBtn.addEventListener('click', () => {
+        if(wsPage > 1){ wsPage--; renderWordSearchResults(qRaw); window.scrollTo({top: 0, behavior: 'smooth'}); }
+      });
+      const label = document.createElement('span');
+      label.className = 'count-chip';
+      label.textContent = `Page ${wsPage} of ${totalPages}`;
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'nav-btn';
+      nextBtn.textContent = 'Next ›';
+      nextBtn.disabled = wsPage >= totalPages;
+      nextBtn.addEventListener('click', () => {
+        if(wsPage < totalPages){ wsPage++; renderWordSearchResults(qRaw); window.scrollTo({top: 0, behavior: 'smooth'}); }
+      });
+      wsPagination.appendChild(prevBtn);
+      wsPagination.appendChild(label);
+      wsPagination.appendChild(nextBtn);
+    }
+  }
+
+  wsSearchBtn.addEventListener('click', runWordSearch);
+  wsQueryInput.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); runWordSearch(); }
+  });
+
+  // Also ensure clicking collection switcher while in Word Search stays consistent
+  const _origSwitchCollection = switchCollection;
+  switchCollection = function(key){
+    _origSwitchCollection(key);
+    if(!hadithWordSearchView.hidden){
+      hadithBooksView.hidden = true;
+      hadithWordSearchView.hidden = false;
+      if(wsQueryInput.value.trim() && wsScope === 'current') runWordSearch();
+    }
+  };
+
   function initHadithIfNeeded(){
     if(hadithInited) return;
     hadithInited = true;
@@ -2897,6 +3273,75 @@ Source: ${d.source}`;
   renderRamadanPhases();
   renderRamadanDays('');
   ramadanSearchInput.addEventListener('input', (e) => renderRamadanDays(e.target.value));
+
+  // --- Disable pinch & double-tap zoom (iOS Safari + Android) ---
+  document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('gestureend', (e) => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => {
+    if(e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+
+  // --- Short left/right swipe navigation to return to previous screen ---
+  let swipeStartX = 0;
+  let swipeStartY = 0;
+  let swipeStartTime = 0;
+  let swipeIgnored = false;
+
+  function shouldIgnoreSwipeTarget(el){
+    if(!el || !el.closest) return false;
+    return !!el.closest('input, textarea, select, .chip-row, .seek-slider');
+  }
+
+  function handleSwipeBack(){
+    // 1. Close Asmaa detail modal if open
+    if(modal && !modal.hidden){
+      closeModal();
+      return;
+    }
+    // 2. If inside Hadith Book Reader, return to Books list
+    if(!screenHadith.hidden && !hadithReaderView.hidden){
+      hadithReaderView.hidden = true;
+      hadithBooksView.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    // 3. If on any sub-screen, return to reminders.html Home Screen
+    if(!screenAsmaa.hidden || !screenDuahs.hidden || !screenHadith.hidden || !screenRamadan.hidden){
+      showHome();
+      return;
+    }
+    // 4. On reminders.html Home Screen, return to Dashboard screen of index.html
+    const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+    window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
+  }
+
+  document.addEventListener('touchstart', (e) => {
+    if(!e.touches || e.touches.length !== 1){
+      swipeIgnored = true;
+      return;
+    }
+    if(shouldIgnoreSwipeTarget(e.target)){
+      swipeIgnored = true;
+      return;
+    }
+    swipeIgnored = false;
+    swipeStartX = e.touches[0].clientX;
+    swipeStartY = e.touches[0].clientY;
+    swipeStartTime = Date.now();
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    if(swipeIgnored || !e.changedTouches || e.changedTouches.length !== 1) return;
+    const dx = e.changedTouches[0].clientX - swipeStartX;
+    const dy = e.changedTouches[0].clientY - swipeStartY;
+    const dt = Date.now() - swipeStartTime;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    if(absX >= 45 && absX > absY * 1.35 && dt <= 600){
+      handleSwipeBack();
+    }
+  }, { passive: true });
 })();
 </script>
 </body>
