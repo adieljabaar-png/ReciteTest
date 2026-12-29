@@ -1,0 +1,2966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daily Reminders — Asmaa ul Husnaa | Recite</title>
+<meta name="theme-color" content="#0b1f3a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06152a;
+  --bg-2:#0d1119;
+  --panel:#151c2b;
+  --panel-2:#1b2436;
+  --card:#151c2b;
+  --card-border:#28334a;
+  --text:#e8edf7;
+  --muted:#8f9bb3;
+  --accent:#4f8cff;
+  --good:#2fd07a;
+  --warn:#ffb020;
+  --gold:#c9a227;
+  --gold-light:#e7b548;
+  --gold-hi:#ffe08a;
+  --gold-soft:rgba(201,162,39,.18);
+  --surface:rgba(255,255,255,.045);
+  --surface-hover:rgba(255,255,255,.09);
+  --shadow:0 10px 26px rgba(0,0,0,.32);
+  --radius:16px;
+}
+body.light-mode{
+  --bg:#f5f7fb;
+  --bg-2:#eef2f8;
+  --panel:#ffffff;
+  --panel-2:#eef2f8;
+  --card:#ffffff;
+  --card-border:#d1dae8;
+  --text:#1a2233;
+  --muted:#5a6884;
+  --accent:#2a6fe0;
+  --good:#1f9a5a;
+  --warn:#c68a00;
+  --gold:#a67c00;
+  --gold-light:#8f6900;
+  --gold-hi:#b58900;
+  --gold-soft:rgba(166,124,0,.12);
+  --surface:rgba(26,34,51,.04);
+  --surface-hover:rgba(26,34,51,.08);
+  --shadow:0 6px 20px rgba(26,34,51,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(900px 520px at 50% -180px, rgba(201,162,39,.14), transparent 62%),
+    radial-gradient(760px 460px at 90% 10%, rgba(79,140,255,.08), transparent 58%),
+    linear-gradient(180deg,var(--bg) 0%,var(--bg-2) 100%);
+  background-attachment:fixed;
+  line-height:1.45;
+  padding-bottom:88px;
+}
+body.light-mode{
+  background:radial-gradient(1200px 600px at 50% -220px,#e6edfa 0%,#f5f7fb 60%);
+  background-attachment:fixed;
+}
+.app{
+  max-width:980px;
+  margin:0 auto;
+  padding:14px 16px 28px;
+}
+[hidden]{display:none !important}
+
+/* Header */
+.top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:16px;
+  padding-top:env(safe-area-inset-top);
+}
+.nav-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--panel);
+  color:var(--text);
+  text-decoration:none;
+  font-size:.84rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.nav-btn:hover{border-color:var(--gold);background:var(--panel-2);transform:translateY(-1px)}
+.nav-btn:active{transform:scale(.97)}
+.header-title-wrap{text-align:center;flex:1;min-width:0}
+.header-title-wrap h1{
+  font-size:clamp(1.12rem,3.4vw,1.42rem);
+  font-weight:800;
+  letter-spacing:-.02em;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.header-title-wrap .subtitle{
+  font-size:.74rem;
+  color:var(--gold-light);
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.icon-btn{
+  width:40px;
+  height:40px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--panel);
+  color:var(--text);
+  font-size:1.02rem;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+  flex-shrink:0;
+  transition:border-color .15s ease, background .15s ease;
+}
+.icon-btn:hover{border-color:var(--gold);background:var(--panel-2)}
+
+/* Home Screen Hero — Recite Navy & Gold Aesthetic */
+.hero-card{
+  position:relative;
+  overflow:hidden;
+  border-radius:20px;
+  padding:22px 20px;
+  margin-bottom:16px;
+  background:linear-gradient(145deg,#0c2543 0%,#151c2b 65%,#0a1930 100%);
+  border:1px solid rgba(201,162,39,.42);
+  box-shadow:0 14px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,224,138,.12);
+  color:#e8edf7;
+}
+body.light-mode .hero-card{
+  background:linear-gradient(145deg,#ffffff 0%,#f0f4fc 100%);
+  border-color:rgba(166,124,0,.35);
+  box-shadow:0 8px 24px rgba(26,34,51,.08);
+  color:#1a2233;
+}
+.hero-card::before{
+  content:'';
+  position:absolute;
+  width:220px;height:220px;
+  top:-90px;right:-70px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(231,181,72,.20) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:.69rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.09em;
+  color:var(--gold-light);
+  background:var(--gold-soft);
+  border:1px solid rgba(201,162,39,.34);
+  padding:4px 10px;
+  border-radius:999px;
+  margin-bottom:10px;
+}
+.hero-arabic{
+  position:relative;
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:clamp(1.5rem,4.6vw,2.05rem);
+  font-weight:700;
+  line-height:1.65;
+  color:var(--gold-hi);
+  margin-bottom:4px;
+}
+body.light-mode .hero-arabic{color:#8f6900}
+.hero-card h2{
+  position:relative;
+  font-size:clamp(1.18rem,3.3vw,1.48rem);
+  font-weight:800;
+  letter-spacing:-.02em;
+  margin-bottom:5px;
+}
+.hero-card p{
+  position:relative;
+  font-size:.88rem;
+  color:var(--muted);
+  max-width:600px;
+}
+
+/* Home Screen Tiles — Professional Recite Grid */
+.home-tabs-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+}
+@media (min-width:620px){
+  .home-tabs-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+}
+.reminder-home-tab{
+  width:100%;
+  border:1px solid var(--card-border);
+  border-radius:18px;
+  padding:16px 16px;
+  text-align:left;
+  cursor:pointer;
+  color:var(--text);
+  background:linear-gradient(160deg,var(--panel) 0%,var(--panel-2) 100%);
+  display:flex;
+  align-items:center;
+  gap:14px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow);
+  transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.reminder-home-tab::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;bottom:0;
+  width:4px;
+  background:var(--tile-accent,var(--gold));
+  opacity:.9;
+}
+.reminder-home-tab:hover{
+  transform:translateY(-2px);
+  border-color:var(--tile-accent,var(--gold));
+  box-shadow:0 14px 30px rgba(0,0,0,.38);
+}
+body.light-mode .reminder-home-tab:hover{
+  box-shadow:0 10px 24px rgba(26,34,51,.12);
+}
+.reminder-home-tab:active{transform:scale(.985)}
+.reminder-home-tab.asmaa-tab{--tile-accent:#e7b548;--tile-bg:rgba(231,181,72,.14);--tile-border:rgba(231,181,72,.38)}
+.reminder-home-tab.duah-tab{--tile-accent:#4f8cff;--tile-bg:rgba(79,140,255,.14);--tile-border:rgba(79,140,255,.38)}
+.reminder-home-tab.hadith-tab{--tile-accent:#2fd07a;--tile-bg:rgba(47,208,122,.14);--tile-border:rgba(47,208,122,.38)}
+.reminder-home-tab.ramadan-tab{--tile-accent:#c084fc;--tile-bg:rgba(192,132,252,.14);--tile-border:rgba(192,132,252,.38)}
+
+.tab-badge-icon{
+  width:52px;
+  height:52px;
+  border-radius:14px;
+  background:var(--tile-bg,var(--gold-soft));
+  border:1px solid var(--tile-border,rgba(201,162,39,.35));
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.55rem;
+  flex-shrink:0;
+}
+.tab-content{flex:1;min-width:0}
+.tab-arabic-sub{
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:1.08rem;
+  font-weight:700;
+  line-height:1.3;
+  color:var(--tile-accent,var(--gold-light));
+}
+body.light-mode .tab-arabic-sub{color:var(--gold)}
+.tab-title{
+  font-size:1.06rem;
+  font-weight:800;
+  letter-spacing:-.01em;
+  color:var(--text);
+  margin-top:1px;
+}
+.tab-desc{
+  font-size:.79rem;
+  color:var(--muted);
+  margin-top:2px;
+  line-height:1.35;
+}
+.tab-arrow{
+  width:30px;
+  height:30px;
+  border-radius:999px;
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1.15rem;
+  font-weight:700;
+  color:var(--muted);
+  flex-shrink:0;
+}
+
+.info-strip{
+  margin-top:14px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+}
+@media (max-width:480px){
+  .info-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.info-pill{
+  border-radius:14px;
+  padding:11px 8px;
+  text-align:center;
+  border:1px solid var(--card-border);
+  background:var(--panel);
+  box-shadow:var(--shadow);
+}
+.info-pill strong{display:block;font-size:.98rem;font-weight:800;color:var(--gold-light)}
+.info-pill span{font-size:.72rem;color:var(--muted);font-weight:600}
+.info-pill.c1 strong{color:#e7b548}
+.info-pill.c2 strong{color:#4f8cff}
+.info-pill.c3 strong{color:#2fd07a}
+.info-pill.c4 strong{color:#c084fc}
+
+/* Daily Duah's View */
+.chip-row{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:2px 0 12px;
+  margin-bottom:4px;
+  scrollbar-width:none;
+}
+.chip-row::-webkit-scrollbar{display:none}
+.cat-chip{
+  flex:0 0 auto;
+  padding:8px 14px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--panel);
+  color:var(--text);
+  font-size:.8rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .15s ease, border-color .15s ease, color .15s ease;
+}
+.cat-chip:hover{border-color:var(--gold);background:var(--panel-2)}
+.cat-chip.active{
+  background:rgba(201,162,39,.18);
+  border-color:var(--gold);
+  color:var(--gold-hi);
+}
+body.light-mode .cat-chip.active{
+  background:rgba(166,124,0,.14);
+  color:#6b4e00;
+}
+
+.duahs-list{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:14px;
+}
+@media (min-width:860px){
+  .duahs-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+.duah-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  border-radius:18px;
+  padding:17px 17px 15px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  box-shadow:var(--shadow);
+  overflow:hidden;
+  transition:transform .16s ease, border-color .16s ease;
+}
+.duah-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;right:0;
+  height:4px;
+  background:linear-gradient(90deg,var(--accent-a,#c9a227),var(--accent-b,#4f8cff));
+}
+.duah-card:hover{
+  transform:translateY(-2px);
+  border-color:rgba(201,162,39,.45);
+}
+.duah-header{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:4px;
+  margin-bottom:10px;
+}
+.duah-reason-wrap{flex:1;min-width:0}
+.duah-cat-badge{
+  display:inline-block;
+  font-size:.68rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:3px 9px;
+  border-radius:999px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--accent-a,#c9a227),var(--accent-b,#4f8cff));
+  margin-bottom:6px;
+}
+.duah-reason{
+  font-size:1.04rem;
+  font-weight:800;
+  line-height:1.3;
+  color:var(--text);
+}
+.duah-copy-btn{
+  flex-shrink:0;
+  padding:6px 11px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--surface);
+  color:var(--text);
+  font-size:.74rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .15s ease, border-color .15s ease;
+}
+.duah-copy-btn:hover{background:var(--surface-hover);border-color:var(--gold)}
+
+.duah-arabic-box{
+  border-radius:14px;
+  padding:14px 14px;
+  background:rgba(201,162,39,.07);
+  border:1px solid rgba(201,162,39,.20);
+  margin-bottom:10px;
+}
+.duah-arabic{
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:clamp(1.42rem,4vw,1.72rem);
+  font-weight:700;
+  line-height:1.9;
+  direction:rtl;
+  text-align:right;
+  color:var(--text);
+}
+.duah-translit{
+  font-size:.83rem;
+  font-weight:600;
+  font-style:italic;
+  color:var(--muted);
+  margin-bottom:7px;
+  line-height:1.45;
+}
+.duah-translation{
+  font-size:.93rem;
+  font-weight:600;
+  color:var(--text);
+  line-height:1.52;
+  margin-bottom:12px;
+}
+.duah-history{
+  margin-top:auto;
+  padding:10px 12px;
+  border-radius:12px;
+  background:var(--surface);
+  border-left:3px solid var(--gold);
+  font-size:.80rem;
+  line-height:1.48;
+  color:var(--muted);
+}
+.duah-history strong{color:var(--text);font-weight:800}
+.duah-source-tag{
+  display:block;
+  margin-top:4px;
+  font-weight:700;
+  color:var(--gold-light);
+  font-size:.76rem;
+}
+
+.dpal-0{--accent-a:#0f766e;--accent-b:#2fd07a}
+.dpal-1{--accent-a:#2563eb;--accent-b:#4f8cff}
+.dpal-2{--accent-a:#b58c16;--accent-b:#e7b548}
+.dpal-3{--accent-a:#7c3aed;--accent-b:#c084fc}
+.dpal-4{--accent-a:#0891b2;--accent-b:#38bdf8}
+.dpal-5{--accent-a:#be185d;--accent-b:#ec4899}
+
+/* Ramadan Quick Essentials & Note */
+.ramadan-note{
+  border-radius:16px;
+  padding:13px 15px;
+  background:rgba(201,162,39,.09);
+  border:1px solid rgba(201,162,39,.34);
+  font-size:.82rem;
+  line-height:1.5;
+  color:var(--text);
+  margin-bottom:14px;
+}
+.ramadan-note strong{color:var(--gold-light)}
+body.light-mode .ramadan-note strong{color:#8f6900}
+
+.ramadan-essentials{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  margin-bottom:16px;
+}
+@media (min-width:700px){
+  .ramadan-essentials{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.ramadan-reward-box{
+  padding:10px 12px;
+  border-radius:12px;
+  background:rgba(47,208,122,.08);
+  border:1px solid rgba(47,208,122,.26);
+  margin-bottom:10px;
+  font-size:.83rem;
+  line-height:1.48;
+  color:var(--text);
+}
+.ramadan-reward-box strong{color:#2fd07a}
+body.light-mode .ramadan-reward-box strong{color:#15803d}
+.verified-rewards-section{
+  margin-bottom:18px;
+}
+.section-mini-title{
+  font-size:.82rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:var(--gold-light);
+  margin:2px 2px 10px;
+}
+body.light-mode .section-mini-title{color:#8f6900}
+.verified-rewards-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
+@media (min-width:680px){
+  .verified-rewards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.vr-card{
+  border-radius:15px;
+  padding:12px 14px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  border-left:3.5px solid #2fd07a;
+  box-shadow:var(--shadow);
+  font-size:.85rem;
+  line-height:1.5;
+  color:var(--text);
+}
+.vr-card .ramadan-reward-src{margin-top:5px}
+
+.ramadan-reward-src{
+  display:block;
+  margin-top:4px;
+  font-size:.74rem;
+  font-weight:700;
+  color:var(--gold-light);
+}
+
+/* Hadith Screen */
+.hadith-switch{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:14px;
+}
+@media (max-width:520px){
+  .hadith-switch{grid-template-columns:1fr;gap:8px}
+  .hadith-col-btn{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:11px 14px}
+  .hadith-col-btn span{margin-top:0;margin-left:8px;text-align:right}
+}
+.hadith-col-btn{
+  border:1px solid var(--card-border);
+  border-radius:16px;
+  padding:13px 12px;
+  background:var(--panel);
+  color:var(--text);
+  text-align:center;
+  cursor:pointer;
+  box-shadow:var(--shadow);
+  transition:transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.hadith-col-btn strong{display:block;font-size:.95rem;font-weight:800}
+.hadith-col-btn span{display:block;font-size:.73rem;font-weight:600;color:var(--muted);margin-top:2px}
+.hadith-col-btn.active{
+  border-color:var(--gold);
+  background:linear-gradient(145deg,rgba(201,162,39,.18),rgba(15,118,110,.22));
+  color:var(--text);
+}
+.hadith-col-btn.active.muslim{
+  border-color:#c084fc;
+  background:linear-gradient(145deg,rgba(192,132,252,.18),rgba(79,140,255,.20));
+}
+.hadith-col-btn.active.tirmidhi{
+  border-color:#38bdf8;
+  background:linear-gradient(145deg,rgba(56,189,248,.18),rgba(201,162,39,.18));
+}
+
+.hadith-dl-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  box-shadow:var(--shadow);
+  margin-bottom:14px;
+}
+.hadith-dl-info{flex:1;min-width:170px}
+.hadith-dl-info strong{display:block;font-size:.86rem;font-weight:800}
+.hadith-dl-info span{display:block;font-size:.74rem;color:var(--muted);font-weight:600}
+.hadith-dl-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dl-btn{
+  padding:8px 13px;
+  border-radius:999px;
+  border:none;
+  background:linear-gradient(135deg,#c9a227,#e7b548);
+  color:#0a1526;
+  font-size:.78rem;
+  font-weight:800;
+  cursor:pointer;
+  transition:transform .15s ease, filter .15s ease, opacity .15s ease;
+}
+.dl-btn.secondary{
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--card-border);
+}
+.dl-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.dl-btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+.books-grid{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:10px;
+}
+@media (min-width:660px){
+  .books-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+.book-card{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  border-radius:16px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  box-shadow:var(--shadow);
+  cursor:pointer;
+  text-align:left;
+  color:var(--text);
+  transition:transform .15s ease, border-color .15s ease;
+}
+.book-card:hover{transform:translateY(-2px);border-color:var(--gold)}
+.book-num-badge{
+  min-width:44px;
+  height:44px;
+  padding:0 8px;
+  border-radius:13px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:.92rem;
+  font-weight:800;
+  color:#fff;
+  background:linear-gradient(135deg,var(--accent-a,#0f766e),var(--accent-b,#2563eb));
+  flex-shrink:0;
+}
+.book-meta{flex:1;min-width:0}
+.book-title{font-size:.93rem;font-weight:800;line-height:1.28;color:var(--text)}
+.book-range{font-size:.75rem;font-weight:600;color:var(--muted);margin-top:2px}
+.book-saved-pill{
+  font-size:.68rem;
+  font-weight:800;
+  padding:3px 8px;
+  border-radius:999px;
+  background:rgba(47,208,122,.16);
+  color:#2fd07a;
+  flex-shrink:0;
+}
+.book-chev{font-size:1.2rem;color:var(--muted);flex-shrink:0}
+
+.reader-top-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:10px;
+  padding:12px 14px;
+  border-radius:16px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  margin-bottom:12px;
+}
+.reader-book-info{flex:1;min-width:180px}
+.reader-book-info strong{display:block;font-size:.96rem;font-weight:800}
+.reader-book-info span{display:block;font-size:.75rem;color:var(--muted);font-weight:600}
+.lang-pills{
+  display:inline-flex;
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  border-radius:999px;
+  padding:3px;
+  gap:3px;
+}
+.lang-pill{
+  border:none;
+  border-radius:999px;
+  padding:5px 10px;
+  font-size:.74rem;
+  font-weight:700;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+}
+.lang-pill.active{
+  background:rgba(201,162,39,.22);
+  color:var(--gold-hi);
+}
+
+.hadith-items{display:flex;flex-direction:column;gap:14px}
+.hadith-card{
+  border-radius:18px;
+  padding:16px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.hadith-card::before{
+  content:'';
+  position:absolute;
+  top:0;left:0;bottom:0;
+  width:4px;
+  background:linear-gradient(180deg,var(--accent-a,#c9a227),var(--accent-b,#4f8cff));
+}
+.hadith-card-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+  padding-left:6px;
+}
+.hadith-ref-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.h-badge{
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:.73rem;
+  font-weight:800;
+  color:#fff;
+  background:linear-gradient(135deg,var(--accent-a,#0f766e),var(--accent-b,#2563eb));
+}
+.h-badge.subtle{
+  background:var(--surface);
+  color:var(--muted);
+  border:1px solid var(--card-border);
+}
+.hadith-arabic-text{
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:clamp(1.26rem,3.6vw,1.54rem);
+  font-weight:700;
+  line-height:1.95;
+  direction:rtl;
+  text-align:right;
+  padding:12px 14px;
+  border-radius:12px;
+  background:rgba(201,162,39,.07);
+  border:1px solid rgba(201,162,39,.18);
+  margin:0 0 10px 6px;
+  color:var(--text);
+}
+.hadith-english-text{
+  font-size:.94rem;
+  line-height:1.62;
+  color:var(--text);
+  margin:0 0 8px 6px;
+  white-space:pre-line;
+}
+.hadith-foot{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-left:6px;
+  font-size:.74rem;
+  font-weight:700;
+  color:var(--muted);
+}
+
+.pagination-bar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:16px;
+  flex-wrap:wrap;
+}
+.loading-box{
+  text-align:center;
+  padding:32px 16px;
+  border-radius:16px;
+  background:var(--panel);
+  border:1px solid var(--card-border);
+  color:var(--muted);
+  font-weight:700;
+}
+
+/* Sticky Audio Player Bar */
+.player-shell{
+  position:sticky;
+  top:10px;
+  z-index:40;
+  border-radius:20px;
+  padding:14px 16px;
+  margin-bottom:16px;
+  color:#fff;
+  background:linear-gradient(135deg,#0d9488 0%,#2563eb 50%,#9333ea 100%);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 14px 32px rgba(37,99,235,.32);
+  backdrop-filter:blur(12px);
+}
+.player-top{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.play-primary-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-width:118px;
+  height:44px;
+  padding:0 18px;
+  border-radius:999px;
+  border:none;
+  background:linear-gradient(135deg,#fde047,#f59e0b);
+  color:#111827;
+  font-size:.96rem;
+  font-weight:800;
+  cursor:pointer;
+  box-shadow:0 6px 16px rgba(245,158,11,.4);
+  transition:transform .15s ease, filter .15s ease;
+}
+.play-primary-btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.play-primary-btn:active{transform:scale(.96)}
+.stop-btn{
+  height:40px;
+  padding:0 14px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.16);
+  color:#fff;
+  font-size:.86rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:background .15s ease;
+}
+.stop-btn:hover{background:rgba(255,255,255,.28)}
+.player-meta{
+  flex:1;
+  min-width:160px;
+}
+.player-meta strong{
+  display:block;
+  font-size:.95rem;
+  font-weight:800;
+}
+.player-status{
+  font-size:.78rem;
+  color:rgba(255,255,255,.9);
+  font-weight:600;
+}
+.stream-switch{
+  display:inline-flex;
+  background:rgba(0,0,0,.22);
+  border-radius:999px;
+  padding:3px;
+  gap:3px;
+}
+.stream-opt{
+  border:none;
+  border-radius:999px;
+  padding:6px 10px;
+  font-size:.74rem;
+  font-weight:700;
+  color:rgba(255,255,255,.86);
+  background:transparent;
+  cursor:pointer;
+  transition:background .15s ease, color .15s ease;
+}
+.stream-opt.active{
+  background:#fff;
+  color:#1e293b;
+}
+.player-progress-wrap{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:11px;
+}
+.player-time{
+  font-size:.75rem;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  min-width:38px;
+  text-align:center;
+  color:rgba(255,255,255,.95);
+}
+.seek-slider{
+  flex:1;
+  accent-color:#fde047;
+  height:6px;
+  cursor:pointer;
+}
+
+/* Filter Row */
+.toolbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.search-input{
+  flex:1;
+  min-width:200px;
+  padding:11px 14px;
+  border-radius:14px;
+  border:1px solid var(--card-border);
+  background:var(--card);
+  color:var(--text);
+  font-size:.9rem;
+  font-weight:600;
+  outline:none;
+  box-shadow:var(--shadow);
+}
+.search-input:focus{border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.22)}
+.count-chip{
+  padding:9px 14px;
+  border-radius:999px;
+  background:var(--surface);
+  border:1px solid var(--card-border);
+  font-size:.82rem;
+  font-weight:700;
+  color:var(--muted);
+}
+
+/* 99 Names Colourful Rectangle Grid */
+.names-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+@media (min-width:640px){
+  .names-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+}
+@media (min-width:900px){
+  .names-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+}
+@media (max-width:420px){
+  .names-grid{grid-template-columns:1fr;gap:10px}
+}
+
+.name-card{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:16px 12px 14px;
+  min-height:132px;
+  border-radius:16px;
+  border:1.5px solid rgba(255,255,255,.22);
+  color:#fff;
+  cursor:pointer;
+  overflow:hidden;
+  box-shadow:0 10px 22px rgba(0,0,0,.20);
+  transition:transform .16s ease, box-shadow .16s ease, filter .16s ease;
+}
+.name-card::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(180deg, rgba(255,255,255,.16) 0%, transparent 45%, rgba(0,0,0,.14) 100%);
+  pointer-events:none;
+}
+.name-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 16px 30px rgba(0,0,0,.28);
+  filter:brightness(1.05);
+}
+.name-card:active{transform:scale(.98)}
+.name-num{
+  position:absolute;
+  top:9px;
+  left:10px;
+  font-size:.7rem;
+  font-weight:800;
+  padding:2px 8px;
+  border-radius:999px;
+  background:rgba(0,0,0,.26);
+  color:#fff;
+  z-index:1;
+}
+.name-arabic{
+  position:relative;
+  z-index:1;
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:clamp(1.75rem,4.5vw,2.15rem);
+  font-weight:700;
+  line-height:1.45;
+  direction:rtl;
+  text-shadow:0 2px 8px rgba(0,0,0,.22);
+  margin-top:8px;
+}
+.name-meaning{
+  position:relative;
+  z-index:1;
+  font-size:.86rem;
+  font-weight:700;
+  line-height:1.3;
+  color:#fff;
+  margin-top:4px;
+}
+.name-translit{
+  position:relative;
+  z-index:1;
+  font-size:.73rem;
+  font-weight:600;
+  color:rgba(255,255,255,.88);
+  margin-top:3px;
+}
+
+/* Vibrant rectangle card colour palette */
+.pal-0{background:linear-gradient(135deg,#059669,#0f766e)}
+.pal-1{background:linear-gradient(135deg,#2563eb,#1d4ed8)}
+.pal-2{background:linear-gradient(135deg,#7c3aed,#6d28d9)}
+.pal-3{background:linear-gradient(135deg,#db2777,#be185d)}
+.pal-4{background:linear-gradient(135deg,#d97706,#b45309)}
+.pal-5{background:linear-gradient(135deg,#0891b2,#0e7490)}
+.pal-6{background:linear-gradient(135deg,#e11d48,#be123c)}
+.pal-7{background:linear-gradient(135deg,#4f46e5,#4338ca)}
+.pal-8{background:linear-gradient(135deg,#16a34a,#15803d)}
+.pal-9{background:linear-gradient(135deg,#9333ea,#a21caf)}
+
+.empty-state{
+  grid-column:1 / -1;
+  text-align:center;
+  padding:32px 16px;
+  border-radius:16px;
+  background:var(--card);
+  border:1px dashed var(--card-border);
+  color:var(--muted);
+  font-weight:600;
+}
+
+/* Detail Modal */
+.modal-backdrop{
+  position:fixed;
+  inset:0;
+  background:rgba(4,12,26,.68);
+  backdrop-filter:blur(6px);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:100;
+}
+.modal-card{
+  width:100%;
+  max-width:420px;
+  border-radius:24px;
+  padding:26px 22px 22px;
+  text-align:center;
+  color:#fff;
+  box-shadow:0 24px 56px rgba(0,0,0,.45);
+  border:1.5px solid rgba(255,255,255,.28);
+  position:relative;
+}
+.modal-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:none;
+  background:rgba(0,0,0,.28);
+  color:#fff;
+  font-size:1.1rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.modal-num{
+  display:inline-block;
+  padding:4px 12px;
+  border-radius:999px;
+  background:rgba(0,0,0,.26);
+  font-size:.78rem;
+  font-weight:800;
+  margin-bottom:10px;
+}
+.modal-arabic{
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:3rem;
+  font-weight:700;
+  line-height:1.45;
+  direction:rtl;
+  text-shadow:0 3px 12px rgba(0,0,0,.26);
+}
+.modal-translit{
+  font-size:1.15rem;
+  font-weight:800;
+  margin-top:4px;
+}
+.modal-meaning{
+  font-size:1.05rem;
+  font-weight:700;
+  margin-top:8px;
+  color:rgba(255,255,255,.95);
+}
+.modal-actions{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-top:18px;
+}
+.modal-btn{
+  padding:9px 16px;
+  border-radius:999px;
+  border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.2);
+  color:#fff;
+  font-size:.86rem;
+  font-weight:700;
+  cursor:pointer;
+}
+.modal-btn:hover{background:rgba(255,255,255,.32)}
+
+.source-note{
+  margin-top:20px;
+  text-align:center;
+  font-size:.76rem;
+  color:var(--muted);
+}
+</style>
+</head>
+<body>
+
+<!-- HOME SCREEN -->
+<main class="app" id="screenRemindersHome">
+  <header class="top-bar">
+    <a class="nav-btn" href="index.html#dashboard">‹ Dashboard</a>
+    <div class="header-title-wrap">
+      <h1>Daily Reminders</h1>
+      <div class="subtitle">Recite Companion</div>
+    </div>
+    <button class="icon-btn" id="themeToggleHome" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <section class="hero-card" aria-label="Daily Reminders verse" style="text-align:center;padding:20px 18px">
+    <div class="hero-arabic" dir="rtl" style="margin-bottom:0">وَلِلَّهِ الْأَسْمَاءُ الْحُسْنَىٰ فَادْعُوهُ بِهَا</div>
+  </section>
+
+  <section class="home-tabs-grid" aria-label="Daily Reminders sections">
+    <button class="reminder-home-tab asmaa-tab" id="tabAsmaaUlHusnaa" type="button">
+      <div class="tab-badge-icon" aria-hidden="true">✨</div>
+      <div class="tab-content">
+        <div class="tab-arabic-sub" dir="rtl">أَسْمَاءُ اللَّهِ الْحُسْنَى</div>
+        <div class="tab-title">Asmaa ul Husnaa</div>
+        <div class="tab-desc">99 Names of Allah with meanings &amp; audio stream</div>
+      </div>
+      <div class="tab-arrow" aria-hidden="true">›</div>
+    </button>
+
+    <button class="reminder-home-tab duah-tab" id="tabDailyDuahs" type="button">
+      <div class="tab-badge-icon" aria-hidden="true">🤲</div>
+      <div class="tab-content">
+        <div class="tab-arabic-sub" dir="rtl">الْأَدْعِيَةُ الْيَوْمِيَّةُ</div>
+        <div class="tab-title">Daily Duah’s</div>
+        <div class="tab-desc">Arabic &amp; English supplications with reasons &amp; origins</div>
+      </div>
+      <div class="tab-arrow" aria-hidden="true">›</div>
+    </button>
+
+    <button class="reminder-home-tab hadith-tab" id="tabHadith" type="button">
+      <div class="tab-badge-icon" aria-hidden="true">📚</div>
+      <div class="tab-content">
+        <div class="tab-arabic-sub" dir="rtl">الْأَحَادِيثُ الصَّحِيحَةُ</div>
+        <div class="tab-title">Hadith</div>
+        <div class="tab-desc">Bukhari, Muslim &amp; Jami‘ at-Tirmidhi • offline download</div>
+      </div>
+      <div class="tab-arrow" aria-hidden="true">›</div>
+    </button>
+
+    <button class="reminder-home-tab ramadan-tab" id="tabRamadan" type="button">
+      <div class="tab-badge-icon" aria-hidden="true">🌙</div>
+      <div class="tab-content">
+        <div class="tab-arabic-sub" dir="rtl">رَمَضَانُ الْمُبَارَكُ</div>
+        <div class="tab-title">Ramadan</div>
+        <div class="tab-desc">Verified fasting rewards from Hadith &amp; daily duah’s</div>
+      </div>
+      <div class="tab-arrow" aria-hidden="true">›</div>
+    </button>
+  </section>
+
+
+</main>
+
+<!-- ASMAA UL HUSNAA SCREEN -->
+<main class="app" id="screenAsmaa" hidden>
+  <header class="top-bar">
+    <button class="nav-btn" id="backToHomeBtn" type="button">‹ Home</button>
+    <div class="header-title-wrap">
+      <h1>Asmaa ul Husnaa</h1>
+      <div class="subtitle">99 Names of Allah</div>
+    </div>
+    <button class="icon-btn" id="themeToggleAsmaa" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <section class="player-shell" aria-label="99 Names of Allah audio player">
+    <div class="player-top">
+      <button class="play-primary-btn" id="playBtn" type="button" aria-label="Play 99 Names of Allah audio">
+        <span id="playBtnIcon">▶</span>
+        <span id="playBtnText">Play</span>
+      </button>
+      <button class="stop-btn" id="stopBtn" type="button" aria-label="Stop audio">■ Stop</button>
+      <div class="player-meta">
+        <strong>Asmaa ul Husnaa Audio Stream</strong>
+        <span class="player-status" id="playerStatus" aria-live="polite">Ready to stream online</span>
+      </div>
+      <div class="stream-switch" role="group" aria-label="Audio stream version">
+        <button class="stream-opt active" type="button" data-stream="0">Stream 1</button>
+        <button class="stream-opt" type="button" data-stream="1">Stream 2</button>
+      </div>
+    </div>
+    <div class="player-progress-wrap">
+      <span class="player-time" id="currentTime">0:00</span>
+      <input class="seek-slider" id="seekSlider" type="range" min="0" max="100" value="0" aria-label="Seek audio">
+      <span class="player-time" id="totalTime">0:00</span>
+    </div>
+    <audio id="asmaaAudio" preload="none" crossorigin="anonymous"></audio>
+  </section>
+
+  <div class="toolbar">
+    <input class="search-input" id="searchInput" type="search" placeholder="Search by name, meaning, or number (1–99)…" aria-label="Search 99 Names of Allah">
+    <span class="count-chip" id="countChip">99 Names</span>
+  </div>
+
+  <section class="names-grid" id="namesGrid" aria-label="The 99 Names of Allah"></section>
+
+  <p class="source-note">Audio streams online from Quran.Live. An active internet connection is required when pressing Play.</p>
+</main>
+
+<!-- DAILY DUAH'S SCREEN -->
+<main class="app" id="screenDailyDuahs" hidden>
+  <header class="top-bar">
+    <button class="nav-btn" id="backToHomeFromDuahsBtn" type="button">‹ Home</button>
+    <div class="header-title-wrap">
+      <h1>Daily Duah’s</h1>
+      <div class="subtitle">Authentic Supplications &amp; History</div>
+    </div>
+    <button class="icon-btn" id="themeToggleDuahs" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <div class="toolbar">
+    <input class="search-input" id="duahSearchInput" type="search" placeholder="Search duah by occasion, Arabic, or meaning…" aria-label="Search Daily Duah's">
+    <span class="count-chip" id="duahCountChip">25 Duah’s</span>
+  </div>
+
+  <div class="chip-row" id="duahCategoryRow" role="tablist" aria-label="Duah categories"></div>
+
+  <section class="duahs-list" id="duahsList" aria-label="Daily Duah's list"></section>
+
+  <p class="source-note">Duah references are sourced from the Holy Quran and authentic Hadith collections (Sahih al-Bukhari, Sahih Muslim, Sunan Abi Dawud, and Jami' at-Tirmidhi).</p>
+</main>
+
+<!-- HADITH SCREEN -->
+<main class="app" id="screenHadith" hidden>
+  <header class="top-bar">
+    <button class="nav-btn" id="backToHomeFromHadithBtn" type="button">‹ Home</button>
+    <div class="header-title-wrap">
+      <h1>Hadith</h1>
+      <div class="subtitle">Bukhari, Muslim &amp; Jami‘ at-Tirmidhi</div>
+    </div>
+    <button class="icon-btn" id="themeToggleHadith" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <div class="hadith-switch" role="tablist" aria-label="Authentic Hadith Collections">
+    <button class="hadith-col-btn active" id="colBtnBukhari" type="button" role="tab" aria-selected="true">
+      <strong>Sahih al-Bukhari</strong>
+      <span>Imam al-Bukhari • Canonical numbering</span>
+    </button>
+    <button class="hadith-col-btn muslim" id="colBtnMuslim" type="button" role="tab" aria-selected="false">
+      <strong>Sahih Muslim</strong>
+      <span>Imam Muslim • Canonical numbering</span>
+    </button>
+    <button class="hadith-col-btn tirmidhi" id="colBtnTirmidhi" type="button" role="tab" aria-selected="false">
+      <strong>Jami‘ at-Tirmidhi</strong>
+      <span>Imam at-Tirmidhi • Canonical numbering</span>
+    </button>
+  </div>
+
+  <section class="hadith-dl-bar" aria-label="Offline download and source controls">
+    <div class="hadith-dl-info">
+      <strong id="hadithDlTitle">Sahih al-Bukhari — Authentic Text</strong>
+      <span id="hadithDlStatus" aria-live="polite">Grouped by textbook chapters &amp; numbers via jsDelivr CDN (fawazahmed0/hadith-api)</span>
+    </div>
+    <div class="hadith-dl-actions">
+      <button class="dl-btn" id="downloadCollectionBtn" type="button">⬇ Download Offline</button>
+      <button class="dl-btn secondary" id="exportCollectionBtn" type="button">Export JSON</button>
+    </div>
+  </section>
+
+  <!-- BOOKS LIST VIEW -->
+  <div id="hadithBooksView">
+    <div class="toolbar">
+      <input class="search-input" id="hadithBookSearch" type="search" placeholder="Filter books by chapter name or number…" aria-label="Filter Hadith books">
+      <span class="count-chip" id="hadithBookCount">Loading…</span>
+    </div>
+    <div id="hadithBooksContainer" class="books-grid"></div>
+  </div>
+
+  <!-- BOOK READER VIEW -->
+  <div id="hadithReaderView" hidden>
+    <div class="reader-top-bar">
+      <button class="nav-btn" id="backToBooksBtn" type="button">‹ Books</button>
+      <div class="reader-book-info">
+        <strong id="readerBookTitle">Book 1</strong>
+        <span id="readerBookRange">Hadiths</span>
+      </div>
+      <div class="lang-pills" role="group" aria-label="Display language">
+        <button class="lang-pill active" type="button" data-hlang="both">Both</button>
+        <button class="lang-pill" type="button" data-hlang="ar">Arabic</button>
+        <button class="lang-pill" type="button" data-hlang="en">English</button>
+      </div>
+      <button class="dl-btn" id="downloadBookBtn" type="button">⬇ Save Book</button>
+    </div>
+    <div class="toolbar">
+      <input class="search-input" id="hadithTextSearch" type="search" placeholder="Search within this book by keyword or Hadith #…" aria-label="Search hadiths in this book">
+      <span class="count-chip" id="hadithTextCount">0 Hadiths</span>
+    </div>
+    <div id="hadithItemsContainer" class="hadith-items"></div>
+    <div class="pagination-bar" id="hadithPagination"></div>
+  </div>
+
+  <p class="source-note">Authentic Hadith texts &amp; textbook numbering are loaded from the open-source <strong>fawazahmed0/hadith-api</strong> CDN repository (Sahih al-Bukhari, Sahih Muslim &amp; Jami‘ at-Tirmidhi editions matching Sunnah.com book and hadith numbering). An internet connection is needed the first time you view or download a book.</p>
+</main>
+
+<!-- RAMADAN SCREEN -->
+<main class="app" id="screenRamadan" hidden>
+  <header class="top-bar">
+    <button class="nav-btn" id="backToHomeFromRamadanBtn" type="button">‹ Home</button>
+    <div class="header-title-wrap">
+      <h1>Ramadan</h1>
+      <div class="subtitle">Verified Fasting Rewards &amp; Daily Duah’s</div>
+    </div>
+    <button class="icon-btn" id="themeToggleRamadan" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <div class="ramadan-note">
+    <strong>Verified Fasting Rewards:</strong> Only rewards and virtues established in authentic Hadith are listed below — with no day-specific reward claims assigned to individual numbered days.
+  </div>
+
+  <section class="ramadan-essentials" aria-label="Essential fasting duah's">
+    <article class="duah-card dpal-0">
+      <div class="duah-header">
+        <div class="duah-reason-wrap">
+          <span class="duah-cat-badge">Starting the Fast (Suhoor / Niyah)</span>
+          <h2 class="duah-reason">Niyah (Intention) for Fasting</h2>
+        </div>
+      </div>
+      <div class="duah-arabic-box">
+        <div class="duah-arabic" dir="rtl">وَبِصَوْمِ غَدٍ نَوَيْتُ مِنْ شَهْرِ رَمَضَانَ</div>
+      </div>
+      <div class="duah-translit">Wa bisawmi ghadin nawaytu min shahri Ramadan.</div>
+      <div class="duah-translation">I intend to keep the fast for tomorrow in the month of Ramadan.</div>
+      <div class="duah-history"><strong>Note:</strong> Intention resides in the heart and no specific spoken wording is required by the Sunnah; this common wording can be recited as a helpful reminder.<span class="duah-source-tag">Source: Intention is in the heart (Sahih al-Bukhari 1)</span></div>
+    </article>
+
+    <article class="duah-card dpal-2">
+      <div class="duah-header">
+        <div class="duah-reason-wrap">
+          <span class="duah-cat-badge">Breaking the Fast (Iftar)</span>
+          <h2 class="duah-reason">Authentic Duah at Iftar</h2>
+        </div>
+      </div>
+      <div class="duah-arabic-box">
+        <div class="duah-arabic" dir="rtl">ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الْأَجْرُ إِنْ شَاءَ اللَّهُ</div>
+      </div>
+      <div class="duah-translit">Dhahabaz-zama’u wabtallatil-‘uruqu, wa thabatal-ajru in sha’ Allah.</div>
+      <div class="duah-translation">The thirst has gone, the veins are moistened, and the reward is confirmed, if Allah wills.</div>
+      <div class="duah-history"><span class="duah-source-tag">Source: Sunan Abi Dawud 2357 (Hasan)</span></div>
+    </article>
+
+    <article class="duah-card dpal-3">
+      <div class="duah-header">
+        <div class="duah-reason-wrap">
+          <span class="duah-cat-badge">Last 10 Nights (Laylatul Qadr)</span>
+          <h2 class="duah-reason">Seeking Allah’s Pardon</h2>
+        </div>
+      </div>
+      <div class="duah-arabic-box">
+        <div class="duah-arabic" dir="rtl">اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي</div>
+      </div>
+      <div class="duah-translit">Allahumma innaka ‘Afuwwun tuhibbul-‘afwa fa‘fu ‘anni.</div>
+      <div class="duah-translation">O Allah, You are Pardoning and love to pardon, so pardon me.</div>
+      <div class="duah-history"><span class="duah-source-tag">Source: Jami‘ at-Tirmidhi 3513 (Sahih)</span></div>
+    </article>
+  </section>
+
+  <section class="verified-rewards-section" aria-label="Verified fasting rewards from authentic Hadith">
+    <h2 class="section-mini-title">✦ Verified Rewards of Fasting Ramadan (Authentic Hadith)</h2>
+    <div class="verified-rewards-grid" id="verifiedRewardsGrid"></div>
+  </section>
+
+  <h2 class="section-mini-title">✦ Daily Ramadan Duah’s (Days 1–30)</h2>
+  <div class="toolbar">
+    <input class="search-input" id="ramadanSearchInput" type="search" placeholder="Search daily duah by day (1–30), Arabic, or meaning…" aria-label="Search Ramadan daily duah's">
+    <span class="count-chip" id="ramadanCountChip">30 Days</span>
+  </div>
+
+  <div class="chip-row" id="ramadanPhaseRow" role="tablist" aria-label="Ramadan phases"></div>
+
+  <section class="duahs-list" id="ramadanDaysList" aria-label="30 days of Ramadan rewards and duah's"></section>
+
+  <p class="source-note">Authentic fasting rewards cite Sahih al-Bukhari, Sahih Muslim, Jami‘ at-Tirmidhi, Sunan Abi Dawud, and Sunan Ibn Majah. Daily Arabic supplications are heartfelt recommended duah’s for personal reflection.</p>
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="modal-backdrop" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card pal-0" id="modalCard">
+    <button class="modal-close" id="modalCloseBtn" type="button" aria-label="Close">×</button>
+    <div class="modal-num" id="modalNum">#1</div>
+    <div class="modal-arabic" id="modalArabic" dir="rtl">الرَّحْمَنُ</div>
+    <div class="modal-translit" id="modalTitle">Ar-Rahman</div>
+    <div class="modal-meaning" id="modalMeaning">The Most Merciful / Beneficent</div>
+    <div class="modal-actions">
+      <button class="modal-btn" id="modalPrevBtn" type="button">‹ Previous</button>
+      <button class="modal-btn" id="modalCopyBtn" type="button">Copy</button>
+      <button class="modal-btn" id="modalNextBtn" type="button">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  // Verified direct HTTPS MP3 streaming URLs from quran.live/9namesofallah/
+  const STREAM_SOURCES = [
+    {
+      label: 'Stream 1',
+      url: 'https://quran.live/wp-content/uploads/2021/06/99-Name-Of-Allah-Mastered-Effects.mp3'
+    },
+    {
+      label: 'Stream 2',
+      url: 'https://quran.live/wp-content/uploads/2021/06/99-name.mp3'
+    }
+  ];
+
+  // Complete 99 Names of Allah: [number, Arabic, Transliteration, Meaning]
+  const ASMAA_NAMES = [
+    [1,  'الرَّحْمَٰنُ', 'Ar-Rahman', 'The Most Beneficent'],
+    [2,  'الرَّحِيمُ', 'Ar-Rahim', 'The Most Merciful'],
+    [3,  'الْمَلِكُ', 'Al-Malik', 'The King & Sovereign'],
+    [4,  'الْقُدُّوسُ', 'Al-Quddus', 'The Absolutely Pure'],
+    [5,  'السَّلَامُ', 'As-Salam', 'The Giver of Peace'],
+    [6,  'الْمُؤْمِنُ', 'Al-Mu’min', 'The Inspirer of Faith'],
+    [7,  'الْمُهَيْمِنُ', 'Al-Muhaymin', 'The Guardian & Overseer'],
+    [8,  'الْعَزِيزُ', 'Al-Aziz', 'The Almighty'],
+    [9,  'الْجَبَّارُ', 'Al-Jabbar', 'The Compeller & Restorer'],
+    [10, 'الْمُتَكَبِّرُ', 'Al-Mutakabbir', 'The Supreme & Majestic'],
+    [11, 'الْخَالِقُ', 'Al-Khaliq', 'The Creator'],
+    [12, 'الْبَارِئُ', 'Al-Bari’', 'The Originator & Maker'],
+    [13, 'الْمُصَوِّرُ', 'Al-Musawwir', 'The Fashioner of Forms'],
+    [14, 'الْغَفَّارُ', 'Al-Ghaffar', 'The Great Forgiver'],
+    [15, 'الْقَهَّارُ', 'Al-Qahhar', 'The All-Prevailing One'],
+    [16, 'الْوَهَّابُ', 'Al-Wahhab', 'The Supreme Bestower'],
+    [17, 'الرَّزَّاقُ', 'Ar-Razzaq', 'The Total Provider'],
+    [18, 'الْفَتَّاحُ', 'Al-Fattah', 'The Opener & Judge'],
+    [19, 'الْعَلِيمُ', 'Al-Alim', 'The All-Knowing'],
+    [20, 'الْقَابِضُ', 'Al-Qabid', 'The Withholder'],
+    [21, 'الْبَاسِطُ', 'Al-Basit', 'The Extender'],
+    [22, 'الْخَافِضُ', 'Al-Khafid', 'The Reducer'],
+    [23, 'الرَّافِعُ', 'Ar-Rafi’', 'The Exalter'],
+    [24, 'الْمُعِزُّ', 'Al-Mu’izz', 'The Honourer'],
+    [25, 'الْمُذِلُّ', 'Al-Mudhill', 'The Humiliator'],
+    [26, 'السَّمِيعُ', 'As-Sami’', 'The All-Hearing'],
+    [27, 'الْبَصِيرُ', 'Al-Basir', 'The All-Seeing'],
+    [28, 'الْحَكَمُ', 'Al-Hakam', 'The Impartial Judge'],
+    [29, 'الْعَدْلُ', 'Al-Adl', 'The Utterly Just'],
+    [30, 'اللَّطِيفُ', 'Al-Latif', 'The Subtle & Gentle'],
+    [31, 'الْخَبِيرُ', 'Al-Khabir', 'The All-Aware'],
+    [32, 'الْحَلِيمُ', 'Al-Halim', 'The Most Forbearing'],
+    [33, 'الْعَظِيمُ', 'Al-Azim', 'The Magnificent'],
+    [34, 'الْغَفُورُ', 'Al-Ghafur', 'The Exceedingly Forgiving'],
+    [35, 'الشَّكُورُ', 'Ash-Shakur', 'The Most Appreciative'],
+    [36, 'الْعَلِيُّ', 'Al-Aliyy', 'The Most High'],
+    [37, 'الْكَبِيرُ', 'Al-Kabir', 'The Greatest'],
+    [38, 'الْحَفِيظُ', 'Al-Hafiz', 'The Preserver & Protector'],
+    [39, 'الْمُقِيتُ', 'Al-Muqit', 'The Sustainer'],
+    [40, 'الْحَسِيبُ', 'Al-Hasib', 'The Reckoner'],
+    [41, 'الْجَلِيلُ', 'Al-Jalil', 'The Majestic'],
+    [42, 'الْكَرِيمُ', 'Al-Karim', 'The Most Generous'],
+    [43, 'الرَّقِيبُ', 'Ar-Raqib', 'The Watchful'],
+    [44, 'الْمُجِيبُ', 'Al-Mujib', 'The Responsive'],
+    [45, 'الْوَاسِعُ', 'Al-Wasi’', 'The All-Encompassing'],
+    [46, 'الْحَكِيمُ', 'Al-Hakim', 'The All-Wise'],
+    [47, 'الْوَدُودُ', 'Al-Wadud', 'The Most Loving'],
+    [48, 'الْمَجِيدُ', 'Al-Majid', 'The Glorious'],
+    [49, 'الْبَاعِثُ', 'Al-Ba’ith', 'The Resurrector'],
+    [50, 'الشَّهِيدُ', 'Ash-Shahid', 'The Ever-Witnessing'],
+    [51, 'الْحَقُّ', 'Al-Haqq', 'The Absolute Truth'],
+    [52, 'الْوَكِيلُ', 'Al-Wakil', 'The Trustee'],
+    [53, 'الْقَوِيُّ', 'Al-Qawiyy', 'The All-Strong'],
+    [54, 'الْمَتِينُ', 'Al-Matin', 'The Firm & Steadfast'],
+    [55, 'الْوَلِيُّ', 'Al-Waliyy', 'The Protecting Friend'],
+    [56, 'الْحَمِيدُ', 'Al-Hamid', 'The Praiseworthy'],
+    [57, 'الْمُحْصِي', 'Al-Muhsi', 'The All-Enumerating'],
+    [58, 'الْمُبْدِئُ', 'Al-Mubdi’', 'The Originator'],
+    [59, 'الْمُعِيدُ', 'Al-Mu’id', 'The Restorer'],
+    [60, 'الْمُحْيِي', 'Al-Muhyi', 'The Giver of Life'],
+    [61, 'الْمُمِيتُ', 'Al-Mumit', 'The Bringer of Death'],
+    [62, 'الْحَيُّ', 'Al-Hayy', 'The Ever-Living'],
+    [63, 'الْقَيُّومُ', 'Al-Qayyum', 'The Self-Subsisting'],
+    [64, 'الْوَاجِدُ', 'Al-Wajid', 'The Finder & Perceiver'],
+    [65, 'الْمَاجِدُ', 'Al-Majid', 'The Illustrious & Noble'],
+    [66, 'الْوَاحِدُ', 'Al-Wahid', 'The One'],
+    [67, 'الْأَحَدُ', 'Al-Ahad', 'The Unique & Sole One'],
+    [68, 'الصَّمَدُ', 'As-Samad', 'The Eternal Refuge'],
+    [69, 'الْقَادِرُ', 'Al-Qadir', 'The Capable & Powerful'],
+    [70, 'الْمُقْتَدِرُ', 'Al-Muqtadir', 'The Omnipotent'],
+    [71, 'الْمُقَدِّمُ', 'Al-Muqaddim', 'The Expediter'],
+    [72, 'الْمُؤَخِّرُ', 'Al-Mu’akhkhir', 'The Delayer'],
+    [73, 'الْأَوَّلُ', 'Al-Awwal', 'The First'],
+    [74, 'الْآخِرُ', 'Al-Akhir', 'The Last'],
+    [75, 'الظَّاهِرُ', 'Az-Zahir', 'The Manifest'],
+    [76, 'الْبَاطِنُ', 'Al-Batin', 'The Hidden One'],
+    [77, 'الْوَالِي', 'Al-Wali', 'The Governor'],
+    [78, 'الْمُتَعَالِي', 'Al-Muta’ali', 'The Most Exalted'],
+    [79, 'الْبَرُّ', 'Al-Barr', 'The Source of Goodness'],
+    [80, 'التَّوَّابُ', 'At-Tawwab', 'The Ever-Relenting'],
+    [81, 'الْمُنْتَقِمُ', 'Al-Muntaqim', 'The Avenger'],
+    [82, 'الْعَفُوُّ', 'Al-Afuww', 'The Supreme Pardoner'],
+    [83, 'الرَّءُوفُ', 'Ar-Ra’uf', 'The Most Kind'],
+    [84, 'مَالِكُ الْمُلْكِ', 'Malik-ul-Mulk', 'Master of the Kingdom'],
+    [85, 'ذُو الْجَلَالِ وَالْإِكْرَامِ', 'Dhul-Jalali wal-Ikram', 'Lord of Majesty & Honour'],
+    [86, 'الْمُقْسِطُ', 'Al-Muqsit', 'The Equitable & Just'],
+    [87, 'الْجَامِعُ', 'Al-Jami’', 'The Gatherer'],
+    [88, 'الْغَنِيُّ', 'Al-Ghaniyy', 'The Self-Sufficient'],
+    [89, 'الْمُغْنِي', 'Al-Mughni', 'The Enricher'],
+    [90, 'الْمَانِعُ', 'Al-Mani’', 'The Preventer'],
+    [91, 'الضَّارُّ', 'Ad-Darr', 'The Distressor'],
+    [92, 'النَّافِعُ', 'An-Nafi’', 'The Benefactor'],
+    [93, 'النُّورُ', 'An-Nur', 'The Light'],
+    [94, 'الْهَادِي', 'Al-Hadi', 'The Guide'],
+    [95, 'الْبَدِيعُ', 'Al-Badi’', 'The Incomparable'],
+    [96, 'الْبَاقِي', 'Al-Baqi', 'The Everlasting'],
+    [97, 'الْوَارِثُ', 'Al-Warith', 'The Inheritor of All'],
+    [98, 'الرَّشِيدُ', 'Ar-Rashid', 'The Guide to Right Path'],
+    [99, 'الصَّبُورُ', 'As-Sabur', 'The Most Patient']
+  ];
+
+  // Theme sync with Recite main app
+  function applyTheme(mode){
+    const isLight = mode === 'light';
+    document.body.classList.toggle('light-mode', isLight);
+    const icon = isLight ? '🌙' : '☀️';
+    document.getElementById('themeToggleHome').textContent = icon;
+    document.getElementById('themeToggleAsmaa').textContent = icon;
+    const tDuah = document.getElementById('themeToggleDuahs');
+    if(tDuah) tDuah.textContent = icon;
+    const tHadith = document.getElementById('themeToggleHadith');
+    if(tHadith) tHadith.textContent = icon;
+    const tRamadan = document.getElementById('themeToggleRamadan');
+    if(tRamadan) tRamadan.textContent = icon;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if(metaTheme) metaTheme.setAttribute('content', isLight ? '#f4f7fc' : '#0b1f3a');
+  }
+  function getInitialTheme(){
+    const params = new URLSearchParams(window.location.search);
+    const qTheme = params.get('theme');
+    if(qTheme === 'light' || qTheme === 'dark') return qTheme;
+    try{
+      const saved = localStorage.getItem('qc.theme');
+      if(saved === 'light' || saved === 'dark') return saved;
+    }catch(e){}
+    return 'dark';
+  }
+  function toggleTheme(){
+    const next = document.body.classList.contains('light-mode') ? 'dark' : 'light';
+    applyTheme(next);
+    try{ localStorage.setItem('qc.theme', next); }catch(e){}
+  }
+  applyTheme(getInitialTheme());
+  document.getElementById('themeToggleHome').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleAsmaa').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleDuahs').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleHadith').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleRamadan').addEventListener('click', toggleTheme);
+
+  // Screen navigation
+  const screenHome = document.getElementById('screenRemindersHome');
+  const screenAsmaa = document.getElementById('screenAsmaa');
+  const screenDuahs = document.getElementById('screenDailyDuahs');
+  const screenHadith = document.getElementById('screenHadith');
+  const screenRamadan = document.getElementById('screenRamadan');
+
+  function hideAllScreens(){
+    screenHome.hidden = true;
+    screenAsmaa.hidden = true;
+    screenDuahs.hidden = true;
+    screenHadith.hidden = true;
+    screenRamadan.hidden = true;
+  }
+  function showHome(){ hideAllScreens(); screenHome.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  function showAsmaa(){ hideAllScreens(); screenAsmaa.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  function showDuahs(){ hideAllScreens(); screenDuahs.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  function showHadith(){
+    hideAllScreens();
+    screenHadith.hidden = false;
+    if(typeof initHadithIfNeeded === 'function') initHadithIfNeeded();
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  function showRamadan(){ hideAllScreens(); screenRamadan.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+
+  document.getElementById('tabAsmaaUlHusnaa').addEventListener('click', showAsmaa);
+  document.getElementById('tabDailyDuahs').addEventListener('click', showDuahs);
+  document.getElementById('tabHadith').addEventListener('click', showHadith);
+  document.getElementById('tabRamadan').addEventListener('click', showRamadan);
+  document.getElementById('backToHomeBtn').addEventListener('click', showHome);
+  document.getElementById('backToHomeFromDuahsBtn').addEventListener('click', showHome);
+  document.getElementById('backToHomeFromHadithBtn').addEventListener('click', showHome);
+  document.getElementById('backToHomeFromRamadanBtn').addEventListener('click', showHome);
+
+  if(window.location.hash === '#asmaa') showAsmaa();
+  if(window.location.hash === '#duahs') showDuahs();
+  if(window.location.hash === '#hadith') showHadith();
+  if(window.location.hash === '#ramadan') showRamadan();
+
+  // Render 99 Names colourful rectangle grid
+  const namesGrid = document.getElementById('namesGrid');
+  const searchInput = document.getElementById('searchInput');
+  const countChip = document.getElementById('countChip');
+
+  function renderNames(filter){
+    const q = (filter || '').trim().toLowerCase();
+    const filtered = ASMAA_NAMES.filter(([num, ar, tr, mean]) => {
+      if(!q) return true;
+      return String(num) === q ||
+        ar.includes(q) ||
+        tr.toLowerCase().includes(q) ||
+        mean.toLowerCase().includes(q);
+    });
+    countChip.textContent = filtered.length === 1 ? '1 Name' : `${filtered.length} Names`;
+    if(filtered.length === 0){
+      namesGrid.innerHTML = '<div class="empty-state">No matching names found. Try another search term.</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    filtered.forEach(([num, ar, tr, mean]) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `name-card pal-${(num - 1) % 10}`;
+      card.setAttribute('aria-label', `${num}. ${tr} — ${mean}`);
+      card.innerHTML =
+        `<span class="name-num">${num}</span>` +
+        `<span class="name-arabic" dir="rtl">${ar}</span>` +
+        `<span class="name-meaning">${mean}</span>` +
+        `<span class="name-translit">${tr}</span>`;
+      card.addEventListener('click', () => openModal(num - 1));
+      frag.appendChild(card);
+    });
+    namesGrid.innerHTML = '';
+    namesGrid.appendChild(frag);
+  }
+  renderNames('');
+  searchInput.addEventListener('input', (e) => renderNames(e.target.value));
+
+  // Modal viewer
+  const modal = document.getElementById('nameModal');
+  const modalCard = document.getElementById('modalCard');
+  const modalNum = document.getElementById('modalNum');
+  const modalArabic = document.getElementById('modalArabic');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMeaning = document.getElementById('modalMeaning');
+  const modalCopyBtn = document.getElementById('modalCopyBtn');
+  let activeIndex = 0;
+
+  function openModal(index){
+    activeIndex = (index + ASMAA_NAMES.length) % ASMAA_NAMES.length;
+    const [num, ar, tr, mean] = ASMAA_NAMES[activeIndex];
+    modalCard.className = `modal-card pal-${(num - 1) % 10}`;
+    modalNum.textContent = `#${num} of 99`;
+    modalArabic.textContent = ar;
+    modalTitle.textContent = tr;
+    modalMeaning.textContent = mean;
+    modalCopyBtn.textContent = 'Copy';
+    modal.hidden = false;
+  }
+  function closeModal(){ modal.hidden = true; }
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+  document.getElementById('modalPrevBtn').addEventListener('click', () => openModal(activeIndex - 1));
+  document.getElementById('modalNextBtn').addEventListener('click', () => openModal(activeIndex + 1));
+  modalCopyBtn.addEventListener('click', () => {
+    const [num, ar, tr, mean] = ASMAA_NAMES[activeIndex];
+    const text = `${num}. ${ar} (${tr}) — ${mean}`;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => {
+        modalCopyBtn.textContent = 'Copied!';
+      }).catch(() => {});
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if(modal.hidden) return;
+    if(e.key === 'Escape') closeModal();
+    if(e.key === 'ArrowLeft') openModal(activeIndex - 1);
+    if(e.key === 'ArrowRight') openModal(activeIndex + 1);
+  });
+
+  // Streamed Audio Player with automatic failover
+  const audio = document.getElementById('asmaaAudio');
+  const playBtn = document.getElementById('playBtn');
+  const playBtnIcon = document.getElementById('playBtnIcon');
+  const playBtnText = document.getElementById('playBtnText');
+  const stopBtn = document.getElementById('stopBtn');
+  const statusEl = document.getElementById('playerStatus');
+  const seekSlider = document.getElementById('seekSlider');
+  const currentTimeEl = document.getElementById('currentTime');
+  const totalTimeEl = document.getElementById('totalTime');
+  const streamButtons = Array.from(document.querySelectorAll('.stream-opt'));
+
+  let currentStreamIndex = 0;
+  let failoverTried = false;
+  let isSeeking = false;
+
+  function formatTime(sec){
+    if(!Number.isFinite(sec) || sec < 0) return '0:00';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function updateStreamButtons(){
+    streamButtons.forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === currentStreamIndex);
+    });
+  }
+
+  function loadStream(idx, autoPlay){
+    currentStreamIndex = idx;
+    updateStreamButtons();
+    audio.src = STREAM_SOURCES[idx].url;
+    audio.load();
+    if(autoPlay){
+      statusEl.textContent = `Connecting to ${STREAM_SOURCES[idx].label}…`;
+      const playPromise = audio.play();
+      if(playPromise && typeof playPromise.catch === 'function'){
+        playPromise.catch(() => {
+          if(!failoverTried && STREAM_SOURCES.length > 1){
+            failoverTried = true;
+            const fallback = (currentStreamIndex + 1) % STREAM_SOURCES.length;
+            statusEl.textContent = `Switching to ${STREAM_SOURCES[fallback].label}…`;
+            loadStream(fallback, true);
+          } else {
+            statusEl.textContent = 'Could not play stream. Check your internet connection and tap Play.';
+          }
+        });
+      }
+    }
+  }
+
+  function setPlayingUI(playing){
+    playBtnIcon.textContent = playing ? '⏸' : '▶';
+    playBtnText.textContent = playing ? 'Pause' : 'Play';
+    playBtn.setAttribute('aria-label', playing ? 'Pause audio' : 'Play 99 Names of Allah audio');
+  }
+
+  playBtn.addEventListener('click', () => {
+    failoverTried = false;
+    if(!audio.src){
+      loadStream(currentStreamIndex, true);
+      return;
+    }
+    if(audio.paused){
+      statusEl.textContent = `Buffering ${STREAM_SOURCES[currentStreamIndex].label}…`;
+      audio.play().catch(() => {
+        if(!failoverTried && STREAM_SOURCES.length > 1){
+          failoverTried = true;
+          const fallback = (currentStreamIndex + 1) % STREAM_SOURCES.length;
+          loadStream(fallback, true);
+        } else {
+          statusEl.textContent = 'Unable to start playback. Tap Play to retry.';
+        }
+      });
+    } else {
+      audio.pause();
+    }
+  });
+
+  stopBtn.addEventListener('click', () => {
+    audio.pause();
+    audio.currentTime = 0;
+    seekSlider.value = 0;
+    currentTimeEl.textContent = '0:00';
+    setPlayingUI(false);
+    statusEl.textContent = 'Stopped — tap Play to stream again';
+  });
+
+  streamButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-stream'));
+      const wasPlaying = !audio.paused && audio.src;
+      failoverTried = false;
+      loadStream(idx, wasPlaying);
+      if(!wasPlaying){
+        statusEl.textContent = `${STREAM_SOURCES[idx].label} selected — tap Play`;
+      }
+    });
+  });
+
+  audio.addEventListener('loadstart', () => {
+    if(!audio.paused) statusEl.textContent = `Connecting to ${STREAM_SOURCES[currentStreamIndex].label}…`;
+  });
+  audio.addEventListener('waiting', () => {
+    statusEl.textContent = 'Buffering audio…';
+  });
+  audio.addEventListener('playing', () => {
+    setPlayingUI(true);
+    statusEl.textContent = `Playing • ${STREAM_SOURCES[currentStreamIndex].label}`;
+  });
+  audio.addEventListener('pause', () => {
+    setPlayingUI(false);
+    if(audio.currentTime > 0 && !audio.ended){
+      statusEl.textContent = 'Paused';
+    }
+  });
+  audio.addEventListener('ended', () => {
+    setPlayingUI(false);
+    statusEl.textContent = 'Finished playing — tap Play to replay';
+  });
+  audio.addEventListener('loadedmetadata', () => {
+    totalTimeEl.textContent = formatTime(audio.duration);
+  });
+  audio.addEventListener('timeupdate', () => {
+    currentTimeEl.textContent = formatTime(audio.currentTime);
+    if(!isSeeking && Number.isFinite(audio.duration) && audio.duration > 0){
+      seekSlider.value = String((audio.currentTime / audio.duration) * 100);
+    }
+  });
+  audio.addEventListener('error', () => {
+    setPlayingUI(false);
+    if(!failoverTried && STREAM_SOURCES.length > 1){
+      failoverTried = true;
+      const fallback = (currentStreamIndex + 1) % STREAM_SOURCES.length;
+      statusEl.textContent = `Stream issue — trying ${STREAM_SOURCES[fallback].label}…`;
+      loadStream(fallback, true);
+    } else {
+      statusEl.textContent = 'Stream unavailable right now. Check connection or switch stream.';
+    }
+  });
+
+  seekSlider.addEventListener('input', () => {
+    isSeeking = true;
+    if(Number.isFinite(audio.duration) && audio.duration > 0){
+      const preview = (Number(seekSlider.value) / 100) * audio.duration;
+      currentTimeEl.textContent = formatTime(preview);
+    }
+  });
+  seekSlider.addEventListener('change', () => {
+    if(Number.isFinite(audio.duration) && audio.duration > 0){
+      audio.currentTime = (Number(seekSlider.value) / 100) * audio.duration;
+    }
+    isSeeking = false;
+  });
+
+  // --- Daily Duah's Data & UI ---
+  const DAILY_DUAHS = [
+    {
+      category: 'Morning & Evening',
+      reason: 'Upon Waking Up',
+      arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',
+      translit: 'Alhamdu lillahil-ladhi ahyana ba‘da ma amatana wa ilayhin-nushur.',
+      english: 'All praise is for Allah who gave us life after having taken it from us, and unto Him is the resurrection.',
+      source: 'Sahih al-Bukhari 6312',
+      history: 'Hudhayfah ibn al-Yaman and Abu Dharr (may Allah be pleased with them) narrated that whenever the Prophet ﷺ went to bed and woke up, he would begin his day with this reminder of gratitude and the Hereafter.'
+    },
+    {
+      category: 'Morning & Evening',
+      reason: 'Before Going to Sleep',
+      arabic: 'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',
+      translit: 'Bismika Allahumma amutu wa ahya.',
+      english: 'In Your Name, O Allah, I die and I live.',
+      source: 'Sahih al-Bukhari 6324',
+      history: 'Reported by Hudhayfah (may Allah be pleased with him) as the concise supplication the Prophet ﷺ consistently recited when placing his head on his bed for the night, acknowledging that sleep is akin to a minor death.'
+    },
+    {
+      category: 'Morning & Evening',
+      reason: 'Sayyidul Istighfar (Master Supplication for Forgiveness)',
+      arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+      translit: 'Allahumma Anta Rabbi la ilaha illa Anta, khalaqtani wa ana ‘abduka, wa ana ‘ala ‘ahdika wa wa‘dika mastata‘tu. A‘udhu bika min sharri ma sana‘tu, abu’u laka bini‘matika ‘alayya, wa abu’u bidhanbi faghfir li fa innahu la yaghfirudh-dhunuba illa Anta.',
+      english: 'O Allah, You are my Lord, none has the right to be worshipped except You. You created me and I am Your servant, and I abide by Your covenant and promise as best I can. I seek refuge in You from the evil of what I have done. I acknowledge Your favour upon me and I acknowledge my sin, so forgive me, for verily none can forgive sins except You.',
+      source: 'Sahih al-Bukhari 6306',
+      history: 'Shaddad ibn Aws (may Allah be pleased with him) narrated that the Prophet ﷺ called this the best way of asking for forgiveness: whoever recites it with firm conviction in the morning or evening and passes away that day or night will enter Paradise.'
+    },
+    {
+      category: 'Morning & Evening',
+      reason: 'Seeking Knowledge, Provision & Accepted Deeds (Morning)',
+      arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+      translit: 'Allahumma inni as’aluka ‘ilman nafi‘an, wa rizqan tayyiban, wa ‘amalan mutaqabbalan.',
+      english: 'O Allah, I ask You for beneficial knowledge, goodly provision, and deeds that are accepted.',
+      source: 'Sunan Ibn Majah 925 (Hasan/Sahih)',
+      history: 'Umm Salamah (may Allah be pleased with her) reported that the Prophet ﷺ would recite this supplication right after finishing the Fajr (dawn) prayer to begin the day with blessed purpose.'
+    },
+    {
+      category: 'Morning & Evening',
+      reason: 'Protection from Harm (Recited 3× Morning & Evening)',
+      arabic: 'بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ',
+      translit: 'Bismillahil-ladhi la yadurru ma‘asmihi shay’un fil-ardi wa la fis-sama’i wa Huwas-Sami‘ul-‘Alim.',
+      english: 'In the Name of Allah, with whose Name nothing on earth or in heaven can cause harm, and He is the All-Hearing, the All-Knowing.',
+      source: 'Sunan Abi Dawud 5088; Jami‘ at-Tirmidhi 3388',
+      history: 'Uthman ibn Affan (may Allah be pleased with him) taught that the Prophet ﷺ said nothing would harm the one who says this three times every morning and evening. When Uthman’s narrator Aban was later struck with paralysis, he noted he had forgotten to recite it that day.'
+    },
+    {
+      category: 'Home & Meals',
+      reason: 'Before Eating or Drinking',
+      arabic: 'بِسْمِ اللَّهِ',
+      translit: 'Bismillah (and if forgotten at the start: Bismillahi awwalahu wa akhirahu).',
+      english: 'In the Name of Allah. (If forgotten: In the Name of Allah at the beginning and at the end.)',
+      source: 'Sahih al-Bukhari 5376; Sunan Abi Dawud 3767',
+      history: 'The Prophet ﷺ taught young Umar ibn Abi Salamah (may Allah be pleased with him) etiquette at the table: mention Allah’s Name, eat with the right hand, and eat from what is nearest. If one forgets at the start, Aishah (may Allah be pleased with her) reported the reminder for both beginning and end.'
+    },
+    {
+      category: 'Home & Meals',
+      reason: 'After Finishing a Meal',
+      arabic: 'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا وَرَزَقَنِيهِ مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ',
+      translit: 'Alhamdu lillahil-ladhi at‘amani hadha wa razaqanihi min ghayri hawlin minni wa la quwwah.',
+      english: 'All praise is for Allah who has fed me this and provided it for me without any might or power from myself.',
+      source: 'Jami‘ at-Tirmidhi 3458; Sunan Abi Dawud 4023',
+      history: 'Narrated by Mu‘adh ibn Anas (may Allah be pleased with him) that the Prophet ﷺ said whoever praises Allah with these words after eating will have their past minor sins forgiven.'
+    },
+    {
+      category: 'Home & Meals',
+      reason: 'Leaving the Home',
+      arabic: 'بِسْمِ اللَّهِ، تَوَكَّلْتُ عَلَى اللَّهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+      translit: 'Bismillahi, tawakkaltu ‘alallahi, wa la hawla wa la quwwata illa billah.',
+      english: 'In the Name of Allah, I place my trust in Allah, and there is no might nor power except with Allah.',
+      source: 'Sunan Abi Dawud 5095; Jami‘ at-Tirmidhi 3426',
+      history: 'Anas ibn Malik (may Allah be pleased with him) narrated that when a person says this upon leaving home, they are told: “You are guided, protected, and defended,” and the devils turn away from them.'
+    },
+    {
+      category: 'Home & Meals',
+      reason: 'Entering the Home',
+      arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلِجِ وَخَيْرَ الْمَخْرَجِ، بِسْمِ اللَّهِ وَلَجْنَا، وَبِسْمِ اللَّهِ خَرَجْنَا، وَعَلَى اللَّهِ رَبِّنَا تَوَكَّلْنَا',
+      translit: 'Allahumma inni as’aluka khayral-mawliji wa khayral-makhraji; bismillahi walajna, wa bismillahi kharajna, wa ‘alallahi Rabbina tawakkalna.',
+      english: 'O Allah, I ask You for the best of entering and the best of leaving. In the Name of Allah we enter, in the Name of Allah we leave, and upon Allah our Lord we place our trust.',
+      source: 'Sunan Abi Dawud 5096',
+      history: 'Abu Malik al-Ash‘ari (may Allah be pleased with him) reported that the Prophet ﷺ advised reciting this upon entering the house and then greeting one’s family with peace (As-Salamu alaykum).'
+    },
+    {
+      category: 'Home & Meals',
+      reason: 'Before Entering the Bathroom',
+      arabic: 'بِسْمِ اللَّهِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْخُبُثِ وَالْخَبَائِثِ',
+      translit: 'Bismillah. Allahumma inni a‘udhu bika minal-khubuthi wal-khaba’ith.',
+      english: 'In the Name of Allah. O Allah, I seek refuge in You from all male and female evil spirits.',
+      source: 'Sahih al-Bukhari 142; Sahih Muslim 375',
+      history: 'Anas ibn Malik (may Allah be pleased with him) narrated that the Prophet ﷺ would always seek Allah’s protection before entering the privy, teaching humility and remembrance even in everyday routines.'
+    },
+    {
+      category: 'Home & Meals',
+      reason: 'After Leaving the Bathroom',
+      arabic: 'غُفْرَانَكَ',
+      translit: 'Ghufranaka.',
+      english: 'I seek Your forgiveness.',
+      source: 'Sunan Abi Dawud 30; Jami‘ at-Tirmidhi 7',
+      history: 'Aishah (may Allah be pleased with her) observed that whenever the Prophet ﷺ came out of the restroom, he said “Ghufranaka” — asking forgiveness either for pausing verbal remembrance while inside or in gratitude for the body’s relief.'
+    },
+    {
+      category: 'Prayer & Masjid',
+      reason: 'Entering the Masjid',
+      arabic: 'اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ',
+      translit: 'Allahummaftah li abwaba rahmatik.',
+      english: 'O Allah, open for me the gates of Your mercy.',
+      source: 'Sahih Muslim 713',
+      history: 'Abu Humayd or Abu Usayd (may Allah be pleased with them) narrated that the Prophet ﷺ instructed stepping into the mosque with the right foot while asking for Allah’s mercy.'
+    },
+    {
+      category: 'Prayer & Masjid',
+      reason: 'Leaving the Masjid',
+      arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ',
+      translit: 'Allahumma inni as’aluka min fadlik.',
+      english: 'O Allah, I ask You from Your bounty.',
+      source: 'Sahih Muslim 713',
+      history: 'From the same narration as entering the masjid: upon leaving into the world of work and provision, the believer asks Allah for His generous bounty and lawful sustenance.'
+    },
+    {
+      category: 'Prayer & Masjid',
+      reason: 'After Finishing Wudu (Ablution)',
+      arabic: 'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',
+      translit: 'Ashhadu an la ilaha illallahu wahdahu la sharika lahu, wa ashhadu anna Muhammadan ‘abduhu wa rasuluh. Allahummaj‘alni minat-tawwabina waj‘alni minal-mutatahhirin.',
+      english: 'I bear witness that none has the right to be worshipped except Allah alone, without partner, and I bear witness that Muhammad is His servant and Messenger. O Allah, make me among those who turn in repentance and make me among those who purify themselves.',
+      source: 'Sahih Muslim 234; Jami‘ at-Tirmidhi 55',
+      history: 'Umar ibn al-Khattab (may Allah be pleased with him) reported that the Prophet ﷺ promised that all eight gates of Paradise are opened for the one who completes wudu well and says the testimony of faith afterward.'
+    },
+    {
+      category: 'Prayer & Masjid',
+      reason: 'After Hearing the Adhan (Call to Prayer)',
+      arabic: 'اللَّهُمَّ رَبَّ هَذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ، آتِ مُحَمَّدًا الْوَسِيلَةَ وَالْفَضِيلَةَ، وَابْعَثْهُ مَقَامًا مَحْمُودًا الَّذِي وَعَدْتَهُ',
+      translit: 'Allahumma Rabba hadhihid-da‘watit-tammah, was-salatil-qa’imah, ati Muhammadanil-wasilata wal-fadilah, wab‘ath-hu maqaman mahmudanil-ladhi wa‘adtah.',
+      english: 'O Allah, Lord of this perfect call and established prayer, grant Muhammad the intercession and favour, and raise him to the honoured station You have promised him.',
+      source: 'Sahih al-Bukhari 614',
+      history: 'Jabir ibn Abdullah (may Allah be pleased with him) narrated that the Prophet ﷺ said whoever recites this after hearing the Adhan will become deserving of his intercession on the Day of Resurrection.'
+    },
+    {
+      category: 'Prayer & Masjid',
+      reason: 'Seeking Steadfastness & Guidance (Qunut / General)',
+      arabic: 'يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ',
+      translit: 'Ya Muqallibal-qulubi thabbit qalbi ‘ala dinik.',
+      english: 'O Turner of the hearts, keep my heart firm upon Your religion.',
+      source: 'Jami‘ at-Tirmidhi 2140',
+      history: 'When Umm Salamah (may Allah be pleased with her) asked the Prophet ﷺ why he recited this duah so frequently, he replied that there is no human heart except that it lies between two fingers of the Most Merciful — if He wills, He keeps it steadfast.'
+    },
+    {
+      category: 'Travel & Protection',
+      reason: 'When Beginning a Journey / Boarding a Vehicle',
+      arabic: 'سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ',
+      translit: 'Subhanal-ladhi sakhkhara lana hadha wa ma kunna lahu muqrinin, wa inna ila Rabbina lamunqalibun.',
+      english: 'Glory be to Him who has subjected this to us, and we could never have done so on our own. And surely to our Lord we will return.',
+      source: 'Surah Az-Zukhruf (43:13–14); Sahih Muslim 1342',
+      history: 'Ibn Umar (may Allah be pleased with them both) reported that whenever the Prophet ﷺ mounted his camel to travel, he would proclaim “Allahu Akbar” three times and then recite these verses revealed in Surah Az-Zukhruf.'
+    },
+    {
+      category: 'Travel & Protection',
+      reason: 'During Anxiety, Grief, or Hardship',
+      arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ',
+      translit: 'Allahumma inni a‘udhu bika minal-hammi wal-hazan, wal-‘ajzi wal-kasal, wal-bukhli wal-jubn, wa dala‘id-dayni wa ghalabatir-rijal.',
+      english: 'O Allah, I seek refuge in You from anxiety and grief, from weakness and laziness, from miserliness and cowardice, from the burden of debt, and from being overpowered by others.',
+      source: 'Sahih al-Bukhari 2893 & 6369',
+      history: 'Anas ibn Malik (may Allah be pleased with him) said he frequently heard the Prophet ﷺ recite this comprehensive supplication, and Abu Sa‘id al-Khudri reported that the Prophet ﷺ taught it to Abu Umamah to relieve severe worry and debt.'
+    },
+    {
+      category: 'Travel & Protection',
+      reason: 'When Looking in the Mirror',
+      arabic: 'اللَّهُمَّ كَمَا حَسَّنْتَ خَلْقِي فَحَسِّنْ خُلُقِي',
+      translit: 'Allahumma kama hassanta khalqi fahassin khuluqi.',
+      english: 'O Allah, just as You have made my outward form beautiful, make my character beautiful.',
+      source: 'Musnad Ahmad 24392 (Hasan/Sahih)',
+      history: 'Narrated by Abdullah ibn Mas‘ud and Aishah (may Allah be pleased with them): it reminds the believer that inner character and kindness are even more important than outward appearance.'
+    },
+    {
+      category: 'Travel & Protection',
+      reason: 'When Something Pleasing or Distressing Happens',
+      arabic: 'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',
+      translit: 'Alhamdu lillahil-ladhi bini‘matihi tatimmus-salihat.',
+      english: 'All praise is for Allah, by whose favour good deeds are accomplished.',
+      source: 'Sunan Ibn Majah 3803',
+      history: 'Aishah (may Allah be pleased with her) narrated that whenever the Prophet ﷺ saw something that pleased him, he said these words; and when something disliked occurred, he said “Alhamdu lillahi ‘ala kulli hal” (All praise is for Allah in every circumstance).'
+    },
+    {
+      category: 'Quranic / Prophets',
+      reason: 'Seeking Goodness in This World & the Hereafter (Rabbana Atina)',
+      arabic: 'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',
+      translit: 'Rabbana atina fid-dunya hasanatan wa fil-akhirati hasanatan wa qina ‘adhaban-nar.',
+      english: 'Our Lord, grant us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.',
+      source: 'Surah Al-Baqarah (2:201); Sahih al-Bukhari 6389',
+      history: 'Anas ibn Malik (may Allah be pleased with him) reported that this was the duah the Prophet ﷺ made most often. It was revealed in Surah Al-Baqarah in the context of the pilgrimage (Hajj), teaching believers to pray for both earthly and eternal goodness.'
+    },
+    {
+      category: 'Quranic / Prophets',
+      reason: 'Seeking Relief in Severe Distress (Duah of Prophet Yunus عليه السلام)',
+      arabic: 'لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ',
+      translit: 'La ilaha illa Anta subhanaka inni kuntu minaz-zalimin.',
+      english: 'There is no deity worthy of worship except You; exalted are You. Indeed, I have been of the wrongdoers.',
+      source: 'Surah Al-Anbiya (21:87); Jami‘ at-Tirmidhi 3505',
+      history: 'Prophet Yunus (peace be upon him) cried out these words from within the darkness of the whale’s belly and the deep sea. Allah answered him immediately, and the Prophet ﷺ said no Muslim calls upon Allah with it for any matter except that Allah responds.'
+    },
+    {
+      category: 'Quranic / Prophets',
+      reason: 'When Feeling Helpless or In Need (Duah of Prophet Musa عليه السلام)',
+      arabic: 'رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ',
+      translit: 'Rabbi inni lima anzalta ilayya min khayrin faqir.',
+      english: 'My Lord, indeed I am in need of whatever good You would send down to me.',
+      source: 'Surah Al-Qasas (28:24)',
+      history: 'After fleeing Egypt exhausted, alone, and hungry, Prophet Musa (peace be upon him) helped two women water their flock at a well in Madyan, sat in the shade, and humbly spoke this duah. Soon after, Allah blessed him with shelter, livelihood, and marriage.'
+    },
+    {
+      category: 'Quranic / Prophets',
+      reason: 'Seeking Increase in Knowledge',
+      arabic: 'رَبِّ زِدْنِي عِلْمًا',
+      translit: 'Rabbi zidni ‘ilma.',
+      english: 'My Lord, increase me in knowledge.',
+      source: 'Surah Taha (20:114)',
+      history: 'Allah directly commanded the Prophet Muhammad ﷺ in Surah Taha to make this concise yet profound prayer — the only thing in the Quran the Prophet ﷺ was explicitly instructed to ask to be increased in.'
+    },
+    {
+      category: 'Quranic / Prophets',
+      reason: 'Praying for Parents’ Mercy & Forgiveness',
+      arabic: 'رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا',
+      translit: 'Rabbir-hamhuma kama rabbayani saghira.',
+      english: 'My Lord, have mercy upon them both as they raised me when I was small.',
+      source: 'Surah Al-Isra (17:24)',
+      history: 'Revealed immediately after the command to show kindness and humility to one’s parents in their old age, this Quranic supplication teaches children to repay lifelong care through sincere mercy and prayer.'
+    }
+  ];
+
+  const DUAH_CATEGORIES = ['All', 'Morning & Evening', 'Home & Meals', 'Prayer & Masjid', 'Travel & Protection', 'Quranic / Prophets'];
+  const duahCatRow = document.getElementById('duahCategoryRow');
+  const duahsList = document.getElementById('duahsList');
+  const duahSearchInput = document.getElementById('duahSearchInput');
+  const duahCountChip = document.getElementById('duahCountChip');
+  let activeDuahCategory = 'All';
+
+  function renderDuahCategories(){
+    duahCatRow.innerHTML = '';
+    DUAH_CATEGORIES.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (cat === activeDuahCategory ? ' active' : '');
+      btn.textContent = cat;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', cat === activeDuahCategory ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        activeDuahCategory = cat;
+        renderDuahCategories();
+        renderDuahs(duahSearchInput.value);
+      });
+      duahCatRow.appendChild(btn);
+    });
+  }
+
+  function renderDuahs(filter){
+    const q = (filter || '').trim().toLowerCase();
+    const filtered = DAILY_DUAHS.filter((d) => {
+      const catMatch = activeDuahCategory === 'All' || d.category === activeDuahCategory;
+      if(!catMatch) return false;
+      if(!q) return true;
+      return d.reason.toLowerCase().includes(q) ||
+        d.arabic.includes(q) ||
+        d.english.toLowerCase().includes(q) ||
+        d.translit.toLowerCase().includes(q) ||
+        d.source.toLowerCase().includes(q) ||
+        d.history.toLowerCase().includes(q);
+    });
+    duahCountChip.textContent = filtered.length === 1 ? '1 Duah' : `${filtered.length} Duah’s`;
+    if(filtered.length === 0){
+      duahsList.innerHTML = '<div class="empty-state">No matching duah’s found. Try another keyword or category.</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    filtered.forEach((d, idx) => {
+      const card = document.createElement('article');
+      card.className = `duah-card dpal-${idx % 6}`;
+      const historyBlock = d.history
+        ? `<div class="duah-history"><strong>Origin &amp; History:</strong> ${d.history}<span class="duah-source-tag">Source: ${d.source}</span></div>`
+        : `<div class="duah-history"><span class="duah-source-tag">Source: ${d.source}</span></div>`;
+      card.innerHTML =
+        `<div class="duah-header">` +
+          `<div class="duah-reason-wrap">` +
+            `<span class="duah-cat-badge">${d.category}</span>` +
+            `<h2 class="duah-reason">${d.reason}</h2>` +
+          `</div>` +
+          `<button class="duah-copy-btn" type="button" aria-label="Copy duah">Copy</button>` +
+        `</div>` +
+        `<div class="duah-arabic-box"><div class="duah-arabic" dir="rtl">${d.arabic}</div></div>` +
+        `<div class="duah-translit">${d.translit}</div>` +
+        `<div class="duah-translation">${d.english}</div>` +
+        historyBlock;
+      const copyBtn = card.querySelector('.duah-copy-btn');
+      copyBtn.addEventListener('click', () => {
+        const text = `${d.reason}
+
+${d.arabic}
+${d.translit}
+${d.english}
+
+Source: ${d.source}`;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+          }).catch(() => {});
+        }
+      });
+      frag.appendChild(card);
+    });
+    duahsList.innerHTML = '';
+    duahsList.appendChild(frag);
+  }
+
+  renderDuahCategories();
+  renderDuahs('');
+  duahSearchInput.addEventListener('input', (e) => renderDuahs(e.target.value));
+
+  // --- Authentic Hadith Module (Sahih al-Bukhari & Sahih Muslim) ---
+  // Source: fawazahmed0/hadith-api@1 via jsDelivr CDN (canonical textbook book & hadith numbering)
+  const HADITH_CDN_BASE = 'https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1';
+  const HADITH_COLLECTIONS = {
+    bukhari: {
+      key: 'bukhari',
+      title: 'Sahih al-Bukhari',
+      engEdition: 'eng-bukhari',
+      araEdition: 'ara-bukhari',
+      palClass: 'dpal-0'
+    },
+    muslim: {
+      key: 'muslim',
+      title: 'Sahih Muslim',
+      engEdition: 'eng-muslim',
+      araEdition: 'ara-muslim',
+      palClass: 'dpal-3'
+    },
+    tirmidhi: {
+      key: 'tirmidhi',
+      title: 'Jami‘ at-Tirmidhi',
+      engEdition: 'eng-tirmidhi',
+      araEdition: 'ara-tirmidhi',
+      palClass: 'dpal-4'
+    }
+  };
+
+  // IndexedDB cache for offline reading & downloads
+  const HDB_NAME = 'recite-hadith-offline-v1';
+  const HDB_STORE = 'hadith_store';
+  let hdbPromise = null;
+  function openHadithDB(){
+    if(hdbPromise) return hdbPromise;
+    hdbPromise = new Promise((resolve, reject) => {
+      if(!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
+      const req = indexedDB.open(HDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if(!db.objectStoreNames.contains(HDB_STORE)){
+          db.createObjectStore(HDB_STORE);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    return hdbPromise;
+  }
+  async function hdbGet(key){
+    try{
+      const db = await openHadithDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(HDB_STORE, 'readonly');
+        const req = tx.objectStore(HDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+    }catch(e){ return null; }
+  }
+  async function hdbSet(key, value){
+    try{
+      const db = await openHadithDB();
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(HDB_STORE, 'readwrite');
+        tx.objectStore(HDB_STORE).put(value, key);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error);
+      });
+    }catch(e){ return false; }
+  }
+  async function hdbKeys(){
+    try{
+      const db = await openHadithDB();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(HDB_STORE, 'readonly');
+        const req = tx.objectStore(HDB_STORE).getAllKeys();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve([]);
+      });
+    }catch(e){ return []; }
+  }
+
+  let hadithInited = false;
+  let activeColKey = 'bukhari';
+  let activeBooks = [];
+  let savedBookKeys = new Set();
+  let activeBookNo = null;
+  let activeBookTitle = '';
+  let activeBookHadiths = [];
+  let activeHadithLang = 'both';
+  let activeHadithPage = 1;
+  const HADITH_PAGE_SIZE = 25;
+
+  const colBtnBukhari = document.getElementById('colBtnBukhari');
+  const colBtnMuslim = document.getElementById('colBtnMuslim');
+  const colBtnTirmidhi = document.getElementById('colBtnTirmidhi');
+  const hadithDlTitle = document.getElementById('hadithDlTitle');
+  const hadithDlStatus = document.getElementById('hadithDlStatus');
+  const downloadCollectionBtn = document.getElementById('downloadCollectionBtn');
+  const exportCollectionBtn = document.getElementById('exportCollectionBtn');
+  const hadithBooksView = document.getElementById('hadithBooksView');
+  const hadithBooksContainer = document.getElementById('hadithBooksContainer');
+  const hadithBookSearch = document.getElementById('hadithBookSearch');
+  const hadithBookCount = document.getElementById('hadithBookCount');
+  const hadithReaderView = document.getElementById('hadithReaderView');
+  const readerBookTitle = document.getElementById('readerBookTitle');
+  const readerBookRange = document.getElementById('readerBookRange');
+  const downloadBookBtn = document.getElementById('downloadBookBtn');
+  const hadithTextSearch = document.getElementById('hadithTextSearch');
+  const hadithTextCount = document.getElementById('hadithTextCount');
+  const hadithItemsContainer = document.getElementById('hadithItemsContainer');
+  const hadithPagination = document.getElementById('hadithPagination');
+  const langPills = Array.from(document.querySelectorAll('.lang-pill'));
+
+  async function fetchJsonWithFallback(urls){
+    let lastErr = null;
+    for(const u of urls){
+      try{
+        const res = await fetch(u);
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        return await res.json();
+      }catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error('Failed to fetch JSON');
+  }
+
+  function extractSections(meta){
+    if(!meta) return [];
+    const sections = meta.sections || meta.section || {};
+    const details = meta.section_details || meta.section_detail || {};
+    const list = [];
+    Object.keys(sections).forEach((secNo) => {
+      const num = Number(secNo);
+      const name = String(sections[secNo] || '').trim();
+      if(secNo === '0' && !name) return;
+      const d = details[secNo] || {};
+      const first = d.hadithnumber_first ?? '';
+      const last = d.hadithnumber_last ?? '';
+      if(!name && first === 0 && last === 0) return;
+      list.push({
+        no: secNo,
+        numSort: Number.isFinite(num) ? num : 9999,
+        name: name || ('Book ' + secNo),
+        first: first,
+        last: last
+      });
+    });
+    list.sort((a, b) => a.numSort - b.numSort);
+    return list;
+  }
+
+  async function refreshSavedKeys(){
+    const keys = await hdbKeys();
+    savedBookKeys = new Set(keys.map(String));
+  }
+
+  async function loadCollectionMetadata(colKey){
+    const col = HADITH_COLLECTIONS[colKey];
+    hadithDlTitle.textContent = `${col.title} — Authentic Text`;
+    hadithDlStatus.textContent = 'Loading textbook chapters & numbering…';
+    hadithBooksView.hidden = false;
+    hadithReaderView.hidden = true;
+    hadithBooksContainer.innerHTML = `<div class="loading-box" style="grid-column:1/-1">Loading ${col.title} books from authentic source…</div>`;
+    hadithBookCount.textContent = 'Loading…';
+
+    await refreshSavedKeys();
+
+    // 1. Try cached full collection metadata first
+    const cachedFull = await hdbGet(`full:${colKey}`);
+    const cachedMeta = await hdbGet(`meta:${colKey}`);
+    if(cachedFull && cachedFull.eng && cachedFull.eng.metadata){
+      activeBooks = extractSections(cachedFull.eng.metadata);
+      hadithDlStatus.textContent = 'Saved offline on this device (Arabic + English)';
+      downloadCollectionBtn.textContent = '✓ Saved Offline';
+      renderBooksList(hadithBookSearch.value);
+      return;
+    }
+    if(cachedMeta){
+      activeBooks = extractSections(cachedMeta);
+      hadithDlStatus.textContent = 'Book index cached • tap any book to read or save offline';
+      downloadCollectionBtn.textContent = '⬇ Download Offline';
+      renderBooksList(hadithBookSearch.value);
+      return;
+    }
+
+    // 2. Fetch live from jsDelivr CDN (info.json first for speed, else edition metadata)
+    try{
+      let meta = null;
+      try{
+        const info = await fetchJsonWithFallback([`${HADITH_CDN_BASE}/info.json`]);
+        if(info && info[colKey] && info[colKey].metadata){
+          meta = info[colKey].metadata;
+        }
+      }catch(e){}
+
+      if(!meta){
+        const edition = await fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}.json`
+        ]);
+        meta = edition.metadata;
+      }
+
+      activeBooks = extractSections(meta);
+      await hdbSet(`meta:${colKey}`, meta);
+      hadithDlStatus.textContent = `Loaded ${activeBooks.length} textbook chapters • tap a book to read or Download Offline`;
+      downloadCollectionBtn.textContent = '⬇ Download Offline';
+      renderBooksList(hadithBookSearch.value);
+    }catch(err){
+      hadithDlStatus.textContent = 'Could not reach authentic Hadith source. Check your internet connection.';
+      hadithBooksContainer.innerHTML = `<div class="empty-state">Unable to load ${col.title} right now. Please connect to the internet and try switching tabs again.</div>`;
+      hadithBookCount.textContent = 'Offline';
+    }
+  }
+
+  function renderBooksList(filter){
+    const q = (filter || '').trim().toLowerCase();
+    const col = HADITH_COLLECTIONS[activeColKey];
+    const filtered = activeBooks.filter((b) => {
+      if(!q) return true;
+      return b.no === q ||
+        b.name.toLowerCase().includes(q) ||
+        `${b.first}-${b.last}`.includes(q);
+    });
+    hadithBookCount.textContent = filtered.length === 1 ? '1 Book' : `${filtered.length} Books`;
+    if(filtered.length === 0){
+      hadithBooksContainer.innerHTML = '<div class="empty-state">No matching books found.</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    filtered.forEach((b, idx) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `book-card dpal-${idx % 6}`;
+      const isSaved = savedBookKeys.has(`full:${activeColKey}`) || savedBookKeys.has(`book:${activeColKey}:${b.no}`);
+      const rangeText = (b.first !== '' && b.last !== '') ? `Hadiths ${b.first}–${b.last}` : 'Textbook chapter';
+      card.innerHTML =
+        `<span class="book-num-badge">${b.no}</span>` +
+        `<span class="book-meta">` +
+          `<span class="book-title">Book ${b.no}: ${b.name}</span>` +
+          `<span class="book-range">${rangeText}</span>` +
+        `</span>` +
+        (isSaved ? `<span class="book-saved-pill">Saved</span>` : ``) +
+        `<span class="book-chev" aria-hidden="true">›</span>`;
+      card.addEventListener('click', () => openBook(b));
+      frag.appendChild(card);
+    });
+    hadithBooksContainer.innerHTML = '';
+    hadithBooksContainer.appendChild(frag);
+  }
+
+  function mergeArabicAndEnglish(engList, araList){
+    const araMap = new Map();
+    (araList || []).forEach((item) => {
+      araMap.set(String(item.hadithnumber), item);
+    });
+    return (engList || []).map((en) => {
+      const ar = araMap.get(String(en.hadithnumber)) || {};
+      const ref = en.reference || ar.reference || {};
+      return {
+        hadithnumber: en.hadithnumber,
+        arabicnumber: en.arabicnumber || ar.arabicnumber || en.hadithnumber,
+        bookRef: ref.book,
+        hadithInBook: ref.hadith,
+        english: String(en.text || '').trim(),
+        arabic: String(ar.text || '').trim(),
+        grades: en.grades || []
+      };
+    });
+  }
+
+  async function openBook(book){
+    const col = HADITH_COLLECTIONS[activeColKey];
+    activeBookNo = book.no;
+    activeBookTitle = book.name;
+    activeHadithPage = 1;
+    hadithTextSearch.value = '';
+    hadithBooksView.hidden = true;
+    hadithReaderView.hidden = false;
+    readerBookTitle.textContent = `Book ${book.no}: ${book.name}`;
+    readerBookRange.textContent = (book.first !== '' && book.last !== '') ? `${col.title} • Hadiths ${book.first}–${book.last}` : col.title;
+    hadithItemsContainer.innerHTML = `<div class="loading-box">Loading Book ${book.no} (Arabic &amp; English)…</div>`;
+    hadithPagination.innerHTML = '';
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+    const bookKey = `book:${activeColKey}:${book.no}`;
+    const fullSaved = await hdbGet(`full:${activeColKey}`);
+    const bookSaved = await hdbGet(bookKey);
+
+    if(bookSaved){
+      activeBookHadiths = bookSaved;
+      downloadBookBtn.textContent = '✓ Saved';
+      renderHadithReader();
+      return;
+    }
+
+    if(fullSaved && fullSaved.eng && Array.isArray(fullSaved.eng.hadiths)){
+      const first = Number(book.first);
+      const last = Number(book.last);
+      const engSub = fullSaved.eng.hadiths.filter((h) => {
+        if(h.reference && String(h.reference.book) === String(book.no)) return true;
+        return Number.isFinite(first) && Number.isFinite(last) && Number(h.hadithnumber) >= first && Number(h.hadithnumber) <= last;
+      });
+      const araSub = (fullSaved.ara && Array.isArray(fullSaved.ara.hadiths))
+        ? fullSaved.ara.hadiths.filter((h) => {
+            if(h.reference && String(h.reference.book) === String(book.no)) return true;
+            return Number.isFinite(first) && Number.isFinite(last) && Number(h.hadithnumber) >= first && Number(h.hadithnumber) <= last;
+          })
+        : [];
+      activeBookHadiths = mergeArabicAndEnglish(engSub, araSub);
+      downloadBookBtn.textContent = '✓ Saved';
+      renderHadithReader();
+      return;
+    }
+
+    downloadBookBtn.textContent = '⬇ Save Book';
+    try{
+      const [engData, araData] = await Promise.all([
+        fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}/sections/${book.no}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}/sections/${book.no}.json`
+        ]),
+        fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.araEdition}/sections/${book.no}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.araEdition}/sections/${book.no}.json`
+        ]).catch(() => ({ hadiths: [] }))
+      ]);
+      activeBookHadiths = mergeArabicAndEnglish(engData.hadiths || [], araData.hadiths || []);
+      renderHadithReader();
+    }catch(err){
+      hadithItemsContainer.innerHTML = `<div class="empty-state">Unable to load Book ${book.no}. Please check your internet connection and try again.</div>`;
+      hadithTextCount.textContent = 'Error';
+    }
+  }
+
+  function renderHadithReader(){
+    const col = HADITH_COLLECTIONS[activeColKey];
+    const q = (hadithTextSearch.value || '').trim().toLowerCase();
+    const filtered = activeBookHadiths.filter((h) => {
+      if(!q) return true;
+      return String(h.hadithnumber) === q ||
+        String(h.arabicnumber) === q ||
+        String(h.hadithInBook) === q ||
+        h.english.toLowerCase().includes(q) ||
+        h.arabic.includes(q);
+    });
+
+    hadithTextCount.textContent = filtered.length === 1 ? '1 Hadith' : `${filtered.length} Hadiths`;
+    if(filtered.length === 0){
+      hadithItemsContainer.innerHTML = '<div class="empty-state">No matching hadiths in this book.</div>';
+      hadithPagination.innerHTML = '';
+      return;
+    }
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / HADITH_PAGE_SIZE));
+    if(activeHadithPage > totalPages) activeHadithPage = totalPages;
+    const start = (activeHadithPage - 1) * HADITH_PAGE_SIZE;
+    const slice = filtered.slice(start, start + HADITH_PAGE_SIZE);
+
+    const frag = document.createDocumentFragment();
+    slice.forEach((h, idx) => {
+      const card = document.createElement('article');
+      card.className = `hadith-card ${col.palClass}`;
+      const bookRefLabel = (h.bookRef && h.hadithInBook) ? `Book ${h.bookRef}, Hadith ${h.hadithInBook}` : `Book ${activeBookNo}`;
+      const arBlock = (activeHadithLang === 'both' || activeHadithLang === 'ar') && h.arabic
+        ? `<div class="hadith-arabic-text" dir="rtl">${h.arabic}</div>` : '';
+      const enBlock = (activeHadithLang === 'both' || activeHadithLang === 'en') && h.english
+        ? `<div class="hadith-english-text">${h.english}</div>` : '';
+
+      card.innerHTML =
+        `<div class="hadith-card-head">` +
+          `<div class="hadith-ref-badges">` +
+            `<span class="h-badge">Hadith #${h.hadithnumber}</span>` +
+            `<span class="h-badge subtle">${bookRefLabel}</span>` +
+            (String(h.arabicnumber) !== String(h.hadithnumber) ? `<span class="h-badge subtle">Arabic #${h.arabicnumber}</span>` : ``) +
+          `</div>` +
+          `<button class="duah-copy-btn" type="button">Copy</button>` +
+        `</div>` +
+        arBlock +
+        enBlock +
+        `<div class="hadith-foot">` +
+          `<span>${col.title} • ${activeBookTitle}</span>` +
+          `<span>${(h.grades && h.grades.length && h.grades[0].grade) ? h.grades[0].grade : (activeColKey === 'tirmidhi' ? 'Jami‘ at-Tirmidhi' : 'Authentic (Sahih)')}</span>` +
+        `</div>`;
+
+      const copyBtn = card.querySelector('.duah-copy-btn');
+      copyBtn.addEventListener('click', () => {
+        const text = `${col.title} — Hadith #${h.hadithnumber} (${bookRefLabel})\n\n${h.arabic ? h.arabic + '\n\n' : ''}${h.english}`;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+          }).catch(() => {});
+        }
+      });
+      frag.appendChild(card);
+    });
+    hadithItemsContainer.innerHTML = '';
+    hadithItemsContainer.appendChild(frag);
+
+    // Pagination controls
+    hadithPagination.innerHTML = '';
+    if(totalPages > 1){
+      const prevBtn = document.createElement('button');
+      prevBtn.type = 'button';
+      prevBtn.className = 'nav-btn';
+      prevBtn.textContent = '‹ Prev';
+      prevBtn.disabled = activeHadithPage <= 1;
+      prevBtn.addEventListener('click', () => {
+        if(activeHadithPage > 1){
+          activeHadithPage--;
+          renderHadithReader();
+          window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+      });
+      const pageLabel = document.createElement('span');
+      pageLabel.className = 'count-chip';
+      pageLabel.textContent = `Page ${activeHadithPage} of ${totalPages}`;
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'nav-btn';
+      nextBtn.textContent = 'Next ›';
+      nextBtn.disabled = activeHadithPage >= totalPages;
+      nextBtn.addEventListener('click', () => {
+        if(activeHadithPage < totalPages){
+          activeHadithPage++;
+          renderHadithReader();
+          window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+      });
+      hadithPagination.appendChild(prevBtn);
+      hadithPagination.appendChild(pageLabel);
+      hadithPagination.appendChild(nextBtn);
+    }
+  }
+
+  // Save current book offline
+  downloadBookBtn.addEventListener('click', async () => {
+    if(!activeBookNo || !activeBookHadiths.length) return;
+    downloadBookBtn.disabled = true;
+    downloadBookBtn.textContent = 'Saving…';
+    const ok = await hdbSet(`book:${activeColKey}:${activeBookNo}`, activeBookHadiths);
+    if(ok){
+      savedBookKeys.add(`book:${activeColKey}:${activeBookNo}`);
+      downloadBookBtn.textContent = '✓ Saved';
+      renderBooksList(hadithBookSearch.value);
+    } else {
+      downloadBookBtn.textContent = 'Retry Save';
+    }
+    downloadBookBtn.disabled = false;
+  });
+
+  // Download full collection for offline reading (English + Arabic)
+  downloadCollectionBtn.addEventListener('click', async () => {
+    const col = HADITH_COLLECTIONS[activeColKey];
+    downloadCollectionBtn.disabled = true;
+    downloadCollectionBtn.textContent = 'Downloading…';
+    hadithDlStatus.textContent = `Downloading full ${col.title} (Arabic & English) for offline reading…`;
+    try{
+      const [engFull, araFull] = await Promise.all([
+        fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}.json`
+        ]),
+        fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.araEdition}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.araEdition}.json`
+        ])
+      ]);
+      await hdbSet(`full:${activeColKey}`, { eng: engFull, ara: araFull, savedAt: new Date().toISOString() });
+      savedBookKeys.add(`full:${activeColKey}`);
+      activeBooks = extractSections(engFull.metadata);
+      downloadCollectionBtn.textContent = '✓ Saved Offline';
+      hadithDlStatus.textContent = `Full ${col.title} (${(engFull.hadiths || []).length} hadiths) saved offline on this device.`;
+      renderBooksList(hadithBookSearch.value);
+    }catch(err){
+      downloadCollectionBtn.textContent = '⬇ Download Offline';
+      hadithDlStatus.textContent = 'Download failed. Check your connection and try again.';
+    }
+    downloadCollectionBtn.disabled = false;
+  });
+
+  // Export authentic collection JSON directly to user device
+  exportCollectionBtn.addEventListener('click', async () => {
+    const col = HADITH_COLLECTIONS[activeColKey];
+    exportCollectionBtn.disabled = true;
+    exportCollectionBtn.textContent = 'Preparing…';
+    try{
+      const cached = await hdbGet(`full:${activeColKey}`);
+      const payload = cached || {
+        eng: await fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.engEdition}.json`
+        ]),
+        ara: await fetchJsonWithFallback([
+          `${HADITH_CDN_BASE}/editions/${col.araEdition}.min.json`,
+          `${HADITH_CDN_BASE}/editions/${col.araEdition}.json`
+        ])
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${col.key}-arabic-english.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      hadithDlStatus.textContent = `Exported ${col.key}-arabic-english.json`;
+    }catch(err){
+      hadithDlStatus.textContent = 'Could not export JSON right now. Check your internet connection.';
+    }
+    exportCollectionBtn.textContent = 'Export JSON';
+    exportCollectionBtn.disabled = false;
+  });
+
+  // Collection switcher buttons
+  function switchCollection(key){
+    activeColKey = key;
+    colBtnBukhari.classList.toggle('active', key === 'bukhari');
+    colBtnBukhari.setAttribute('aria-selected', key === 'bukhari' ? 'true' : 'false');
+    colBtnMuslim.classList.toggle('active', key === 'muslim');
+    colBtnMuslim.setAttribute('aria-selected', key === 'muslim' ? 'true' : 'false');
+    colBtnTirmidhi.classList.toggle('active', key === 'tirmidhi');
+    colBtnTirmidhi.setAttribute('aria-selected', key === 'tirmidhi' ? 'true' : 'false');
+    hadithBookSearch.value = '';
+    loadCollectionMetadata(key);
+  }
+  colBtnBukhari.addEventListener('click', () => switchCollection('bukhari'));
+  colBtnMuslim.addEventListener('click', () => switchCollection('muslim'));
+  colBtnTirmidhi.addEventListener('click', () => switchCollection('tirmidhi'));
+
+  document.getElementById('backToBooksBtn').addEventListener('click', () => {
+    hadithReaderView.hidden = true;
+    hadithBooksView.hidden = false;
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  });
+  hadithBookSearch.addEventListener('input', (e) => renderBooksList(e.target.value));
+  hadithTextSearch.addEventListener('input', () => {
+    activeHadithPage = 1;
+    renderHadithReader();
+  });
+  langPills.forEach((pill) => {
+    pill.addEventListener('click', () => {
+      activeHadithLang = pill.getAttribute('data-hlang');
+      langPills.forEach((p) => p.classList.toggle('active', p === pill));
+      renderHadithReader();
+    });
+  });
+
+  function initHadithIfNeeded(){
+    if(hadithInited) return;
+    hadithInited = true;
+    loadCollectionMetadata('bukhari');
+  }
+
+  // --- Ramadan Module (Standalone Verified Fasting Rewards + Daily Duah's) ---
+  const VERIFIED_FASTING_REWARDS = [
+    {
+      reward: 'Whoever fasts Ramadan out of faith and seeking reward will have all their past sins forgiven.',
+      source: 'Sahih al-Bukhari 38 & 2014; Sahih Muslim 760'
+    },
+    {
+      reward: 'When Ramadan begins, the gates of Paradise are opened, the gates of Hellfire are closed, and the devils are chained.',
+      source: 'Sahih al-Bukhari 1899; Sahih Muslim 1079'
+    },
+    {
+      reward: 'Allah says: “Every deed of the son of Adam is for him except fasting; it is for Me and I shall reward it.”',
+      source: 'Sahih al-Bukhari 1904; Sahih Muslim 1151'
+    },
+    {
+      reward: 'The fasting person has two moments of joy: one when breaking the fast (Iftar) and one when meeting their Lord.',
+      source: 'Sahih al-Bukhari 1904; Sahih Muslim 1151'
+    },
+    {
+      reward: 'There is a gate in Paradise called Ar-Rayyan through which only those who fast will enter.',
+      source: 'Sahih al-Bukhari 1896; Sahih Muslim 1152'
+    },
+    {
+      reward: 'The smell from the mouth of a fasting person is sweeter to Allah than the fragrance of musk.',
+      source: 'Sahih al-Bukhari 1894; Sahih Muslim 1151'
+    },
+    {
+      reward: 'Whoever fasts one day for the sake of Allah, Allah will distance their face from the Fire by seventy years.',
+      source: 'Sahih al-Bukhari 2840; Sahih Muslim 1153'
+    },
+    {
+      reward: 'Fasting is a shield protecting the believer from sin and the Fire.',
+      source: 'Sahih al-Bukhari 1904; Sahih Muslim 1151'
+    },
+    {
+      reward: 'Take the pre-dawn meal (Suhoor), for indeed there is blessing (barakah) in Suhoor.',
+      source: 'Sahih al-Bukhari 1923; Sahih Muslim 1095'
+    },
+    {
+      reward: 'Whoever prays at night in Ramadan (Taraweeh/Qiyam) out of faith and seeking reward has their past sins forgiven.',
+      source: 'Sahih al-Bukhari 37 & 2009; Sahih Muslim 759'
+    },
+    {
+      reward: 'Whoever gives food for a fasting person to break their fast receives a reward like theirs, without reducing their reward.',
+      source: 'Jami‘ at-Tirmidhi 807 (Sahih)'
+    },
+    {
+      reward: 'Whoever stands in prayer on Laylatul Qadr out of faith and seeking reward will have all their past sins forgiven.',
+      source: 'Sahih al-Bukhari 1901; Sahih Muslim 760'
+    },
+    {
+      reward: 'Umrah performed during Ramadan equals the reward of Hajj (or Hajj with the Prophet ﷺ).',
+      source: 'Sahih al-Bukhari 1863; Sahih Muslim 1256'
+    },
+    {
+      reward: 'The five daily prayers, Friday to Friday, and Ramadan to Ramadan expiate the sins between them as long as major sins are avoided.',
+      source: 'Sahih Muslim 233'
+    }
+  ];
+
+  // 30 Heartfelt Daily Ramadan Duah's: [arabic, translit, english]
+  const RAMADAN_DAILY_DUAHS = [
+    ['اللَّهُمَّ اجْعَلْ صِيَامِي فِيهِ صِيَامَ الصَّائِمِينَ وَقِيَامِي فِيهِ قِيَامَ الْقَائِمِينَ', 'Allahummaj‘al siyami fihi siyam-as-sa’imin, wa qiyami fihi qiyam-al-qa’imin.', 'O Allah, make my fast in this day the fast of those who truly fast, and my night prayer the prayer of those who stand in sincere devotion.'],
+    ['اللَّهُمَّ قَرِّبْنِي فِيهِ إِلَى مَرْضَاتِكَ وَجَنِّبْنِي فِيهِ مِنْ سَخَطِكَ وَنَقِمَاتِكَ', 'Allahumma qarribni fihi ila mardatika wa jannibni fihi min sakhatika wa naqimatik.', 'O Allah, bring me closer to Your pleasure today, and keep me far away from Your anger and displeasure.'],
+    ['اللَّهُمَّ ارْزُقْنِي فِيهِ الذِّهْنَ وَالتَّنْبِيهَ وَبَاعِدْنِي فِيهِ مِنَ السَّفَاهَةِ وَالتَّمْوِيهِ', 'Allahummarzuqni fihidh-dhihna wat-tanbih, wa ba‘idni fihi minas-safahati wat-tamwih.', 'O Allah, grant me clarity of mind and awareness today, and distance me from foolishness and deception.'],
+    ['اللَّهُمَّ قَوِّنِي فِيهِ عَلَى إِقَامَةِ أَمْرِكَ وَأَذِقْنِي فِيهِ حَلَاوَةَ ذِكْرِكَ', 'Allahumma qawwini fihi ‘ala iqamati amrik, wa adhiqni fihi halawata dhikrik.', 'O Allah, strengthen me to uphold Your commands, and let me taste the sweetness of remembering You.'],
+    ['اللَّهُمَّ اجْعَلْنِي فِيهِ مِنَ الْمُسْتَغْفِرِينَ وَاجْعَلْنِي فِيهِ مِنْ عِبَادِكَ الصَّالِحِينَ', 'Allahummaj‘alni fihi minal-mustaghfirin, waj‘alni fihi min ‘ibadikas-salihin.', 'O Allah, make me among those who constantly seek forgiveness, and among Your righteous servants.'],
+    ['اللَّهُمَّ لَا تَخْذُلْنِي فِيهِ لِتَعَرُّضِ مَعْصِيَتِكَ وَأَعِذْنِي مِنْ أَسْبَابِ سَخَطِكَ', 'Allahumma la takhdhulni fihi lita‘arrudi ma‘siyatik, wa a‘idhni min asbabi sakhatik.', 'O Allah, do not forsake me when tested with sin, and protect me from the causes of Your displeasure.'],
+    ['اللَّهُمَّ أَعِنِّي فِيهِ عَلَى صِيَامِهِ وَقِيَامِهِ وَجَنِّبْنِي فِيهِ مِنْ هَفَوَاتِهِ وَآثَامِهِ', 'Allahumma a‘inni fihi ‘ala siyamihi wa qiyamih, wa jannibni fihi min hafawatihi wa athamih.', 'O Allah, help me to fast and pray sincerely today, and keep me away from slips and sins.'],
+    ['اللَّهُمَّ ارْزُقْنِي فِيهِ رَحْمَةَ الْأَيْتَامِ وَإِطْعَامَ الطَّعَامِ وَإِفْشَاءَ السَّلَامِ', 'Allahummarzuqni fihi rahmatal-aytam, wa it‘amat-ta‘am, wa ifsha’as-salam.', 'O Allah, bless me with mercy toward orphans, feeding the hungry, and spreading peace.'],
+    ['اللَّهُمَّ اجْعَلْ لِي فِيهِ نَصِيبًا مِنْ رَحْمَتِكَ الْوَاسِعَةِ وَاهْدِنِي فِيهِ لِبَرَاهِينِكَ السَّاطِعَةِ', 'Allahummaj‘al li fihi nasiban min rahmatikal-wasi‘ah, wahdini fihi libarahinikas-sati‘ah.', 'O Allah, grant me a share of Your vast mercy, and guide me with Your clear proofs and light.'],
+    ['اللَّهُمَّ اجْعَلْنِي فِيهِ مِنَ الْمُتَوَكِّلِينَ عَلَيْكَ وَمِنَ الْفَائِزِينَ لَدَيْكَ', 'Allahummaj‘alni fihi minal-mutawakkilina ‘alayk, wa minal-fa’izina ladayk.', 'O Allah, make me among those who truly rely on You and among those who succeed with You.'],
+    ['اللَّهُمَّ حَبِّبْ إِلَيَّ فِيهِ الْإِحْسَانَ وَكَرِّهْ إِلَيَّ فِيهِ الْفُسُوقَ وَالْعِصْيَانَ', 'Allahumma habbib ilayya fihil-ihsan, wa karrih ilayya fihil-fusuqa wal-‘isyan.', 'O Allah, make goodness beloved to me today, and make wrongdoing and disobedience hateful to me.'],
+    ['اللَّهُمَّ زَيِّنِّي فِيهِ بِالسِّتْرِ وَالْعَفَافِ وَاسْتُرْنِي فِيهِ بِلِبَاسِ الْقُنُوعِ وَالْكَفَافِ', 'Allahumma zayyinni fihi bis-sitri wal-‘afaf, wasturni fihi bilibasil-qunu‘i wal-kafaf.', 'O Allah, adorn me with modesty and chastity, and clothe me with contentment and sufficiency.'],
+    ['اللَّهُمَّ طَهِّرْنِي فِيهِ مِنَ الدَّنَسِ وَالْأَقْذَارِ وَصَبِّرْنِي فِيهِ عَلَى كَائِنَاتِ الْأَقْدَارِ', 'Allahumma tahhirni fihi minad-danasi wal-aqdhar, wa sabbirni fihi ‘ala ka’inatil-aqdar.', 'O Allah, purify my heart from all impurity, and grant me patience with whatever You decree.'],
+    ['اللَّهُمَّ لَا تُؤَاخِذْنِي فِيهِ بِالْعَثَرَاتِ وَأَقِلْنِي فِيهِ مِنَ الْخَطَايَا وَالْهَفَوَاتِ', 'Allahumma la tu’akhidhni fihi bil-‘atharat, wa aqilni fihi minal-khataya wal-hafawat.', 'O Allah, do not take me to account for my stumbles, and pardon my mistakes and shortcomings.'],
+    ['اللَّهُمَّ ارْزُقْنِي فِيهِ طَاعَةَ الْخَاشِعِينَ وَاشْرَحْ فِيهِ صَدْرِي بِإِنَابَةِ الْمُخْبِتِينَ', 'Allahummarzuqni fihi ta‘atal-khashi‘in, washrah fihi sadri bi-inabatil-mukhbitin.', 'O Allah, grant me the obedience of the humble, and expand my chest with sincere turning back to You.'],
+    ['اللَّهُمَّ وَفِّقْنِي فِيهِ لِمُوَافَقَةِ الْأَبْرَارِ وَجَنِّبْنِي فِيهِ مُرَافَقَةَ الْأَشْرَارِ', 'Allahumma waffiqni fihi limuwafaqatil-abrar, wa jannibni fihi murafaqatal-ashrar.', 'O Allah, grant me companionship with the righteous, and protect me from the company of evil.'],
+    ['اللَّهُمَّ اهْدِنِي فِيهِ لِصَالِحِ الْأَعْمَالِ وَاقْضِ لِي فِيهِ الْحَوَائِجَ وَالْآمَالَ', 'Allahummahdini fihi lisalihil-a‘mal, waqdi li fihil-hawa’ija wal-amal.', 'O Allah, guide me to righteous deeds, and fulfill my good needs and hopes.'],
+    ['اللَّهُمَّ نَبِّهْنِي فِيهِ لِبَرَكَاتِ أَسْحَارِهِ وَنَوِّرْ فِيهِ قَلْبِي بِضِيَاءِ أَنْوَارِهِ', 'Allahumma nabbihni fihi libarakati asharih, wa nawwir fihi qalbi bidiya’i anwarih.', 'O Allah, awaken me to the blessings of Suhoor, and illuminate my heart with Your light.'],
+    ['اللَّهُمَّ وَفِّرْ فِيهِ حَظِّي مِنْ بَرَكَاتِهِ وَسَهِّلْ سَبِيلِي إِلَى خَيْرَاتِهِ', 'Allahumma waffir fihi hazzi min barakatih, wa sahhil sabili ila khayratih.', 'O Allah, multiply my share of Ramadan’s blessings, and make my path easy toward all its goodness.'],
+    ['اللَّهُمَّ افْتَحْ لِي فِيهِ أَبْوَابَ الْجِنَانِ وَأَغْلِقْ عَنِّي فِيهِ أَبْوَابَ النِّيرَانِ', 'Allahummaftah li fihi abwabal-jinan, wa aghliq ‘anni fihi abwaban-niran.', 'O Allah, open for me the gates of Paradise, and close before me the gates of the Fire.'],
+    ['اللَّهُمَّ اجْعَلْ لِي فِيهِ إِلَى مَرْضَاتِكَ دَلِيلًا وَلَا تَجْعَلْ لِلشَّيْطَانِ فِيهِ عَلَيَّ سَبِيلًا', 'Allahummaj‘al li fihi ila mardatika dalila, wa la taj‘al lish-shaytani fihi ‘alayya sabila.', 'O Allah, grant me a guide to Your pleasure, and leave no path for Shaytan over me.'],
+    ['اللَّهُمَّ افْتَحْ لِي فِيهِ أَبْوَابَ فَضْلِكَ وَأَنْزِلْ عَلَيَّ فِيهِ بَرَكَاتِكَ', 'Allahummaftah li fihi abwaba fadlik, wa anzil ‘alayya fihi barakatik.', 'O Allah, open for me the gates of Your bounty, and send down Your blessings upon me.'],
+    ['اللَّهُمَّ اغْسِلْنِي فِيهِ مِنَ الذُّنُوبِ وَطَهِّرْنِي فِيهِ مِنَ الْعُيُوبِ', 'Allahummaghsilni fihi minadh-dhunub, wa tahhirni fihi minal-‘uyub.', 'O Allah, wash me clean of my sins, and purify me from my faults and flaws.'],
+    ['اللَّهُمَّ إِنِّي أَسْأَلُكَ فِيهِ مَا يُرْضِيكَ وَأَعُوذُ بِكَ مِمَّا يُؤْذِيكَ', 'Allahumma inni as’aluka fihi ma yurdika, wa a‘udhu bika mimma yu’dhik.', 'O Allah, I ask You for all that pleases You, and I seek refuge in You from all that displeases You.'],
+    ['اللَّهُمَّ اجْعَلْنِي فِيهِ مُحِبًّا لِأَوْلِيَائِكَ وَمُعَادِيًا لِأَعْدَائِكَ مُسْتَنًّا بِسُنَّةِ خَاتَمِ أَنْبِيَائِكَ', 'Allahummaj‘alni fihi muhibban li-awliya’ik, mustannan bisunnati khatami anbiya’ik.', 'O Allah, make me love the righteous and follow the Sunnah of Your final Prophet ﷺ.'],
+    ['اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي وَتَقَبَّلْ مِنِّي صِيَامِي وَقِيَامِي', 'Allahumma innaka ‘Afuwwun tuhibbul-‘afwa fa‘fu ‘anni, wa taqabbal minni siyami wa qiyami.', 'O Allah, You are Pardoning and love to pardon, so pardon me and accept my fasting and prayers.'],
+    ['اللَّهُمَّ ارْزُقْنِي فِيهِ فَضْلَ لَيْلَةِ الْقَدْرِ وَصَيِّرْ أُمُورِي فِيهِ مِنَ الْعُسْرِ إِلَى الْيُسْرِ', 'Allahummarzuqni fihi fadla Laylatil-Qadr, wa sayyir umuri fihi minal-‘usri ilal-yusr.', 'O Allah, grant me the blessing of Laylatul Qadr, and turn all my affairs from hardship to ease.'],
+    ['اللَّهُمَّ وَفِّرْ حَظِّي فِيهِ مِنَ النَّوَافِلِ وَأَكْرِمْنِي فِيهِ بِإِحْضَارِ الْمَسَائِلِ', 'Allahumma waffir hazzi fihi minan-nawafil, wa akrimni fihi bi-ihdaril-masa’il.', 'O Allah, increase my share in voluntary worship, and honour me by answering my sincere prayers.'],
+    ['اللَّهُمَّ غَشِّنِي فِيهِ بِالرَّحْمَةِ وَارْزُقْنِي فِيهِ التَّوْفِيقَ وَالْعِصْمَةَ', 'Allahumma ghashshini fihi bir-rahmah, warzuqni fihit-tawfiqa wal-‘ismah.', 'O Allah, envelop me in Your mercy, and bless me with success and protection from sin.'],
+    ['اللَّهُمَّ تَقَبَّلْ مِنَّا رَمَضَانَ وَاخْتِمْ لَنَا بِالصَّالِحَاتِ وَأَعِدْهُ عَلَيْنَا بِالْخَيْرِ وَالْبَرَكَاتِ', 'Allahumma taqabbal minna Ramadan, wakhtim lana bis-salihat, wa a‘idhu ‘alayna bil-khayri wal-barakat.', 'O Allah, accept Ramadan from us, seal our month with good deeds, and return it to us with goodness and blessings.']
+  ];
+
+  const RAMADAN_PHASES = [
+    { key: 'all', label: 'All 30 Days' },
+    { key: '1-10', label: 'Days 1–10' },
+    { key: '11-20', label: 'Days 11–20' },
+    { key: '21-30', label: 'Days 21–30 (Last 10)' }
+  ];
+  const ramadanPhaseRow = document.getElementById('ramadanPhaseRow');
+  const ramadanDaysList = document.getElementById('ramadanDaysList');
+  const ramadanSearchInput = document.getElementById('ramadanSearchInput');
+  const ramadanCountChip = document.getElementById('ramadanCountChip');
+  let activeRamadanPhase = 'all';
+
+  function renderRamadanPhases(){
+    ramadanPhaseRow.innerHTML = '';
+    RAMADAN_PHASES.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (p.key === activeRamadanPhase ? ' active' : '');
+      btn.textContent = p.label;
+      btn.addEventListener('click', () => {
+        activeRamadanPhase = p.key;
+        renderRamadanPhases();
+        renderRamadanDays(ramadanSearchInput.value);
+      });
+      ramadanPhaseRow.appendChild(btn);
+    });
+  }
+
+  function getPhaseLabel(day){
+    if(day <= 10) return 'First 10 Days • Mercy';
+    if(day <= 20) return 'Middle 10 Days • Forgiveness';
+    return 'Last 10 Nights • Laylatul Qadr';
+  }
+
+  function renderVerifiedFastingRewards(){
+    const grid = document.getElementById('verifiedRewardsGrid');
+    if(!grid) return;
+    const frag = document.createDocumentFragment();
+    VERIFIED_FASTING_REWARDS.forEach((item) => {
+      const card = document.createElement('article');
+      card.className = 'vr-card';
+      card.innerHTML =
+        `<div>${item.reward}</div>` +
+        `<span class="ramadan-reward-src">Source: ${item.source}</span>`;
+      frag.appendChild(card);
+    });
+    grid.innerHTML = '';
+    grid.appendChild(frag);
+  }
+
+  function renderRamadanDays(filter){
+    const q = (filter || '').trim().toLowerCase();
+    const days = [];
+    for(let i = 0; i < 30; i++){
+      const day = i + 1;
+      const [ar, tr, en] = RAMADAN_DAILY_DUAHS[i];
+      if(activeRamadanPhase === '1-10' && day > 10) continue;
+      if(activeRamadanPhase === '11-20' && (day < 11 || day > 20)) continue;
+      if(activeRamadanPhase === '21-30' && day < 21) continue;
+      if(q){
+        const hay = `day ${day} ${ar} ${tr} ${en}`.toLowerCase();
+        if(!hay.includes(q)) continue;
+      }
+      days.push({ day, ar, tr, en });
+    }
+    ramadanCountChip.textContent = days.length === 1 ? '1 Day' : `${days.length} Days`;
+    if(days.length === 0){
+      ramadanDaysList.innerHTML = '<div class="empty-state">No matching Ramadan days found.</div>';
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    days.forEach((d) => {
+      const card = document.createElement('article');
+      card.className = `duah-card dpal-${(d.day - 1) % 6}`;
+      card.innerHTML =
+        `<div class="duah-header">` +
+          `<div class="duah-reason-wrap">` +
+            `<span class="duah-cat-badge">${getPhaseLabel(d.day)}</span>` +
+            `<h2 class="duah-reason">Day ${d.day} of Ramadan</h2>` +
+          `</div>` +
+          `<button class="duah-copy-btn" type="button">Copy</button>` +
+        `</div>` +
+        `<div class="duah-arabic-box"><div class="duah-arabic" dir="rtl">${d.ar}</div></div>` +
+        `<div class="duah-translit">${d.tr}</div>` +
+        `<div class="duah-translation">${d.en}</div>`;
+      const copyBtn = card.querySelector('.duah-copy-btn');
+      copyBtn.addEventListener('click', () => {
+        const text = `Day ${d.day} of Ramadan\n\n${d.ar}\n${d.tr}\n${d.en}`;
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(() => {
+            copyBtn.textContent = 'Copied!';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1600);
+          }).catch(() => {});
+        }
+      });
+      frag.appendChild(card);
+    });
+    ramadanDaysList.innerHTML = '';
+    ramadanDaysList.appendChild(frag);
+  }
+
+  renderVerifiedFastingRewards();
+  renderRamadanPhases();
+  renderRamadanDays('');
+  ramadanSearchInput.addEventListener('input', (e) => renderRamadanDays(e.target.value));
+})();
+</script>
+</body>
+</html>
