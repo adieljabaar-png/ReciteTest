@@ -3823,6 +3823,49 @@ body.viewer-hide-fullscreen #qvFullscreen{
   #screenDashboard .dash-top-tabs .streak-label{font-size:.7rem}
   #screenDashboard .dash-top-tabs .streak-best{font-size:.7rem}
 }
+
+/* Home Dashboard tile: shift icon left and display bulleted items in 2 columns */
+#tileDashboard{
+  grid-template-columns:62px minmax(0,1fr)!important;
+  column-gap:14px!important;
+  padding:14px 12px!important;
+}
+#tileDashboard .tile-icon{
+  justify-self:center!important;
+  margin-left:0!important;
+}
+#tileDashboard .tile-list{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  column-gap:12px!important;
+  row-gap:0!important;
+  align-items:start!important;
+  width:100%!important;
+  margin-top:2px!important;
+}
+#tileDashboard .tile-list-col{
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+#tileDashboard .tile-list-item{
+  white-space:normal!important;
+  line-height:1.35!important;
+}
+@media (max-width:380px){
+  #tileDashboard{
+    grid-template-columns:50px minmax(0,1fr)!important;
+    column-gap:10px!important;
+    padding:12px 10px!important;
+  }
+  #tileDashboard .tile-list{
+    column-gap:8px!important;
+  }
+  #tileDashboard .tile-list-item{
+    font-size:.7rem!important;
+  }
+}
 </style>
 </head>
 <body class="page-dark tajweed-full rc-reference">
@@ -3905,15 +3948,19 @@ body.viewer-hide-fullscreen #qvFullscreen{
       <span class="tile-icon"><img decoding="async" class="" src="assets/img-7-fc52d277.png" alt="Gold rising bars" draggable="false"></span>
       <span class="tile-title">Dashboard</span>
       <span class="tile-list" aria-label="Tabs inside Dashboard">
-        <span class="tile-list-item">Day Streak</span>
-        <span class="tile-list-item">Read Arabic</span>
-        <span class="tile-list-item">Salaah</span>
-        <span class="tile-list-item">Hifz Test</span>
-        <span class="tile-list-item">Tajweed Colors</span>
-        <span class="tile-list-item">Tasbih</span>
-        <span class="tile-list-item">Hadith</span>
-        <span class="tile-list-item">Asmaa ul Husnaa</span>
-        <span class="tile-list-item">Ramadan</span>
+        <span class="tile-list-col">
+          <span class="tile-list-item">Day Streak</span>
+          <span class="tile-list-item">Read Arabic</span>
+          <span class="tile-list-item">Salaah</span>
+          <span class="tile-list-item">Hifz Test</span>
+          <span class="tile-list-item">Tajweed Colors</span>
+        </span>
+        <span class="tile-list-col">
+          <span class="tile-list-item">Tasbih</span>
+          <span class="tile-list-item">Hadith</span>
+          <span class="tile-list-item">Asmaa ul Husnaa</span>
+          <span class="tile-list-item">Ramadan</span>
+        </span>
       </span>
     </button>
   </div>
