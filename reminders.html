@@ -880,6 +880,226 @@ body.light-mode mark.hl{
   font-weight:700;
 }
 
+.reminder-home-tab.tasbih-tab{--tile-accent:#f59e0b;--tile-bg:rgba(245,158,11,.14);--tile-border:rgba(245,158,11,.38)}
+
+/* Tasbih Counter Screen */
+.tasbih-counter-card{
+  text-align:center;
+  border-radius:20px;
+  padding:16px 16px 14px;
+  background:linear-gradient(145deg,#0c2543 0%,#151c2b 70%,#0a1930 100%);
+  border:1px solid rgba(201,162,39,.38);
+  box-shadow:var(--shadow);
+  margin-bottom:12px;
+}
+body.light-mode .tasbih-counter-card{
+  background:linear-gradient(145deg,#ffffff 0%,#f0f4fc 100%);
+  border-color:rgba(166,124,0,.32);
+}
+.tasbih-dhikr-ar{
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:clamp(1.45rem,4.5vw,1.95rem);
+  font-weight:700;
+  color:var(--gold-hi);
+  line-height:1.45;
+}
+body.light-mode .tasbih-dhikr-ar{color:#8f6900}
+.tasbih-dhikr-en{
+  font-size:.82rem;
+  font-weight:700;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.tasbih-count-num{
+  font-size:clamp(2.9rem,10vw,4.1rem);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-.03em;
+  color:var(--text);
+  font-variant-numeric:tabular-nums;
+}
+.tasbih-target-meta{
+  font-size:.8rem;
+  font-weight:700;
+  color:var(--gold-light);
+  margin-top:4px;
+}
+.tasbih-progress-track{
+  height:6px;
+  border-radius:999px;
+  background:rgba(255,255,255,.10);
+  overflow:hidden;
+  margin:10px auto 0;
+  max-width:260px;
+}
+body.light-mode .tasbih-progress-track{background:rgba(26,34,51,.10)}
+.tasbih-progress-fill{
+  height:100%;
+  width:0%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#c9a227,#2fd07a);
+  transition:width .2s ease;
+}
+
+.tasbih-controls-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+.tasbih-pill-btn{
+  padding:7px 12px;
+  border-radius:999px;
+  border:1px solid var(--card-border);
+  background:var(--panel);
+  color:var(--text);
+  font-size:.76rem;
+  font-weight:700;
+  cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.tasbih-pill-btn:hover{border-color:var(--gold)}
+.tasbih-pill-btn.active{
+  border-color:var(--gold);
+  background:rgba(201,162,39,.18);
+  color:var(--gold-hi);
+}
+body.light-mode .tasbih-pill-btn.active{color:#6b4e00}
+
+/* Half-sized Interactive Tasbih Bow Stage */
+.tasbih-stage{
+  position:relative;
+  width:100%;
+  height:44vh;
+  min-height:270px;
+  max-height:360px;
+  border-radius:22px;
+  overflow:hidden;
+  background:
+    radial-gradient(280px 220px at 78% 18%, rgba(231,181,72,.14), transparent 70%),
+    radial-gradient(280px 220px at 22% 88%, rgba(47,208,122,.10), transparent 70%),
+    linear-gradient(155deg,#081a33 0%,#111e33 55%,#0b1526 100%);
+  border:1px solid rgba(201,162,39,.34);
+  box-shadow:inset 0 2px 24px rgba(0,0,0,.45), var(--shadow);
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+  cursor:grab;
+}
+body.light-mode .tasbih-stage{
+  background:
+    radial-gradient(280px 220px at 78% 18%, rgba(166,124,0,.10), transparent 70%),
+    radial-gradient(280px 220px at 22% 88%, rgba(31,154,90,.09), transparent 70%),
+    linear-gradient(155deg,#f8faff 0%,#e9effa 100%);
+  box-shadow:inset 0 2px 14px rgba(26,34,51,.08), var(--shadow);
+}
+.tasbih-stage:active{cursor:grabbing}
+.tasbih-hint{
+  position:absolute;
+  top:12px;
+  left:14px;
+  font-size:.72rem;
+  font-weight:700;
+  color:var(--muted);
+  background:rgba(0,0,0,.22);
+  padding:5px 10px;
+  border-radius:999px;
+  pointer-events:none;
+}
+body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
+.tasbih-zone-label{
+  position:absolute;
+  font-size:.66rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:rgba(231,181,72,.68);
+  pointer-events:none;
+}
+.tasbih-zone-label.top{top:12px;right:14px}
+.tasbih-zone-label.bot{bottom:12px;left:14px}
+
+.tasbih-svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.tasbih-pearls-layer{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.t-pearl{
+  position:absolute;
+  width:52px;
+  height:52px;
+  margin-left:-26px;
+  margin-top:-26px;
+  border-radius:50%;
+  box-shadow:
+    inset -7px -8px 14px rgba(0,0,0,.32),
+    inset 6px 6px 12px rgba(255,255,255,.45),
+    0 8px 18px rgba(0,0,0,.42);
+  will-change:transform,left,top;
+  transition:left .28s cubic-bezier(.22,.8,.28,1), top .28s cubic-bezier(.22,.8,.28,1), opacity .22s ease, transform .2s ease;
+}
+.t-pearl.no-anim{transition:none}
+.t-pearl::after{
+  content:'';
+  position:absolute;
+  top:9px;
+  left:12px;
+  width:14px;
+  height:9px;
+  border-radius:50%;
+  background:rgba(255,255,255,.68);
+  transform:rotate(-26deg);
+  filter:blur(.6px);
+}
+.t-pearl.is-active{
+  box-shadow:
+    inset -7px -8px 14px rgba(0,0,0,.28),
+    inset 6px 6px 12px rgba(255,255,255,.55),
+    0 0 0 3px rgba(231,181,72,.55),
+    0 12px 24px rgba(0,0,0,.5);
+}
+
+/* Pearl Themes */
+.theme-pearl-ivory{background:radial-gradient(circle at 32% 28%,#fffdf5 0%,#f0e4c8 45%,#bfa574 88%,#7d6641 100%)}
+.theme-pearl-emerald{background:radial-gradient(circle at 32% 28%,#a7f3d0 0%,#10b981 42%,#047857 86%,#064e3b 100%)}
+.theme-pearl-gold{background:radial-gradient(circle at 32% 28%,#fef08a 0%,#eab308 42%,#b45309 86%,#78350f 100%)}
+.theme-pearl-sapphire{background:radial-gradient(circle at 32% 28%,#bae6fd 0%,#3b82f6 42%,#1d4ed8 86%,#1e3a8a 100%)}
+.theme-pearl-rose{background:radial-gradient(circle at 32% 28%,#fecdd3 0%,#f43f5e 42%,#be123c 86%,#881337 100%)}
+.theme-pearl-amethyst{background:radial-gradient(circle at 32% 28%,#e9d5ff 0%,#a855f7 42%,#6b21a8 86%,#3b0764 100%)}
+.theme-pearl-teal{background:radial-gradient(circle at 32% 28%,#99f6e4 0%,#14b8a6 42%,#0f766e 86%,#134e4a 100%)}
+.theme-pearl-obsidian{background:radial-gradient(circle at 32% 28%,#94a3b8 0%,#334155 42%,#0f172a 86%,#020617 100%)}
+.theme-pearl-amber{background:radial-gradient(circle at 32% 28%,#fed7aa 0%,#f97316 42%,#c2410c 86%,#7c2d12 100%)}
+.theme-pearl-coral{background:radial-gradient(circle at 32% 28%,#fbcfe8 0%,#ec4899 42%,#be185d 86%,#831843 100%)}
+
+.pearl-picker-wrap{
+  margin-top:12px;
+  text-align:center;
+}
+.pearl-picker-label{
+  display:block;
+  font-size:.74rem;
+  font-weight:800;
+  text-transform:uppercase;
+  letter-spacing:.07em;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.swatch-row{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;max-width:340px;margin:0 auto}
+.pearl-swatch{
+  width:24px;height:24px;border-radius:50%;border:2px solid transparent;cursor:pointer;
+  transition:transform .14s ease, border-color .14s ease;
+}
+.pearl-swatch.active{border-color:#fff;transform:scale(1.16);box-shadow:0 0 0 2px var(--gold)}
+
 /* Sticky Audio Player Bar */
 .player-shell{
   position:sticky;
@@ -1281,6 +1501,16 @@ body.light-mode mark.hl{
       </div>
       <div class="tab-arrow" aria-hidden="true">›</div>
     </button>
+
+    <button class="reminder-home-tab tasbih-tab" id="tabTasbih" type="button" style="grid-column:1 / -1">
+      <div class="tab-badge-icon" aria-hidden="true">📿</div>
+      <div class="tab-content">
+        <div class="tab-arabic-sub" dir="rtl">تَسْبِيحُ الذِّكْرِ</div>
+        <div class="tab-title">Tasbih</div>
+        <div class="tab-desc">Interactive pearl bead counter • swipe each pearl to count</div>
+      </div>
+      <div class="tab-arrow" aria-hidden="true">›</div>
+    </button>
   </section>
 
 
@@ -1523,6 +1753,65 @@ body.light-mode mark.hl{
   <p class="source-note">Authentic fasting rewards cite Sahih al-Bukhari, Sahih Muslim, Jami‘ at-Tirmidhi, Sunan Abi Dawud, and Sunan Ibn Majah. Daily Arabic supplications are heartfelt recommended duah’s for personal reflection.</p>
 </main>
 
+<!-- TASBIH COUNTER SCREEN -->
+<main class="app" id="screenTasbih" hidden>
+  <header class="top-bar">
+    <div class="header-spacer" aria-hidden="true"></div>
+    <div class="header-title-wrap">
+      <h1>Tasbih</h1>
+      
+    </div>
+    <button class="icon-btn" id="themeToggleTasbih" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <section class="tasbih-counter-card" aria-label="Tasbih count">
+    <div class="tasbih-dhikr-ar" id="tasbihDhikrAr" dir="rtl">سُبْحَانَ اللَّهِ</div>
+    <div class="tasbih-dhikr-en" id="tasbihDhikrEn">SubhanAllah — Glory be to Allah</div>
+    <div class="tasbih-count-num" id="tasbihCountNum" aria-live="polite">0</div>
+    <div class="tasbih-target-meta" id="tasbihTargetMeta">0 / 33</div>
+    <div class="tasbih-progress-track"><div class="tasbih-progress-fill" id="tasbihProgressFill"></div></div>
+  </section>
+
+  <div class="chip-row" id="tasbihDhikrRow" role="tablist" aria-label="Dhikr presets"></div>
+
+  <section class="tasbih-stage" id="tasbihStage" aria-label="Interactive Tasbih half-bow pearl counter">
+    <span class="tasbih-hint">↙ Swipe a pearl left to count</span>
+
+    <svg class="tasbih-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <!-- Subtle curved half-bow Tasbih cord -->
+      <path d="M 105 -8 Q 62 34, 8 106" fill="none" stroke="rgba(231,181,72,0.55)" stroke-width="1.35" stroke-linecap="round"/>
+      <path d="M 105 -8 Q 62 34, 8 106" fill="none" stroke="rgba(255,224,138,0.22)" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <div class="tasbih-pearls-layer" id="tasbihPearlsLayer"></div>
+  </section>
+
+  <div class="tasbih-controls-row" style="margin-top:12px">
+    <button class="tasbih-pill-btn active" type="button" data-t-target="33">33</button>
+    <button class="tasbih-pill-btn" type="button" data-t-target="34">34</button>
+    <button class="tasbih-pill-btn" type="button" data-t-target="99">99</button>
+    <button class="tasbih-pill-btn" type="button" data-t-target="100">100</button>
+    <button class="tasbih-pill-btn" type="button" data-t-target="0">∞ Free</button>
+    <button class="tasbih-pill-btn" id="tasbihSoundBtn" type="button">🔊 Click</button>
+    <button class="tasbih-pill-btn" id="tasbihResetBtn" type="button">↺ Reset</button>
+  </div>
+
+  <div class="pearl-picker-wrap">
+    
+    <div class="swatch-row" aria-label="Pearl colour options">
+      <button class="pearl-swatch theme-pearl-ivory active" type="button" data-pcolor="theme-pearl-ivory" title="Ivory" aria-label="Ivory pearls"></button>
+      <button class="pearl-swatch theme-pearl-emerald" type="button" data-pcolor="theme-pearl-emerald" title="Emerald" aria-label="Emerald pearls"></button>
+      <button class="pearl-swatch theme-pearl-gold" type="button" data-pcolor="theme-pearl-gold" title="Gold" aria-label="Gold pearls"></button>
+      <button class="pearl-swatch theme-pearl-sapphire" type="button" data-pcolor="theme-pearl-sapphire" title="Sapphire" aria-label="Sapphire pearls"></button>
+      <button class="pearl-swatch theme-pearl-rose" type="button" data-pcolor="theme-pearl-rose" title="Rose" aria-label="Rose pearls"></button>
+      <button class="pearl-swatch theme-pearl-amethyst" type="button" data-pcolor="theme-pearl-amethyst" title="Amethyst" aria-label="Amethyst pearls"></button>
+      <button class="pearl-swatch theme-pearl-teal" type="button" data-pcolor="theme-pearl-teal" title="Teal" aria-label="Teal pearls"></button>
+      <button class="pearl-swatch theme-pearl-obsidian" type="button" data-pcolor="theme-pearl-obsidian" title="Obsidian" aria-label="Obsidian pearls"></button>
+      <button class="pearl-swatch theme-pearl-amber" type="button" data-pcolor="theme-pearl-amber" title="Amber" aria-label="Amber pearls"></button>
+      <button class="pearl-swatch theme-pearl-coral" type="button" data-pcolor="theme-pearl-coral" title="Coral" aria-label="Coral pearls"></button>
+    </div>
+  </div>
+</main>
+
 <!-- DETAIL MODAL -->
 <div class="modal-backdrop" id="nameModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card pal-0" id="modalCard">
@@ -1662,6 +1951,8 @@ body.light-mode mark.hl{
     if(tHadith) tHadith.textContent = icon;
     const tRamadan = document.getElementById('themeToggleRamadan');
     if(tRamadan) tRamadan.textContent = icon;
+    const tTasbih = document.getElementById('themeToggleTasbih');
+    if(tTasbih) tTasbih.textContent = icon;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if(metaTheme) metaTheme.setAttribute('content', isLight ? '#f4f7fc' : '#0b1f3a');
   }
@@ -1686,6 +1977,7 @@ body.light-mode mark.hl{
   document.getElementById('themeToggleDuahs').addEventListener('click', toggleTheme);
   document.getElementById('themeToggleHadith').addEventListener('click', toggleTheme);
   document.getElementById('themeToggleRamadan').addEventListener('click', toggleTheme);
+  document.getElementById('themeToggleTasbih').addEventListener('click', toggleTheme);
 
   // Screen navigation
   const screenHome = document.getElementById('screenRemindersHome');
@@ -1693,6 +1985,7 @@ body.light-mode mark.hl{
   const screenDuahs = document.getElementById('screenDailyDuahs');
   const screenHadith = document.getElementById('screenHadith');
   const screenRamadan = document.getElementById('screenRamadan');
+  const screenTasbih = document.getElementById('screenTasbih');
 
   function hideAllScreens(){
     screenHome.hidden = true;
@@ -1700,6 +1993,7 @@ body.light-mode mark.hl{
     screenDuahs.hidden = true;
     screenHadith.hidden = true;
     screenRamadan.hidden = true;
+    screenTasbih.hidden = true;
   }
   function showHome(){ hideAllScreens(); screenHome.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showAsmaa(){ hideAllScreens(); screenAsmaa.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
@@ -1711,11 +2005,13 @@ body.light-mode mark.hl{
     window.scrollTo({top: 0, behavior: 'smooth'});
   }
   function showRamadan(){ hideAllScreens(); screenRamadan.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  function showTasbih(){ hideAllScreens(); screenTasbih.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
 
   document.getElementById('tabAsmaaUlHusnaa').addEventListener('click', showAsmaa);
   document.getElementById('tabDailyDuahs').addEventListener('click', showDuahs);
   document.getElementById('tabHadith').addEventListener('click', showHadith);
   document.getElementById('tabRamadan').addEventListener('click', showRamadan);
+  document.getElementById('tabTasbih').addEventListener('click', showTasbih);
   const _bHome = document.getElementById('backToHomeBtn'); if(_bHome) _bHome.addEventListener('click', showHome);
   const _bDuah = document.getElementById('backToHomeFromDuahsBtn'); if(_bDuah) _bDuah.addEventListener('click', showHome);
   const _bHadith = document.getElementById('backToHomeFromHadithBtn'); if(_bHadith) _bHadith.addEventListener('click', showHome);
@@ -1725,6 +2021,7 @@ body.light-mode mark.hl{
   if(window.location.hash === '#duahs') showDuahs();
   if(window.location.hash === '#hadith') showHadith();
   if(window.location.hash === '#ramadan') showRamadan();
+  if(window.location.hash === '#tasbih') showTasbih();
 
   // Render 99 Names colourful rectangle grid
   const namesGrid = document.getElementById('namesGrid');
@@ -3290,7 +3587,7 @@ Source: ${d.source}`;
 
   function shouldIgnoreSwipeTarget(el){
     if(!el || !el.closest) return false;
-    return !!el.closest('input, textarea, select, .chip-row, .seek-slider');
+    return !!el.closest('input, textarea, select, .chip-row, .seek-slider, #tasbihStage');
   }
 
   function handleSwipeBack(){
@@ -3306,12 +3603,18 @@ Source: ${d.source}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    // 3. If on any sub-screen, return to reminders.html Home Screen
-    if(!screenAsmaa.hidden || !screenDuahs.hidden || !screenHadith.hidden || !screenRamadan.hidden){
+    // 3. On Tasbih, Hadith, Asmaa ul Husnaa, or Ramadan, return directly to Dashboard screen of index.html
+    if(!screenAsmaa.hidden || !screenHadith.hidden || !screenRamadan.hidden || !screenTasbih.hidden){
+      const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
+      window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
+      return;
+    }
+    // 4. On Daily Duah's sub-screen, return to reminders.html Home Screen
+    if(!screenDuahs.hidden){
       showHome();
       return;
     }
-    // 4. On reminders.html Home Screen, return to Dashboard screen of index.html
+    // 5. On reminders.html Home Screen, return to Dashboard screen of index.html
     const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
     window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
   }
@@ -3342,6 +3645,233 @@ Source: ${d.source}`;
       handleSwipeBack();
     }
   }, { passive: true });
+  // --- Interactive Half-Bow Pearl Tasbih Counter ---
+  const TASBIH_DHIKR = [
+    { ar: 'سُبْحَانَ اللَّهِ', en: 'SubhanAllah — Glory be to Allah' },
+    { ar: 'الْحَمْدُ لِلَّهِ', en: 'Alhamdulillah — All praise is for Allah' },
+    { ar: 'اللَّهُ أَكْبَرُ', en: 'Allahu Akbar — Allah is the Greatest' },
+    { ar: 'أَسْتَغْفِرُ اللَّهَ', en: 'Astaghfirullah — I seek forgiveness from Allah' },
+    { ar: 'لَا إِلَٰهَ إِلَّا اللَّهُ', en: 'La ilaha illallah — None worthy of worship but Allah' },
+    { ar: 'صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ', en: 'Salawat upon the Prophet ﷺ' }
+  ];
+
+  // Half-bow curve coordinates (% of #tasbihStage) matching SVG path: M 105 -8 Q 62 34, 8 106
+  // 2 pearls waiting at the TOP part of the bow (indices 0, 1),
+  // 3 pearls resting at the BOTTOM-LEFT part of the bow (indices 2, 3, 4).
+  const BOW_SLOTS = [
+    { x: 86, y: 12 }, // Slot 0: Top-most pearl (waiting)
+    { x: 70, y: 27 }, // Slot 1: Active top pearl (swipe this left/down-left!)
+    { x: 38, y: 64 }, // Slot 2: Upper bottom-left pearl
+    { x: 25, y: 80 }, // Slot 3: Middle bottom-left pearl
+    { x: 13, y: 94 }  // Slot 4: Lowest bottom-left pearl
+  ];
+
+  const tasbihStage = document.getElementById('tasbihStage');
+  const tasbihPearlsLayer = document.getElementById('tasbihPearlsLayer');
+  const tasbihCountNum = document.getElementById('tasbihCountNum');
+  const tasbihTargetMeta = document.getElementById('tasbihTargetMeta');
+  const tasbihProgressFill = document.getElementById('tasbihProgressFill');
+  const tasbihDhikrAr = document.getElementById('tasbihDhikrAr');
+  const tasbihDhikrEn = document.getElementById('tasbihDhikrEn');
+  const tasbihDhikrRow = document.getElementById('tasbihDhikrRow');
+  const tasbihSoundBtn = document.getElementById('tasbihSoundBtn');
+  const tasbihResetBtn = document.getElementById('tasbihResetBtn');
+  const targetButtons = Array.from(document.querySelectorAll('[data-t-target]'));
+  const swatchButtons = Array.from(document.querySelectorAll('[data-pcolor]'));
+
+  let tasbihCount = 0; // Always starts from 0
+  let tasbihTarget = 33;
+  let tasbihDhikrIdx = 0;
+  let tasbihSoundOn = true;
+  let pearlColorClass = 'theme-pearl-ivory';
+  let tAudioCtx = null;
+
+  // Build 5 visible pearl elements (2 top + 3 bottom)
+  const pearlEls = [];
+  for(let i = 0; i < 5; i++){
+    const p = document.createElement('div');
+    p.className = `t-pearl ${pearlColorClass}` + (i === 1 ? ' is-active' : '');
+    p.style.left = BOW_SLOTS[i].x + '%';
+    p.style.top = BOW_SLOTS[i].y + '%';
+    tasbihPearlsLayer.appendChild(p);
+    pearlEls.push(p);
+  }
+
+  function applyPearlColor(cls){
+    pearlColorClass = cls;
+    pearlEls.forEach((p, i) => {
+      p.className = `t-pearl ${cls}` + (i === 1 ? ' is-active' : '');
+    });
+    swatchButtons.forEach((b) => b.classList.toggle('active', b.getAttribute('data-pcolor') === cls));
+  }
+  swatchButtons.forEach((b) => {
+    b.addEventListener('click', () => applyPearlColor(b.getAttribute('data-pcolor')));
+  });
+
+  function playBeadClick(){
+    if(navigator.vibrate) try{ navigator.vibrate(14); }catch(e){}
+    if(!tasbihSoundOn) return;
+    try{
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return;
+      if(!tAudioCtx) tAudioCtx = new AC();
+      if(tAudioCtx.state === 'suspended') tAudioCtx.resume();
+      const osc = tAudioCtx.createOscillator();
+      const gain = tAudioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(680, tAudioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, tAudioCtx.currentTime + 0.045);
+      gain.gain.setValueAtTime(0.16, tAudioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, tAudioCtx.currentTime + 0.055);
+      osc.connect(gain);
+      gain.connect(tAudioCtx.destination);
+      osc.start();
+      osc.stop(tAudioCtx.currentTime + 0.06);
+    }catch(e){}
+  }
+
+  function updateTasbihDisplay(){
+    tasbihCountNum.textContent = String(tasbihCount);
+    if(tasbihTarget > 0){
+      const cyclePos = tasbihCount === 0 ? 0 : ((tasbihCount - 1) % tasbihTarget) + 1;
+      const rounds = Math.floor(tasbihCount / tasbihTarget);
+      tasbihTargetMeta.textContent = rounds > 0 && tasbihCount % tasbihTarget === 0
+        ? `✓ ${tasbihTarget} / ${tasbihTarget} Complete (Set ${rounds})`
+        : `${tasbihCount} / ${tasbihTarget}` + (rounds > 0 ? ` • Set ${rounds + 1}` : '');
+      tasbihProgressFill.style.width = `${Math.min(100, (cyclePos / tasbihTarget) * 100)}%`;
+    } else {
+      tasbihTargetMeta.textContent = 'Free count';
+      tasbihProgressFill.style.width = '100%';
+    }
+  }
+
+  function renderTasbihDhikrRow(){
+    tasbihDhikrRow.innerHTML = '';
+    TASBIH_DHIKR.forEach((d, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cat-chip' + (idx === tasbihDhikrIdx ? ' active' : '');
+      btn.textContent = d.en.split(' — ')[0];
+      btn.addEventListener('click', () => {
+        tasbihDhikrIdx = idx;
+        tasbihDhikrAr.textContent = d.ar;
+        tasbihDhikrEn.textContent = d.en;
+        renderTasbihDhikrRow();
+      });
+      tasbihDhikrRow.appendChild(btn);
+    });
+  }
+
+  let isBeadAnimating = false;
+  function advanceOnePearl(){
+    if(isBeadAnimating) return;
+    isBeadAnimating = true;
+    tasbihCount += 1;
+    updateTasbihDisplay();
+    playBeadClick();
+
+    // Animate:
+    // Slot 4 slides off bottom-left
+    // Slot 3 -> Slot 4, Slot 2 -> Slot 3, Slot 1 (active) -> Slot 2, Slot 0 -> Slot 1
+    // A fresh pearl drops smoothly in from top-right into Slot 0
+    pearlEls[4].style.left = '2%';
+    pearlEls[4].style.top = '108%';
+    pearlEls[4].style.opacity = '0';
+
+    for(let i = 3; i >= 0; i--){
+      pearlEls[i].style.left = BOW_SLOTS[i + 1].x + '%';
+      pearlEls[i].style.top = BOW_SLOTS[i + 1].y + '%';
+      pearlEls[i].classList.toggle('is-active', false);
+    }
+
+    setTimeout(() => {
+      // Recycle bottom pearl to top-right offscreen, then glide into Slot 0
+      const recycled = pearlEls.pop();
+      recycled.classList.add('no-anim');
+      recycled.style.left = '99%';
+      recycled.style.top = '-2%';
+      recycled.style.opacity = '0';
+      void recycled.offsetWidth;
+      recycled.classList.remove('no-anim');
+      recycled.style.left = BOW_SLOTS[0].x + '%';
+      recycled.style.top = BOW_SLOTS[0].y + '%';
+      recycled.style.opacity = '1';
+      pearlEls.unshift(recycled);
+
+      pearlEls.forEach((p, i) => p.classList.toggle('is-active', i === 1));
+      isBeadAnimating = false;
+    }, 240);
+  }
+
+  // Interactive swipe/drag on the Tasbih bow stage
+  let tDragActive = false;
+  let tStartX = 0;
+  let tStartY = 0;
+  let tLastDx = 0;
+  let tLastDy = 0;
+
+  tasbihStage.addEventListener('pointerdown', (e) => {
+    if(isBeadAnimating) return;
+    tDragActive = true;
+    tStartX = e.clientX;
+    tStartY = e.clientY;
+    tLastDx = 0;
+    tLastDy = 0;
+    pearlEls[1].classList.add('no-anim');
+    try{ tasbihStage.setPointerCapture(e.pointerId); }catch(err){}
+  });
+
+  tasbihStage.addEventListener('pointermove', (e) => {
+    if(!tDragActive) return;
+    const dx = e.clientX - tStartX;
+    const dy = e.clientY - tStartY;
+    tLastDx = dx;
+    tLastDy = dy;
+    // Progress along the bow toward bottom-left (leftward negative dx, downward positive dy)
+    const rect = tasbihStage.getBoundingClientRect();
+    const rawP = Math.max(0, Math.min(1, (-dx * 0.8 + dy * 0.5) / Math.max(90, rect.width * 0.34)));
+    const x = BOW_SLOTS[1].x + (BOW_SLOTS[2].x - BOW_SLOTS[1].x) * rawP;
+    const y = BOW_SLOTS[1].y + (BOW_SLOTS[2].y - BOW_SLOTS[1].y) * rawP;
+    pearlEls[1].style.left = x + '%';
+    pearlEls[1].style.top = y + '%';
+  });
+
+  function finishTasbihDrag(e){
+    if(!tDragActive) return;
+    tDragActive = false;
+    pearlEls[1].classList.remove('no-anim');
+    const swipedLeft = tLastDx < -22 || (tLastDx < -10 && tLastDy > 20);
+    if(swipedLeft){
+      advanceOnePearl();
+    } else {
+      // Snap back to Slot 1 resting position
+      pearlEls[1].style.left = BOW_SLOTS[1].x + '%';
+      pearlEls[1].style.top = BOW_SLOTS[1].y + '%';
+    }
+  }
+  tasbihStage.addEventListener('pointerup', finishTasbihDrag);
+  tasbihStage.addEventListener('pointercancel', finishTasbihDrag);
+
+  targetButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      tasbihTarget = Number(btn.getAttribute('data-t-target'));
+      targetButtons.forEach((b) => b.classList.toggle('active', b === btn));
+      updateTasbihDisplay();
+    });
+  });
+
+  tasbihSoundBtn.addEventListener('click', () => {
+    tasbihSoundOn = !tasbihSoundOn;
+    tasbihSoundBtn.textContent = tasbihSoundOn ? '🔊 Click' : '🔇 Muted';
+  });
+
+  tasbihResetBtn.addEventListener('click', () => {
+    tasbihCount = 0;
+    updateTasbihDisplay();
+  });
+
+  renderTasbihDhikrRow();
+  updateTasbihDisplay();
 })();
 </script>
 </body>
