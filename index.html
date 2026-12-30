@@ -2046,6 +2046,11 @@ body.light-mode .feature-tab{background:linear-gradient(180deg,#ffffff,#eef2f8)}
 #tileDailyDuahs{grid-column:1 / -1}
 #tileDailyDuahs .ft-icon{background:rgba(56,189,248,.16);border-color:rgba(56,189,248,.42)}
 #tileDailyDuahs:hover{border-color:rgba(56,189,248,.65)}
+#tileNames .ft-icon{background:rgba(231,181,72,.18);border-color:rgba(231,181,72,.45)}
+#tileNames:hover{border-color:rgba(231,181,72,.7)}
+#tileGreetings .ft-icon{background:rgba(16,185,129,.18);border-color:rgba(16,185,129,.45)}
+#tileGreetings:hover{border-color:rgba(16,185,129,.7)}
+
 @media (max-width:400px){
   .home-feature-tabs{gap:0.5051rem}
   .home-feature-tabs .feature-tab,.dash-top-tabs .streak-bar{padding:0.6313rem;gap:0.5051rem}
@@ -4344,6 +4349,8 @@ body.light-mode .gg-btn-done{color:#15803d}
           <span class="tile-list-item">Tasbih</span>
           <span class="tile-list-item">Hadith</span>
           <span class="tile-list-item">Daily Duah’s</span>
+          <span class="tile-list-item">99 Names</span>
+          <span class="tile-list-item">Greetings</span>
           <span class="tile-list-item" id="homeDashGhatamLabel">Start Ghatam</span>
         </span>
       </span>
@@ -4444,6 +4451,22 @@ body.light-mode .gg-btn-done{color:#15803d}
       <div class="ft-text">
         <strong>Daily Duah’s</strong>
         <small>Arabic &amp; English supplications</small>
+      </div>
+    </button>
+  </div>
+  <div class="home-feature-tabs">
+    <button class="feature-tab" id="tileNames" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#names')">
+      <span class="ft-icon">✨</span>
+      <div class="ft-text">
+        <strong>99 Names</strong>
+        <small>Asmaa ul Husnaa</small>
+      </div>
+    </button>
+    <button class="feature-tab" id="tileGreetings" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#greetings')">
+      <span class="ft-icon">💌</span>
+      <div class="ft-text">
+        <strong>Greetings</strong>
+        <small>Arabic calligraphy cards</small>
       </div>
     </button>
   </div>
@@ -5329,7 +5352,7 @@ body .index-tab-grid .index-tab.active{border-color:#c9a227;background:rgba(201,
 
 <div id="rcTodaySheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Today calendar and Salaah times"><h2>Today · Calendar &amp; Salaah</h2><div id="rcTodayDate" class="rc-today-date"></div><div class="rc-today-prayers" id="rcTodayPrayerRows"></div><div class="rc-sheet-actions"><button data-rc-today="calendar"><span class="rc-sheet-icon">▦</span>Open Calendar</button><button data-rc-today="prayer"><span class="rc-sheet-icon">🕌</span>Prayer time adjustments</button></div></div>
 <div id="rcMoreSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="More app tabs"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img decoding="async" src="assets/img-2-807f1577.png" alt="Gold mosque" style="width:74px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)"><div><h2 style="margin:0">More</h2><div style="font-size:.78rem;color:#cbd5e1">Explore Recite</div></div></div><div class="rc-sheet-actions">
-<button data-rc-dest="tileSurahIndex"><span class="rc-sheet-icon">📖</span>Surah index</button><button data-rc-dest="tileJuzIndex"><span class="rc-sheet-icon">📚</span>Juz index</button><button data-rc-dest="tilePlayAudio"><span class="rc-sheet-icon">🎧</span>Play audio</button><button data-rc-dest="tileBookmarks"><span class="rc-sheet-icon">🔖</span>Bookmarks</button><button data-rc-dest="tilePrayerTimes"><span class="rc-sheet-icon">🕌</span>Prayer Times</button><button data-rc-dest="tileDashboard"><span class="rc-sheet-icon">▥</span>Dashboard</button><button data-rc-dest="openCoachBtn" class="rc-sheet-wide"><span class="rc-sheet-icon">🎙</span>Quran Recitation Coach</button><button data-rc-dest="tileReadArabic"><span class="rc-sheet-icon">📗</span>Read Arabic</button><button data-rc-dest="tileSalaah"><span class="rc-sheet-icon">☪</span>Salaah</button><button data-rc-dest="tileHifz"><span class="rc-sheet-icon">🧠</span>Hifz Test</button><button data-rc-dest="tileTajweed"><span class="rc-sheet-icon">✦</span>Tajweed Colors</button><button data-rc-dest="tileTasbih"><span class="rc-sheet-icon">📿</span>Tasbih</button><button data-rc-dest="tileHadith"><span class="rc-sheet-icon">📜</span>Hadith</button><button data-rc-dest="tileStartGhatam"><span class="rc-sheet-icon">📖</span><span id="rcMoreGhatamLabel">Start Ghatam</span></button><button data-rc-dest="tileDailyDuahs"><span class="rc-sheet-icon">🤲</span>Daily Duah’s</button><button data-rc-action="backupRestore" class="rc-sheet-wide"><span class="rc-sheet-icon">💾</span>Backup &amp; Restore</button><button data-rc-action="locateMasjid" class="rc-sheet-wide"><span class="rc-sheet-icon">📍</span>Locate nearest Mosque</button><button data-rc-dest="homeMenuAbout" class="rc-sheet-wide"><span class="rc-sheet-icon">ℹ</span>About app</button></div></div>
+<button data-rc-dest="tileSurahIndex"><span class="rc-sheet-icon">📖</span>Surah index</button><button data-rc-dest="tileJuzIndex"><span class="rc-sheet-icon">📚</span>Juz index</button><button data-rc-dest="tilePlayAudio"><span class="rc-sheet-icon">🎧</span>Play audio</button><button data-rc-dest="tileBookmarks"><span class="rc-sheet-icon">🔖</span>Bookmarks</button><button data-rc-dest="tilePrayerTimes"><span class="rc-sheet-icon">🕌</span>Prayer Times</button><button data-rc-dest="tileDashboard"><span class="rc-sheet-icon">▥</span>Dashboard</button><button data-rc-dest="openCoachBtn" class="rc-sheet-wide"><span class="rc-sheet-icon">🎙</span>Quran Recitation Coach</button><button data-rc-dest="tileReadArabic"><span class="rc-sheet-icon">📗</span>Read Arabic</button><button data-rc-dest="tileSalaah"><span class="rc-sheet-icon">☪</span>Salaah</button><button data-rc-dest="tileHifz"><span class="rc-sheet-icon">🧠</span>Hifz Test</button><button data-rc-dest="tileTajweed"><span class="rc-sheet-icon">✦</span>Tajweed Colors</button><button data-rc-dest="tileTasbih"><span class="rc-sheet-icon">📿</span>Tasbih</button><button data-rc-dest="tileHadith"><span class="rc-sheet-icon">📜</span>Hadith</button><button data-rc-dest="tileStartGhatam"><span class="rc-sheet-icon">📖</span><span id="rcMoreGhatamLabel">Start Ghatam</span></button><button data-rc-dest="tileDailyDuahs"><span class="rc-sheet-icon">🤲</span>Daily Duah’s</button><button data-rc-dest="tileNames"><span class="rc-sheet-icon">✨</span>99 Names</button><button data-rc-dest="tileGreetings"><span class="rc-sheet-icon">💌</span>Greetings</button><button data-rc-action="backupRestore" class="rc-sheet-wide"><span class="rc-sheet-icon">💾</span>Backup &amp; Restore</button><button data-rc-action="locateMasjid" class="rc-sheet-wide"><span class="rc-sheet-icon">📍</span>Locate nearest Mosque</button><button data-rc-dest="homeMenuAbout" class="rc-sheet-wide"><span class="rc-sheet-icon">ℹ</span>About app</button></div></div>
 <div id="rcSettingsSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Settings"><h2>Settings</h2><div class="rc-sheet-actions"><button data-rc-setting="theme"><span class="rc-sheet-icon">🎨</span>Theme Color</button><button data-rc-setting="notifications"><span class="rc-sheet-icon">♢</span>Notifications</button><button data-rc-setting="prayer"><span class="rc-sheet-icon">🕌</span>Prayer settings</button><button data-rc-setting="qurantext"><span class="rc-sheet-icon">ع</span>Quran Reader Text</button><button data-rc-setting="coachqurantext"><span class="rc-sheet-icon">۞</span>Quran Coach Text</button><button data-rc-setting="coachlayout"><span class="rc-sheet-icon">▤</span>Coach Layout</button></div></div>
 <div id="rcThemeColorSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Theme Color"><h2>Theme Color</h2><div class="rc-theme-list" id="rcThemeColorList" role="radiogroup" aria-label="Theme color combinations"></div></div>
 <div id="rcCoachLayoutSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Coach Layout"><h2>Coach Layout</h2><div class="rc-qtext-list" id="rcCoachLayoutList" role="radiogroup" aria-label="Coach Quran layout mode"></div></div>

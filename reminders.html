@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0b1f3a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Reem+Kufi:wght@400;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#06152a;
@@ -1443,6 +1443,174 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
 }
 
 #screenTasbih { overscroll-behavior-x: none; }
+
+/* === 99 Names (Asmaa ul Husnaa) === */
+.names-list{display:flex;flex-direction:column;gap:10px;padding-bottom:36px}
+.name-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:14px 16px;border-radius:16px;
+  background:var(--card);border:1px solid var(--card-border);
+  box-shadow:0 4px 14px rgba(0,0,0,.14);
+  transition:border-color .18s ease,transform .15s ease;
+}
+.name-row:hover{border-color:var(--gold);transform:translateY(-1px)}
+.name-left{display:flex;align-items:center;gap:12px;min-width:0;flex:1;text-align:left}
+.name-num{
+  flex:0 0 auto;min-width:34px;height:34px;padding:0 6px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--gold-soft);border:1px solid rgba(201,162,39,.4);
+  color:var(--gold-light);font-weight:800;font-size:.82rem;
+}
+.name-en-wrap{min-width:0;display:flex;flex-direction:column;gap:2px}
+.name-translit{font-weight:700;font-size:1rem;color:var(--text);line-height:1.25}
+.name-meaning{font-size:.84rem;color:var(--muted);line-height:1.35}
+.name-ar{
+  flex:0 0 auto;text-align:right;direction:rtl;
+  font-family:'Amiri','Scheherazade New',serif;
+  font-size:1.95rem;line-height:1.35;font-weight:700;
+  color:var(--gold-hi);
+  padding-left:8px;
+}
+body.light-mode .name-ar{color:#8f6500}
+@media (max-width:440px){
+  .name-row{padding:12px 12px;gap:10px}
+  .name-ar{font-size:1.62rem}
+  .name-translit{font-size:.94rem}
+  .name-meaning{font-size:.79rem}
+}
+
+/* === Islamic Greetings & Calligraphy Card === */
+.greet-card-shell{
+  position:relative;width:100%;aspect-ratio:16/10;min-height:245px;
+  border-radius:20px;overflow:hidden;
+  border:1px solid rgba(231,181,72,.38);
+  box-shadow:0 16px 36px rgba(0,0,0,.38);
+  background:#0a392c;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px;
+}
+.greet-card-bg{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;pointer-events:none;
+}
+.greet-card-scrim{
+  position:absolute;inset:0;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.18) 0%,rgba(0,0,0,.32) 100%);
+  pointer-events:none;
+}
+.greet-card-scrim.light-bg{
+  background:radial-gradient(ellipse at center,rgba(255,255,255,.15) 0%,rgba(0,0,0,.04) 100%);
+}
+.greet-card-body{
+  position:relative;z-index:2;text-align:center;
+  padding:24px 28px 34px;max-width:92%;
+  display:flex;flex-direction:column;align-items:center;gap:8px;
+}
+.greet-cat-badge{
+  font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;
+  background:rgba(0,0,0,.28);backdrop-filter:blur(6px);
+  color:#fef3c7;border:1px solid rgba(255,255,255,.2);
+}
+.greet-cat-badge.light-bg{
+  background:rgba(255,255,255,.72);color:#5c4514;border-color:rgba(166,124,0,.28);
+}
+.greet-ar{
+  direction:rtl;margin:4px 0 2px;
+  font-family:'Aref Ruqaa','Amiri','Scheherazade New',serif;
+  font-size:clamp(1.65rem,5.4vw,2.75rem);
+  line-height:1.58;font-weight:700;
+  text-shadow:0 3px 16px rgba(0,0,0,.45);
+}
+.greet-ar.font-amiri{font-family:'Amiri','Scheherazade New',serif;font-size:clamp(1.7rem,5.2vw,2.65rem);line-height:1.55}
+.greet-ar.font-kufi{font-family:'Reem Kufi','Amiri',sans-serif;font-size:clamp(1.45rem,4.5vw,2.25rem);line-height:1.55}
+.greet-ar.light-bg{text-shadow:none}
+.greet-translit{
+  font-weight:700;font-size:clamp(.9rem,2.6vw,1.08rem);letter-spacing:.01em;
+  text-shadow:0 2px 10px rgba(0,0,0,.4);
+}
+.greet-en{
+  font-size:clamp(.8rem,2.3vw,.95rem);line-height:1.38;max-width:520px;
+  opacity:.95;text-shadow:0 2px 10px rgba(0,0,0,.38);
+}
+.greet-translit.light-bg,.greet-en.light-bg{text-shadow:none}
+.greet-brand-wm{
+  position:absolute;left:16px;bottom:13px;z-index:3;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:.82rem;font-weight:800;letter-spacing:.04em;
+  display:flex;align-items:center;gap:5px;
+  text-shadow:0 2px 8px rgba(0,0,0,.45);
+}
+.greet-brand-wm.light-bg{text-shadow:none}
+.greet-meta-bar{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;
+  padding:10px 14px;border-radius:14px;
+  background:var(--card);border:1px solid var(--card-border);
+  margin-bottom:12px;font-size:.82rem;color:var(--muted);line-height:1.4;
+}
+.greet-meta-bar strong{color:var(--text)}
+.greet-actions{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;
+}
+.greet-btn{
+  flex:1 1 auto;min-width:86px;padding:9px 12px;border-radius:12px;
+  border:1px solid var(--card-border);background:var(--card);color:var(--text);
+  font-weight:700;font-size:.8rem;cursor:pointer;text-align:center;
+  transition:border-color .16s ease,background .16s ease;
+}
+.greet-btn:hover{border-color:var(--gold);background:var(--surface-hover)}
+.greet-btn.primary{
+  background:linear-gradient(135deg,#c9a227,#e7b548);color:#1a1305;border-color:#e7b548;
+}
+.greet-bg-section{
+  background:var(--card);border:1px solid var(--card-border);border-radius:16px;
+  padding:12px;margin-bottom:14px;
+}
+.greet-bg-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  margin-bottom:9px;font-size:.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;
+}
+.greet-font-row{display:flex;gap:6px;flex-wrap:wrap}
+.greet-font-pill{
+  padding:4px 9px;border-radius:999px;font-size:.7rem;font-weight:700;
+  background:var(--surface);border:1px solid var(--card-border);color:var(--muted);cursor:pointer;
+}
+.greet-font-pill.active{background:var(--gold-soft);border-color:var(--gold);color:var(--gold-light)}
+.greet-bg-strip{
+  display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;
+}
+.greet-bg-strip::-webkit-scrollbar{display:none}
+.greet-swatch{
+  flex:0 0 auto;width:62px;height:42px;border-radius:10px;
+  border:2px solid transparent;cursor:pointer;position:relative;overflow:hidden;
+  background-size:cover;background-position:center;padding:0;
+}
+.greet-swatch.active{border-color:var(--gold-hi);box-shadow:0 0 0 2px rgba(201,162,39,.45)}
+.greet-swatch.upload{
+  display:flex;align-items:center;justify-content:center;
+  background:var(--surface);border:1.5px dashed var(--gold);color:var(--gold-light);
+  font-size:.66rem;font-weight:800;line-height:1.1;text-align:center;
+}
+.greet-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:36px;
+}
+@media (max-width:500px){.greet-grid{grid-template-columns:1fr}}
+.greet-tile{
+  text-align:left;padding:13px 14px;border-radius:15px;
+  background:var(--card);border:1px solid var(--card-border);
+  cursor:pointer;display:flex;flex-direction:column;gap:5px;
+  transition:border-color .16s ease,transform .14s ease;
+}
+.greet-tile:hover{border-color:var(--gold);transform:translateY(-1px)}
+.greet-tile.active{border-color:var(--gold-hi);background:var(--surface-hover)}
+.greet-tile-ar{
+  direction:rtl;text-align:right;
+  font-family:'Aref Ruqaa','Amiri',serif;font-size:1.38rem;line-height:1.5;color:var(--gold-hi);
+}
+body.light-mode .greet-tile-ar{color:#8f6500}
+.greet-tile-en{font-weight:700;font-size:.86rem;color:var(--text);line-height:1.3}
+.greet-tile-sub{font-size:.76rem;color:var(--muted);line-height:1.3}
+
 </style>
 
 <style id="rc-theme-color-styles">
@@ -1986,6 +2154,82 @@ document.addEventListener("visibilitychange", () => {
   </div>
 </main>
 
+<!-- 99 NAMES (ASMAA UL HUSNAA) SCREEN -->
+<main class="app" id="screenNames" hidden>
+  <header class="top-bar">
+    <div class="header-spacer" aria-hidden="true"></div>
+    <div class="header-title-wrap">
+      <h1>99 Names</h1>
+      <div class="subtitle">Asmaa ul Husnaa · English &amp; Arabic</div>
+    </div>
+    <button class="icon-btn" id="themeToggleNames" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <div class="toolbar">
+    <input class="search-input" id="namesSearchInput" type="search" placeholder="Search by number, Arabic, name, or meaning…" aria-label="Search 99 Names">
+    <span class="count-chip" id="namesCountChip">99 Names</span>
+  </div>
+
+  <section class="names-list" id="namesList" aria-label="99 Names of Allah"></section>
+</main>
+
+<!-- ISLAMIC GREETINGS & CALLIGRAPHY SCREEN -->
+<main class="app" id="screenGreetings" hidden>
+  <header class="top-bar">
+    <div class="header-spacer" aria-hidden="true"></div>
+    <div class="header-title-wrap">
+      <h1>Greetings</h1>
+      <div class="subtitle">Islamic Arabic Calligraphy &amp; Shareable Cards</div>
+    </div>
+    <button class="icon-btn" id="themeToggleGreetings" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">☀️</button>
+  </header>
+
+  <div class="greet-card-shell" id="greetCardShell">
+    <img class="greet-card-bg" id="greetCardBg" alt="Greeting background">
+    <div class="greet-card-scrim" id="greetCardScrim"></div>
+    <div class="greet-card-body">
+      <div class="greet-cat-badge" id="greetCardCat">Daily &amp; Peace</div>
+      <div class="greet-ar" id="greetCardAr">السَّلَامُ عَلَيْكُمْ</div>
+      <div class="greet-translit" id="greetCardTranslit">As-salamu alaykum</div>
+      <div class="greet-en" id="greetCardEn">Peace be upon you</div>
+    </div>
+    <div class="greet-brand-wm" id="greetBrandWm">📖 Recite</div>
+  </div>
+
+  <div class="greet-meta-bar" id="greetMetaBar">
+    <div><strong>When to say:</strong> <span id="greetOccasion"></span></div>
+    <div id="greetReplyWrap"><strong>Reply:</strong> <span id="greetReply"></span></div>
+  </div>
+
+  <div class="greet-actions">
+    <button class="greet-btn" id="greetPrevBtn" type="button">‹ Prev</button>
+    <button class="greet-btn" id="greetNextBtn" type="button">Next ›</button>
+    <button class="greet-btn" id="greetCopyBtn" type="button">Copy Text</button>
+    <button class="greet-btn primary" id="greetSaveBtn" type="button">Save Card</button>
+  </div>
+
+  <div class="greet-bg-section">
+    <div class="greet-bg-head">
+      <span>Background Image</span>
+      <div class="greet-font-row" role="group" aria-label="Calligraphy style">
+        <button class="greet-font-pill active" data-gfont="ruqaa" type="button">Ruqaa</button>
+        <button class="greet-font-pill" data-gfont="amiri" type="button">Naskh</button>
+        <button class="greet-font-pill" data-gfont="kufi" type="button">Kufi</button>
+      </div>
+    </div>
+    <div class="greet-bg-strip" id="greetBgStrip"></div>
+    <input type="file" id="greetBgUpload" accept="image/*" hidden>
+  </div>
+
+  <div class="toolbar">
+    <input class="search-input" id="greetSearchInput" type="search" placeholder="Search greeting by occasion, Arabic, or meaning…" aria-label="Search greetings">
+    <span class="count-chip" id="greetCountChip">45 Greetings</span>
+  </div>
+
+  <div class="chip-row" id="greetCatRow" role="tablist" aria-label="Greeting categories"></div>
+  <section class="greet-grid" id="greetGrid" aria-label="All Islamic Greetings"></section>
+</main>
+
 <script>
 (function(){
   'use strict';
@@ -2003,6 +2247,10 @@ document.addEventListener("visibilitychange", () => {
     if(tRamadan) tRamadan.textContent = icon;
     const tTasbih = document.getElementById('themeToggleTasbih');
     if(tTasbih) tTasbih.textContent = icon;
+    const tNames = document.getElementById('themeToggleNames');
+    if(tNames) tNames.textContent = icon;
+    const tGreet = document.getElementById('themeToggleGreetings');
+    if(tGreet) tGreet.textContent = icon;
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if(window.rcApplyThemeColor) window.rcApplyThemeColor(null, mode); else if(metaTheme) metaTheme.setAttribute('content', isLight ? '#f4f7fc' : '#0b1f3a');
   }
@@ -2032,6 +2280,8 @@ document.addEventListener("visibilitychange", () => {
   const screenHadith = document.getElementById('screenHadith');
   const screenRamadan = document.getElementById('screenRamadan');
   const screenTasbih = document.getElementById('screenTasbih');
+  const screenNames = document.getElementById('screenNames');
+  const screenGreetings = document.getElementById('screenGreetings');
 
   function goToDashboard(){
     const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
@@ -2042,6 +2292,8 @@ document.addEventListener("visibilitychange", () => {
     screenHadith.hidden = true;
     screenRamadan.hidden = true;
     screenTasbih.hidden = true;
+    if(screenNames) screenNames.hidden = true;
+    if(screenGreetings) screenGreetings.hidden = true;
   }
   function showDuahs(){ hideAllScreens(); screenDuahs.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showHadith(){
@@ -2052,6 +2304,8 @@ document.addEventListener("visibilitychange", () => {
   }
   function showRamadan(){ hideAllScreens(); screenRamadan.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
   function showTasbih(){ hideAllScreens(); screenTasbih.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  function showNames(){ hideAllScreens(); screenNames.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
+  function showGreetings(){ hideAllScreens(); screenGreetings.hidden = false; window.scrollTo({top: 0, behavior: 'smooth'}); }
 
   // Initial hash routing runs at the end of this script after all modules initialize.
 
@@ -3920,6 +4174,369 @@ Source: ${d.source}`;
   appendRamadanToDailyDuahs();
   renderDuahs(duahSearchInput.value);
 
+
+  // --- 99 Names (Asmaa ul Husnaa) — Arabic right, English left, no audio ---
+  const NAMES_99 = [
+    [1,  'الرَّحْمَٰنُ', 'Ar-Rahman', 'The Most Beneficent'],
+    [2,  'الرَّحِيمُ', 'Ar-Rahim', 'The Most Merciful'],
+    [3,  'الْمَلِكُ', 'Al-Malik', 'The King & Sovereign'],
+    [4,  'الْقُدُّوسُ', 'Al-Quddus', 'The Absolutely Pure'],
+    [5,  'السَّلَامُ', 'As-Salam', 'The Giver of Peace'],
+    [6,  'الْمُؤْمِنُ', 'Al-Mu’min', 'The Inspirer of Faith'],
+    [7,  'الْمُهَيْمِنُ', 'Al-Muhaymin', 'The Guardian & Overseer'],
+    [8,  'الْعَزِيزُ', 'Al-Aziz', 'The Almighty'],
+    [9,  'الْجَبَّارُ', 'Al-Jabbar', 'The Compeller & Restorer'],
+    [10, 'الْمُتَكَبِّرُ', 'Al-Mutakabbir', 'The Supreme & Majestic'],
+    [11, 'الْخَالِقُ', 'Al-Khaliq', 'The Creator'],
+    [12, 'الْبَارِئُ', 'Al-Bari’', 'The Originator & Maker'],
+    [13, 'الْمُصَوِّرُ', 'Al-Musawwir', 'The Fashioner of Forms'],
+    [14, 'الْغَفَّارُ', 'Al-Ghaffar', 'The Great Forgiver'],
+    [15, 'الْقَهَّارُ', 'Al-Qahhar', 'The All-Prevailing One'],
+    [16, 'الْوَهَّابُ', 'Al-Wahhab', 'The Supreme Bestower'],
+    [17, 'الرَّزَّاقُ', 'Ar-Razzaq', 'The Total Provider'],
+    [18, 'الْفَتَّاحُ', 'Al-Fattah', 'The Opener & Judge'],
+    [19, 'الْعَلِيمُ', 'Al-Alim', 'The All-Knowing'],
+    [20, 'الْقَابِضُ', 'Al-Qabid', 'The Withholder'],
+    [21, 'الْبَاسِطُ', 'Al-Basit', 'The Extender'],
+    [22, 'الْخَافِضُ', 'Al-Khafid', 'The Reducer'],
+    [23, 'الرَّافِعُ', 'Ar-Rafi’', 'The Exalter'],
+    [24, 'الْمُعِزُّ', 'Al-Mu’izz', 'The Honourer'],
+    [25, 'الْمُذِلُّ', 'Al-Mudhill', 'The Humiliator'],
+    [26, 'السَّمِيعُ', 'As-Sami’', 'The All-Hearing'],
+    [27, 'الْبَصِيرُ', 'Al-Basir', 'The All-Seeing'],
+    [28, 'الْحَكَمُ', 'Al-Hakam', 'The Impartial Judge'],
+    [29, 'الْعَدْلُ', 'Al-Adl', 'The Utterly Just'],
+    [30, 'اللَّطِيفُ', 'Al-Latif', 'The Subtle & Gentle'],
+    [31, 'الْخَبِيرُ', 'Al-Khabir', 'The All-Aware'],
+    [32, 'الْحَلِيمُ', 'Al-Halim', 'The Most Forbearing'],
+    [33, 'الْعَظِيمُ', 'Al-Azim', 'The Magnificent'],
+    [34, 'الْغَفُورُ', 'Al-Ghafur', 'The Exceedingly Forgiving'],
+    [35, 'الشَّكُورُ', 'Ash-Shakur', 'The Most Appreciative'],
+    [36, 'الْعَلِيُّ', 'Al-Aliyy', 'The Most High'],
+    [37, 'الْكَبِيرُ', 'Al-Kabir', 'The Greatest'],
+    [38, 'الْحَفِيظُ', 'Al-Hafiz', 'The Preserver & Protector'],
+    [39, 'الْمُقِيتُ', 'Al-Muqit', 'The Sustainer'],
+    [40, 'الْحَسِيبُ', 'Al-Hasib', 'The Reckoner'],
+    [41, 'الْجَلِيلُ', 'Al-Jalil', 'The Majestic'],
+    [42, 'الْكَرِيمُ', 'Al-Karim', 'The Most Generous'],
+    [43, 'الرَّقِيبُ', 'Ar-Raqib', 'The Watchful'],
+    [44, 'الْمُجِيبُ', 'Al-Mujib', 'The Responsive'],
+    [45, 'الْوَاسِعُ', 'Al-Wasi’', 'The All-Encompassing'],
+    [46, 'الْحَكِيمُ', 'Al-Hakim', 'The All-Wise'],
+    [47, 'الْوَدُودُ', 'Al-Wadud', 'The Most Loving'],
+    [48, 'الْمَجِيدُ', 'Al-Majid', 'The Glorious'],
+    [49, 'الْبَاعِثُ', 'Al-Ba’ith', 'The Resurrector'],
+    [50, 'الشَّهِيدُ', 'Ash-Shahid', 'The Ever-Witnessing'],
+    [51, 'الْحَقُّ', 'Al-Haqq', 'The Absolute Truth'],
+    [52, 'الْوَكِيلُ', 'Al-Wakil', 'The Trustee'],
+    [53, 'الْقَوِيُّ', 'Al-Qawiyy', 'The All-Strong'],
+    [54, 'الْمَتِينُ', 'Al-Matin', 'The Firm & Steadfast'],
+    [55, 'الْوَلِيُّ', 'Al-Waliyy', 'The Protecting Friend'],
+    [56, 'الْحَمِيدُ', 'Al-Hamid', 'The Praiseworthy'],
+    [57, 'الْمُحْصِي', 'Al-Muhsi', 'The All-Enumerating'],
+    [58, 'الْمُبْدِئُ', 'Al-Mubdi’', 'The Originator'],
+    [59, 'الْمُعِيدُ', 'Al-Mu’id', 'The Restorer'],
+    [60, 'الْمُحْيِي', 'Al-Muhyi', 'The Giver of Life'],
+    [61, 'الْمُمِيتُ', 'Al-Mumit', 'The Bringer of Death'],
+    [62, 'الْحَيُّ', 'Al-Hayy', 'The Ever-Living'],
+    [63, 'الْقَيُّومُ', 'Al-Qayyum', 'The Self-Subsisting'],
+    [64, 'الْوَاجِدُ', 'Al-Wajid', 'The Finder & Perceiver'],
+    [65, 'الْمَاجِدُ', 'Al-Majid', 'The Illustrious & Noble'],
+    [66, 'الْوَاحِدُ', 'Al-Wahid', 'The One'],
+    [67, 'الْأَحَدُ', 'Al-Ahad', 'The Unique & Sole One'],
+    [68, 'الصَّمَدُ', 'As-Samad', 'The Eternal Refuge'],
+    [69, 'الْقَادِرُ', 'Al-Qadir', 'The Capable & Powerful'],
+    [70, 'الْمُقْتَدِرُ', 'Al-Muqtadir', 'The Omnipotent'],
+    [71, 'الْمُقَدِّمُ', 'Al-Muqaddim', 'The Expediter'],
+    [72, 'الْمُؤَخِّرُ', 'Al-Mu’akhkhir', 'The Delayer'],
+    [73, 'الْأَوَّلُ', 'Al-Awwal', 'The First'],
+    [74, 'الْآخِرُ', 'Al-Akhir', 'The Last'],
+    [75, 'الظَّاهِرُ', 'Az-Zahir', 'The Manifest'],
+    [76, 'الْبَاطِنُ', 'Al-Batin', 'The Hidden One'],
+    [77, 'الْوَالِي', 'Al-Wali', 'The Governor'],
+    [78, 'الْمُتَعَالِي', 'Al-Muta’ali', 'The Most Exalted'],
+    [79, 'الْبَرُّ', 'Al-Barr', 'The Source of Goodness'],
+    [80, 'التَّوَّابُ', 'At-Tawwab', 'The Ever-Relenting'],
+    [81, 'الْمُنْتَقِمُ', 'Al-Muntaqim', 'The Avenger'],
+    [82, 'الْعَفُوُّ', 'Al-Afuww', 'The Supreme Pardoner'],
+    [83, 'الرَّءُوفُ', 'Ar-Ra’uf', 'The Most Kind'],
+    [84, 'مَالِكُ الْمُلْكِ', 'Malik-ul-Mulk', 'Master of the Kingdom'],
+    [85, 'ذُو الْجَلَالِ وَالْإِكْرَامِ', 'Dhul-Jalali wal-Ikram', 'Lord of Majesty & Honour'],
+    [86, 'الْمُقْسِطُ', 'Al-Muqsit', 'The Equitable & Just'],
+    [87, 'الْجَامِعُ', 'Al-Jami’', 'The Gatherer'],
+    [88, 'الْغَنِيُّ', 'Al-Ghaniyy', 'The Self-Sufficient'],
+    [89, 'الْمُغْنِي', 'Al-Mughni', 'The Enricher'],
+    [90, 'الْمَانِعُ', 'Al-Mani’', 'The Preventer'],
+    [91, 'الضَّارُّ', 'Ad-Darr', 'The Distressor'],
+    [92, 'النَّافِعُ', 'An-Nafi’', 'The Benefactor'],
+    [93, 'النُّورُ', 'An-Nur', 'The Light'],
+    [94, 'الْهَادِي', 'Al-Hadi', 'The Guide'],
+    [95, 'الْبَدِيعُ', 'Al-Badi’', 'The Incomparable'],
+    [96, 'الْبَاقِي', 'Al-Baqi', 'The Everlasting'],
+    [97, 'الْوَارِثُ', 'Al-Warith', 'The Inheritor of All'],
+    [98, 'الرَّشِيدُ', 'Ar-Rashid', 'The Guide to Right Path'],
+    [99, 'الصَّبُورُ', 'As-Sabur', 'The Most Patient']
+  ];
+  const namesList = document.getElementById('namesList');
+  const namesSearchInput = document.getElementById('namesSearchInput');
+  const namesCountChip = document.getElementById('namesCountChip');
+
+  function renderNames99(q){
+    if(!namesList) return;
+    const term = (q || '').trim().toLowerCase();
+    const list = NAMES_99.filter(([num, ar, tr, en]) => {
+      if(!term) return true;
+      return String(num) === term || ar.includes(term) || tr.toLowerCase().includes(term) || en.toLowerCase().includes(term);
+    });
+    if(namesCountChip) namesCountChip.textContent = list.length + (list.length === 1 ? ' Name' : ' Names');
+    namesList.innerHTML = list.map(([num, ar, tr, en]) => (
+      '<article class="name-row">' +
+        '<div class="name-left">' +
+          '<span class="name-num">' + num + '</span>' +
+          '<div class="name-en-wrap">' +
+            '<div class="name-translit">' + tr + '</div>' +
+            '<div class="name-meaning">' + en + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="name-ar" lang="ar" dir="rtl">' + ar + '</div>' +
+      '</article>'
+    )).join('');
+  }
+  if(namesSearchInput) namesSearchInput.addEventListener('input', () => renderNames99(namesSearchInput.value));
+  renderNames99('');
+
+  // --- Islamic Greetings & Arabic Calligraphy ---
+  const GREETING_BGS = [{"id": "emerald", "name": "Emerald Mihrab", "textColor": "#fef6dc", "subColor": "#d7e8de", "brandColor": "#f4d378", "accent": "#2bb673", "swatch": "linear-gradient(135deg,#083328,#146148)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJnIiBjeD0iNTAlIiBjeT0iMzglIiByPSI3MiUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMxYTZmNTMiLz48c3RvcCBvZmZzZXQ9IjYwJSIgc3RvcC1jb2xvcj0iIzBhMzkyYyIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iIzA1MWMxNiIvPjwvcmFkaWFsR3JhZGllbnQ+PHBhdHRlcm4gaWQ9ImdlbyIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNlOWM0NmEiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIwLjE0Ij48cG9seWdvbiBwb2ludHM9IjQ4LjAsNiA5MCw0OC4wIDQ4LjAsOTAgNiw0OC4wIi8+PHJlY3QgeD0iMjQuMCIgeT0iMjQuMCIgd2lkdGg9IjQ4LjAiIGhlaWdodD0iNDguMCIvPjxjaXJjbGUgY3g9IjQ4LjAiIGN5PSI0OC4wIiByPSIyMC40Ii8+PHBhdGggZD0iTTAsNDguMCBMNDguMCwwIEw5Niw0OC4wIEw0OC4wLDk2IFoiIG9wYWNpdHk9IjAuNTUiLz48L2c+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjZykiLz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjZ2VvKSIvPjxwYXRoIGQ9Ik0yMjAsNzUwIEwyMjAsMzYwIFEyMjAsMTIwIDYwMCw2OCBROTgwLDEyMCA5ODAsMzYwIEw5ODAsNzUwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlOWM0NmEiIHN0cm9rZS13aWR0aD0iMiIgb3BhY2l0eT0iMC4zMiIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE2MCwwKSI+PGxpbmUgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEyMCIgc3Ryb2tlPSIjZDRhZjM3IiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iMC44Ii8+PGNpcmNsZSBjeD0iMCIgY3k9IjE0MiIgcj0iMzIiIGZpbGw9IiNmZmYwYjMiIG9wYWNpdHk9IjAuMjIiLz48cGF0aCBkPSJNLTgsMTIwIEw4LDEyMCBMMTQsMTMyIEwxMSwxNTQgTDAsMTY0IEwtMTEsMTU0IEwtMTQsMTMyIFoiIGZpbGw9IiNkNGFmMzciIG9wYWNpdHk9IjAuODgiLz48cGF0aCBkPSJNLTcsMTM0IEw3LDEzNCBMNiwxNTEgTDAsMTU2IEwtNiwxNTEgWiIgZmlsbD0iI2ZmZjBiMyIgb3BhY2l0eT0iMC45Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNDAsMCkiPjxsaW5lIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxNDgiIHN0cm9rZT0iI2Q0YWYzNyIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuOCIvPjxjaXJjbGUgY3g9IjAiIGN5PSIxNzAiIHI9IjMyIiBmaWxsPSIjZmZmMGIzIiBvcGFjaXR5PSIwLjIyIi8+PHBhdGggZD0iTS04LDE0OCBMOCwxNDggTDE0LDE2MCBMMTEsMTgyIEwwLDE5MiBMLTExLDE4MiBMLTE0LDE2MCBaIiBmaWxsPSIjZDRhZjM3IiBvcGFjaXR5PSIwLjg4Ii8+PHBhdGggZD0iTS03LDE2MiBMNywxNjIgTDYsMTc5IEwwLDE4NCBMLTYsMTc5IFoiIGZpbGw9IiNmZmYwYjMiIG9wYWNpdHk9IjAuOSIvPjwvZz48Zz48Y2lyY2xlIGN4PSIxMTAiIGN5PSI5NSIgcj0iMi4yIiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTg1IiBjeT0iMTYwIiByPSIxLjQiIGZpbGw9IiNmOGU2YWQiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSI3MiIgcj0iMS44IiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTQ1IiByPSIxLjIiIGZpbGw9IiNmOGU2YWQiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI0MzAiIGN5PSI4NSIgcj0iMi4wIiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iNTIwIiBjeT0iMTIwIiByPSIxLjMiIGZpbGw9IiNmOGU2YWQiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI2ODAiIGN5PSI4MiIgcj0iMS42IiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iNzcwIiBjeT0iMTM4IiByPSIyLjEiIGZpbGw9IiNmOGU2YWQiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI4NTUiIGN5PSI3MCIgcj0iMS40IiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iOTQwIiBjeT0iMTUyIiByPSIxLjkiIGZpbGw9IiNmOGU2YWQiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIxMDMwIiBjeT0iOTAiIHI9IjIuMyIgZmlsbD0iI2Y4ZTZhZCIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjExMDUiIGN5PSIxNzUiIHI9IjEuNSIgZmlsbD0iI2Y4ZTZhZCIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjI2MCIgcj0iMS4zIiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTA2MCIgY3k9IjI5MCIgcj0iMS40IiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iOTAiIGN5PSI0MTAiIHI9IjEuNiIgZmlsbD0iI2Y4ZTZhZCIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjExMTUiIGN5PSI0MzAiIHI9IjEuOCIgZmlsbD0iI2Y4ZTZhZCIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjIxNSIgY3k9IjUyMCIgcj0iMS4yIiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iOTk1IiBjeT0iNTQwIiByPSIxLjMiIGZpbGw9IiNmOGU2YWQiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIzMTAiIGN5PSI2MzAiIHI9IjEuNCIgZmlsbD0iI2Y4ZTZhZCIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9Ijg4NSIgY3k9IjYyMCIgcj0iMS41IiBmaWxsPSIjZjhlNmFkIiBvcGFjaXR5PSIwLjY1Ii8+PC9nPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2U5YzQ2YSIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuNDgiPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjExNDQiIGhlaWdodD0iNjk0IiByeD0iMjIiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMTIwIiBoZWlnaHQ9IjY3MCIgcng9IjE2IiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNjAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjcxMCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNzEwIiByPSIxMCIvPjxwYXRoIGQ9Ik00MCw5NiBROTYsOTYgOTYsNDAiLz48cGF0aCBkPSJNMTEwNCw0MCBRMTEwNCw5NiAxMTYwLDk2Ii8+PHBhdGggZD0iTTQwLDY1NCBROTYsNjU0IDk2LDcxMCIvPjxwYXRoIGQ9Ik0xMTA0LDcxMCBRMTEwNCw2NTQgMTE2MCw2NTQiLz48L2c+PC9zdmc+"}, {"id": "midnight", "name": "Midnight Crescent", "textColor": "#f8fafc", "subColor": "#cbd5e1", "brandColor": "#fcd34d", "accent": "#60a5fa", "swatch": "linear-gradient(135deg,#07142c,#1e3a6d)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJza3kiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMDYxMDI0Ii8+PHN0b3Agb2Zmc2V0PSI1OCUiIHN0b3AtY29sb3I9IiMwZTI1NGMiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxOTNiNmIiLz48L2xpbmVhckdyYWRpZW50PjxyYWRpYWxHcmFkaWVudCBpZD0ibW9vbkdsb3ciIGN4PSI4MiUiIGN5PSIyMiUiIHI9IjI4JSI+PHN0b3Agb2Zmc2V0PSIwJSIgc3RvcC1jb2xvcj0iI2ZkZTY4YSIgc3RvcC1vcGFjaXR5PSIwLjM4Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZmRlNjhhIiBzdG9wLW9wYWNpdHk9IjAiLz48L3JhZGlhbEdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjc2t5KSIvPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNtb29uR2xvdykiLz48Zz48Y2lyY2xlIGN4PSIxMTAiIGN5PSI5NSIgcj0iMi4yIiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTg1IiBjeT0iMTYwIiByPSIxLjQiIGZpbGw9IiNmZWYzYzciIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIyNjAiIGN5PSI3MiIgcj0iMS44IiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMzQwIiBjeT0iMTQ1IiByPSIxLjIiIGZpbGw9IiNmZWYzYzciIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI0MzAiIGN5PSI4NSIgcj0iMi4wIiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iNTIwIiBjeT0iMTIwIiByPSIxLjMiIGZpbGw9IiNmZWYzYzciIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI2ODAiIGN5PSI4MiIgcj0iMS42IiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iNzcwIiBjeT0iMTM4IiByPSIyLjEiIGZpbGw9IiNmZWYzYzciIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI4NTUiIGN5PSI3MCIgcj0iMS40IiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iOTQwIiBjeT0iMTUyIiByPSIxLjkiIGZpbGw9IiNmZWYzYzciIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIxMDMwIiBjeT0iOTAiIHI9IjIuMyIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjExMDUiIGN5PSIxNzUiIHI9IjEuNSIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjE1MCIgY3k9IjI2MCIgcj0iMS4zIiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTA2MCIgY3k9IjI5MCIgcj0iMS40IiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iOTAiIGN5PSI0MTAiIHI9IjEuNiIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjExMTUiIGN5PSI0MzAiIHI9IjEuOCIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjIxNSIgY3k9IjUyMCIgcj0iMS4yIiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iOTk1IiBjeT0iNTQwIiByPSIxLjMiIGZpbGw9IiNmZWYzYzciIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIzMTAiIGN5PSI2MzAiIHI9IjEuNCIgZmlsbD0iI2ZlZjNjNyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9Ijg4NSIgY3k9IjYyMCIgcj0iMS41IiBmaWxsPSIjZmVmM2M3IiBvcGFjaXR5PSIwLjY1Ii8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk3MCwxNTUpIj48Y2lyY2xlIGN4PSIwIiBjeT0iMCIgcj0iNTYiIGZpbGw9IiNmY2QzNGQiLz48Y2lyY2xlIGN4PSIxOCIgY3k9Ii0xMiIgcj0iNTAiIGZpbGw9IiMwZDIwNDIiLz48L2c+PHBhdGggZD0iTTAsNzUwIEwwLDY0MCBMMTIwLDY0MCBMMTIwLDU4MCBMMTQwLDU2MCBMMTYwLDU4MCBMMTYwLDY0MCBMMzEwLDY0MCBRMzYwLDU1MCA0MjAsNTQwIFE0ODAsNTUwIDUzMCw2NDAgTDY0MCw2NDAgTDY0MCw1MjAgTDY1Miw0OTUgTDY2NCw1MjAgTDY2NCw2NDAgTDgxMCw2NDAgUTg4MCw1NjAgOTUwLDY0MCBMMTIwMCw2NDAgTDEyMDAsNzUwIFoiIGZpbGw9IiMwNDBiMTgiIG9wYWNpdHk9IjAuNzIiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmY2QzNGQiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIwLjM4Ij48cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSIxMTQ0IiBoZWlnaHQ9IjY5NCIgcng9IjIyIi8+PHJlY3QgeD0iNDAiIHk9IjQwIiB3aWR0aD0iMTEyMCIgaGVpZ2h0PSI2NzAiIHJ4PSIxNiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNDAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSI3MTAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iMTE2MCIgY3k9IjcxMCIgcj0iMTAiLz48cGF0aCBkPSJNNDAsOTYgUTk2LDk2IDk2LDQwIi8+PHBhdGggZD0iTTExMDQsNDAgUTExMDQsOTYgMTE2MCw5NiIvPjxwYXRoIGQ9Ik00MCw2NTQgUTk2LDY1NCA5Niw3MTAiLz48cGF0aCBkPSJNMTEwNCw3MTAgUTExMDQsNjU0IDExNjAsNjU0Ii8+PC9nPjwvc3ZnPg=="}, {"id": "royal-gold", "name": "Royal Gold Girih", "textColor": "#fff7df", "subColor": "#e7d3b0", "brandColor": "#f6c967", "accent": "#d97706", "swatch": "linear-gradient(135deg,#241019,#4d1d2f)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJyZyIgY3g9IjUwJSIgY3k9IjQ1JSIgcj0iNzIlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjNGUxZjMwIi8+PHN0b3Agb2Zmc2V0PSI2NSUiIHN0b3AtY29sb3I9IiMyNzEwMTkiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMxNDA3MGQiLz48L3JhZGlhbEdyYWRpZW50PjxwYXR0ZXJuIGlkPSJnZW8iIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjRjNDYyIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iMC4yMCI+PHBvbHlnb24gcG9pbnRzPSI0NC4wLDYgODIsNDQuMCA0NC4wLDgyIDYsNDQuMCIvPjxyZWN0IHg9IjIyLjAiIHk9IjIyLjAiIHdpZHRoPSI0NC4wIiBoZWlnaHQ9IjQ0LjAiLz48Y2lyY2xlIGN4PSI0NC4wIiBjeT0iNDQuMCIgcj0iMTguNyIvPjxwYXRoIGQ9Ik0wLDQ0LjAgTDQ0LjAsMCBMODgsNDQuMCBMNDQuMCw4OCBaIiBvcGFjaXR5PSIwLjU1Ii8+PC9nPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSJ1cmwoI3JnKSIvPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNnZW8pIi8+PGVsbGlwc2UgY3g9IjYwMCIgY3k9IjM2MCIgcng9IjQzMCIgcnk9IjIzMCIgZmlsbD0iIzAwMCIgb3BhY2l0eT0iMC4yMiIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y0YzQ2MiIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuNTgiPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjExNDQiIGhlaWdodD0iNjk0IiByeD0iMjIiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMTIwIiBoZWlnaHQ9IjY3MCIgcng9IjE2IiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNjAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjcxMCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNzEwIiByPSIxMCIvPjxwYXRoIGQ9Ik00MCw5NiBROTYsOTYgOTYsNDAiLz48cGF0aCBkPSJNMTEwNCw0MCBRMTEwNCw5NiAxMTYwLDk2Ii8+PHBhdGggZD0iTTQwLDY1NCBROTYsNjU0IDk2LDcxMCIvPjxwYXRoIGQ9Ik0xMTA0LDcxMCBRMTEwNCw2NTQgMTE2MCw2NTQiLz48L2c+PC9zdmc+"}, {"id": "desert-sunset", "name": "Desert Sunset", "textColor": "#fff9ef", "subColor": "#fde6c4", "brandColor": "#fde08d", "accent": "#f59e0b", "swatch": "linear-gradient(135deg,#4c1d45,#b45309)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJkcyIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiMyZDE2M2MiLz48c3RvcCBvZmZzZXQ9IjQ1JSIgc3RvcC1jb2xvcj0iIzdjMmQ0YSIvPjxzdG9wIG9mZnNldD0iNzglIiBzdG9wLWNvbG9yPSIjYzI1OTM0Ii8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wLWNvbG9yPSIjZTU5YTQ3Ii8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InN1biIgY3g9IjUwJSIgY3k9IjcyJSIgcj0iMzYlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmZmMWI4IiBzdG9wLW9wYWNpdHk9IjAuNTUiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNmZmYxYjgiIHN0b3Atb3BhY2l0eT0iMCIvPjwvcmFkaWFsR3JhZGllbnQ+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNkcykiLz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjc3VuKSIvPjxnPjxjaXJjbGUgY3g9IjExMCIgY3k9Ijk1IiByPSIyLjIiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIxODUiIGN5PSIxNjAiIHI9IjEuNCIgZmlsbD0iI2ZmZjRjYyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjI2MCIgY3k9IjcyIiByPSIxLjgiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIzNDAiIGN5PSIxNDUiIHI9IjEuMiIgZmlsbD0iI2ZmZjRjYyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjQzMCIgY3k9Ijg1IiByPSIyLjAiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI1MjAiIGN5PSIxMjAiIHI9IjEuMyIgZmlsbD0iI2ZmZjRjYyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjY4MCIgY3k9IjgyIiByPSIxLjYiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI3NzAiIGN5PSIxMzgiIHI9IjIuMSIgZmlsbD0iI2ZmZjRjYyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9Ijg1NSIgY3k9IjcwIiByPSIxLjQiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI5NDAiIGN5PSIxNTIiIHI9IjEuOSIgZmlsbD0iI2ZmZjRjYyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjEwMzAiIGN5PSI5MCIgcj0iMi4zIiBmaWxsPSIjZmZmNGNjIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTEwNSIgY3k9IjE3NSIgcj0iMS41IiBmaWxsPSIjZmZmNGNjIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTUwIiBjeT0iMjYwIiByPSIxLjMiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSIxMDYwIiBjeT0iMjkwIiByPSIxLjQiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI5MCIgY3k9IjQxMCIgcj0iMS42IiBmaWxsPSIjZmZmNGNjIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMTExNSIgY3k9IjQzMCIgcj0iMS44IiBmaWxsPSIjZmZmNGNjIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iMjE1IiBjeT0iNTIwIiByPSIxLjIiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48Y2lyY2xlIGN4PSI5OTUiIGN5PSI1NDAiIHI9IjEuMyIgZmlsbD0iI2ZmZjRjYyIgb3BhY2l0eT0iMC42NSIvPjxjaXJjbGUgY3g9IjMxMCIgY3k9IjYzMCIgcj0iMS40IiBmaWxsPSIjZmZmNGNjIiBvcGFjaXR5PSIwLjY1Ii8+PGNpcmNsZSBjeD0iODg1IiBjeT0iNjIwIiByPSIxLjUiIGZpbGw9IiNmZmY0Y2MiIG9wYWNpdHk9IjAuNjUiLz48L2c+PHBhdGggZD0iTTAsNTkwIFEyNDAsNTE1IDUyMCw1NzUgVDEyMDAsNTYwIEwxMjAwLDc1MCBMMCw3NTAgWiIgZmlsbD0iIzRhMWQyNCIgb3BhY2l0eT0iMC41OCIvPjxwYXRoIGQ9Ik0wLDY1MCBRMzIwLDU4NSA2ODAsNjQ1IFQxMjAwLDYyNSBMMTIwMCw3NTAgTDAsNzUwIFoiIGZpbGw9IiMyYzEwMTYiIG9wYWNpdHk9IjAuNzgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDU1LDApIj48bGluZSB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMTE4IiBzdHJva2U9IiNmN2Q0N2MiIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIwLjgiLz48Y2lyY2xlIGN4PSIwIiBjeT0iMTQwIiByPSIzMiIgZmlsbD0iI2ZmZjNjNCIgb3BhY2l0eT0iMC4yMiIvPjxwYXRoIGQ9Ik0tOCwxMTggTDgsMTE4IEwxNCwxMzAgTDExLDE1MiBMMCwxNjIgTC0xMSwxNTIgTC0xNCwxMzAgWiIgZmlsbD0iI2Y3ZDQ3YyIgb3BhY2l0eT0iMC44OCIvPjxwYXRoIGQ9Ik0tNywxMzIgTDcsMTMyIEw2LDE0OSBMMCwxNTQgTC02LDE0OSBaIiBmaWxsPSIjZmZmM2M0IiBvcGFjaXR5PSIwLjkiLz48L2c+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZjdkNDdjIiBzdHJva2Utd2lkdGg9IjEuNiIgb3BhY2l0eT0iMC40MiI+PHJlY3QgeD0iMjgiIHk9IjI4IiB3aWR0aD0iMTE0NCIgaGVpZ2h0PSI2OTQiIHJ4PSIyMiIvPjxyZWN0IHg9IjQwIiB5PSI0MCIgd2lkdGg9IjExMjAiIGhlaWdodD0iNjcwIiByeD0iMTYiIG9wYWNpdHk9IjAuNSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNDAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iMTE2MCIgY3k9IjQwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNzEwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNjAiIGN5PSI3MTAiIHI9IjEwIi8+PHBhdGggZD0iTTQwLDk2IFE5Niw5NiA5Niw0MCIvPjxwYXRoIGQ9Ik0xMTA0LDQwIFExMTA0LDk2IDExNjAsOTYiLz48cGF0aCBkPSJNNDAsNjU0IFE5Niw2NTQgOTYsNzEwIi8+PHBhdGggZD0iTTExMDQsNzEwIFExMTA0LDY1NCAxMTYwLDY1NCIvPjwvZz48L3N2Zz4="}, {"id": "teal-zellige", "name": "Teal Zellige", "textColor": "#f0fdfa", "subColor": "#ccfbf1", "brandColor": "#fcd34d", "accent": "#14b8a6", "swatch": "linear-gradient(135deg,#0f3d47,#0d6f73)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJ0eiIgY3g9IjUwJSIgY3k9IjQyJSIgcj0iNzQlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjMTQ3YTdmIi8+PHN0b3Agb2Zmc2V0PSI2MiUiIHN0b3AtY29sb3I9IiMwYjQ2NGUiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMwNjI1MmIiLz48L3JhZGlhbEdyYWRpZW50PjxwYXR0ZXJuIGlkPSJnZW8iIHdpZHRoPSI4MCIgaGVpZ2h0PSI4MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOTlmNmU0IiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iMC4xOCI+PHBvbHlnb24gcG9pbnRzPSI0MC4wLDYgNzQsNDAuMCA0MC4wLDc0IDYsNDAuMCIvPjxyZWN0IHg9IjIwLjAiIHk9IjIwLjAiIHdpZHRoPSI0MC4wIiBoZWlnaHQ9IjQwLjAiLz48Y2lyY2xlIGN4PSI0MC4wIiBjeT0iNDAuMCIgcj0iMTcuMCIvPjxwYXRoIGQ9Ik0wLDQwLjAgTDQwLjAsMCBMODAsNDAuMCBMNDAuMCw4MCBaIiBvcGFjaXR5PSIwLjU1Ii8+PC9nPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSJ1cmwoI3R6KSIvPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNnZW8pIi8+PGVsbGlwc2UgY3g9IjYwMCIgY3k9IjM2NSIgcng9IjQ0MCIgcnk9IjIzMCIgZmlsbD0iIzA0MjIyOCIgb3BhY2l0eT0iMC4yOCIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzk5ZjZlNCIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuNDIiPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjExNDQiIGhlaWdodD0iNjk0IiByeD0iMjIiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMTIwIiBoZWlnaHQ9IjY3MCIgcng9IjE2IiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNjAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjcxMCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNzEwIiByPSIxMCIvPjxwYXRoIGQ9Ik00MCw5NiBROTYsOTYgOTYsNDAiLz48cGF0aCBkPSJNMTEwNCw0MCBRMTEwNCw5NiAxMTYwLDk2Ii8+PHBhdGggZD0iTTQwLDY1NCBROTYsNjU0IDk2LDcxMCIvPjxwYXRoIGQ9Ik0xMTA0LDcxMCBRMTEwNCw2NTQgMTE2MCw2NTQiLz48L2c+PC9zdmc+"}, {"id": "parchment", "name": "Warm Parchment", "textColor": "#2c2214", "subColor": "#6b5539", "brandColor": "#9a6f19", "accent": "#b08425", "swatch": "linear-gradient(135deg,#f8f0dc,#e6d4b0)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJwbSIgY3g9IjUwJSIgY3k9IjQ1JSIgcj0iNzUlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjZmRmOWVmIi8+PHN0b3Agb2Zmc2V0PSI2OCUiIHN0b3AtY29sb3I9IiNmMmU2Y2IiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiNlMmNlYTUiLz48L3JhZGlhbEdyYWRpZW50PjxwYXR0ZXJuIGlkPSJnZW8iIHdpZHRoPSI5MiIgaGVpZ2h0PSI5MiIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYTY3YzIyIiBzdHJva2Utd2lkdGg9IjEuMiIgb3BhY2l0eT0iMC4xMSI+PHBvbHlnb24gcG9pbnRzPSI0Ni4wLDYgODYsNDYuMCA0Ni4wLDg2IDYsNDYuMCIvPjxyZWN0IHg9IjIzLjAiIHk9IjIzLjAiIHdpZHRoPSI0Ni4wIiBoZWlnaHQ9IjQ2LjAiLz48Y2lyY2xlIGN4PSI0Ni4wIiBjeT0iNDYuMCIgcj0iMTkuNTUiLz48cGF0aCBkPSJNMCw0Ni4wIEw0Ni4wLDAgTDkyLDQ2LjAgTDQ2LjAsOTIgWiIgb3BhY2l0eT0iMC41NSIvPjwvZz48L3BhdHRlcm4+PC9kZWZzPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNwbSkiLz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjZ2VvKSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E2N2MyMiIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuNjIiPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjExNDQiIGhlaWdodD0iNjk0IiByeD0iMjIiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMTIwIiBoZWlnaHQ9IjY3MCIgcng9IjE2IiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNjAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjcxMCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNzEwIiByPSIxMCIvPjxwYXRoIGQ9Ik00MCw5NiBROTYsOTYgOTYsNDAiLz48cGF0aCBkPSJNMTEwNCw0MCBRMTEwNCw5NiAxMTYwLDk2Ii8+PHBhdGggZD0iTTQwLDY1NCBROTYsNjU0IDk2LDcxMCIvPjxwYXRoIGQ9Ik0xMTA0LDcxMCBRMTEwNCw2NTQgMTE2MCw2NTQiLz48L2c+PC9zdmc+"}, {"id": "rose-dusk", "name": "Rose Dusk", "textColor": "#fff1f5", "subColor": "#f5d0dc", "brandColor": "#f9c6d4", "accent": "#e11d48", "swatch": "linear-gradient(135deg,#3a1929,#702b49)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJyZCIgY3g9IjUwJSIgY3k9IjM4JSIgcj0iNzIlIj48c3RvcCBvZmZzZXQ9IjAlIiBzdG9wLWNvbG9yPSIjN2MzMzUyIi8+PHN0b3Agb2Zmc2V0PSI2MCUiIHN0b3AtY29sb3I9IiM0NTFjMmYiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiMyMjBkMTciLz48L3JhZGlhbEdyYWRpZW50PjxwYXR0ZXJuIGlkPSJnZW8iIHdpZHRoPSIxMDQiIGhlaWdodD0iMTA0IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNmOWM2ZDQiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIwLjEyIj48cG9seWdvbiBwb2ludHM9IjUyLjAsNiA5OCw1Mi4wIDUyLjAsOTggNiw1Mi4wIi8+PHJlY3QgeD0iMjYuMCIgeT0iMjYuMCIgd2lkdGg9IjUyLjAiIGhlaWdodD0iNTIuMCIvPjxjaXJjbGUgY3g9IjUyLjAiIGN5PSI1Mi4wIiByPSIyMi4wOTk5OTk5OTk5OTk5OTgiLz48cGF0aCBkPSJNMCw1Mi4wIEw1Mi4wLDAgTDEwNCw1Mi4wIEw1Mi4wLDEwNCBaIiBvcGFjaXR5PSIwLjU1Ii8+PC9nPjwvcGF0dGVybj48L2RlZnM+PHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSJ1cmwoI3JkKSIvPjxyZWN0IHdpZHRoPSIxMjAwIiBoZWlnaHQ9Ijc1MCIgZmlsbD0idXJsKCNnZW8pIi8+PGNpcmNsZSBjeD0iMjMwIiBjeT0iMjEwIiByPSIxMjAiIGZpbGw9IiNmYmNmZTgiIG9wYWNpdHk9IjAuMDYiLz48Y2lyY2xlIGN4PSI5NjAiIGN5PSI1NDAiIHI9IjE1MCIgZmlsbD0iI2ZiY2ZlOCIgb3BhY2l0eT0iMC4wNSIvPjxnIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Y0YjZjMiIgc3Ryb2tlLXdpZHRoPSIxLjYiIG9wYWNpdHk9IjAuNDgiPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjExNDQiIGhlaWdodD0iNjk0IiByeD0iMjIiLz48cmVjdCB4PSI0MCIgeT0iNDAiIHdpZHRoPSIxMTIwIiBoZWlnaHQ9IjY3MCIgcng9IjE2IiBvcGFjaXR5PSIwLjUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjQwIiByPSIxMCIvPjxjaXJjbGUgY3g9IjExNjAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjcxMCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNzEwIiByPSIxMCIvPjxwYXRoIGQ9Ik00MCw5NiBROTYsOTYgOTYsNDAiLz48cGF0aCBkPSJNMTEwNCw0MCBRMTEwNCw5NiAxMTYwLDk2Ii8+PHBhdGggZD0iTTQwLDY1NCBROTYsNjU0IDk2LDcxMCIvPjxwYXRoIGQ9Ik0xMTA0LDcxMCBRMTEwNCw2NTQgMTE2MCw2NTQiLz48L2c+PC9zdmc+"}, {"id": "pearl-gold", "name": "Pearl & Gold", "textColor": "#162033", "subColor": "#475569", "brandColor": "#a17516", "accent": "#c9a227", "swatch": "linear-gradient(135deg,#ffffff,#e2e8f0)", "url": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAwIDc1MCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJwZyIgeDE9IjAiIHkxPSIwIiB4Mj0iMSIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiNmZmZmZmYiLz48c3RvcCBvZmZzZXQ9IjUyJSIgc3RvcC1jb2xvcj0iI2YxZjVmOSIvPjxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcC1jb2xvcj0iI2UyZThmMCIvPjwvbGluZWFyR3JhZGllbnQ+PHBhdHRlcm4gaWQ9ImdlbyIgd2lkdGg9Ijk2IiBoZWlnaHQ9Ijk2IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNiNThjMmMiIHN0cm9rZS13aWR0aD0iMS4yIiBvcGFjaXR5PSIwLjA5Ij48cG9seWdvbiBwb2ludHM9IjQ4LjAsNiA5MCw0OC4wIDQ4LjAsOTAgNiw0OC4wIi8+PHJlY3QgeD0iMjQuMCIgeT0iMjQuMCIgd2lkdGg9IjQ4LjAiIGhlaWdodD0iNDguMCIvPjxjaXJjbGUgY3g9IjQ4LjAiIGN5PSI0OC4wIiByPSIyMC40Ii8+PHBhdGggZD0iTTAsNDguMCBMNDguMCwwIEw5Niw0OC4wIEw0OC4wLDk2IFoiIG9wYWNpdHk9IjAuNTUiLz48L2c+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTIwMCIgaGVpZ2h0PSI3NTAiIGZpbGw9InVybCgjcGcpIi8+PHJlY3Qgd2lkdGg9IjEyMDAiIGhlaWdodD0iNzUwIiBmaWxsPSJ1cmwoI2dlbykiLz48cGF0aCBkPSJNMjMwLDc1MCBMMjMwLDM2MCBRMjMwLDEzMCA2MDAsNzggUTk3MCwxMzAgOTcwLDM2MCBMOTcwLDc1MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjYzlhMjI3IiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9IjAuMjgiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNjOWEyMjciIHN0cm9rZS13aWR0aD0iMS42IiBvcGFjaXR5PSIwLjU1Ij48cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSIxMTQ0IiBoZWlnaHQ9IjY5NCIgcng9IjIyIi8+PHJlY3QgeD0iNDAiIHk9IjQwIiB3aWR0aD0iMTEyMCIgaGVpZ2h0PSI2NzAiIHJ4PSIxNiIgb3BhY2l0eT0iMC41Ii8+PGNpcmNsZSBjeD0iNDAiIGN5PSI0MCIgcj0iMTAiLz48Y2lyY2xlIGN4PSIxMTYwIiBjeT0iNDAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iNDAiIGN5PSI3MTAiIHI9IjEwIi8+PGNpcmNsZSBjeD0iMTE2MCIgY3k9IjcxMCIgcj0iMTAiLz48cGF0aCBkPSJNNDAsOTYgUTk2LDk2IDk2LDQwIi8+PHBhdGggZD0iTTExMDQsNDAgUTExMDQsOTYgMTE2MCw5NiIvPjxwYXRoIGQ9Ik00MCw2NTQgUTk2LDY1NCA5Niw3MTAiLz48cGF0aCBkPSJNMTEwNCw3MTAgUTExMDQsNjU0IDExNjAsNjU0Ii8+PC9nPjwvc3ZnPg=="}];
+  const ISLAMIC_GREETINGS = [{"cat": "Daily & Peace", "arabic": "السَّلَامُ عَلَيْكُمْ", "translit": "As-salamu alaykum", "english": "Peace be upon you", "occasion": "Universal Islamic greeting when meeting anyone or entering a home", "reply": "Wa alaykum as-salam (وَعَلَيْكُمُ السَّلَامُ)"}, {"cat": "Daily & Peace", "arabic": "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ", "translit": "As-salamu alaykum wa rahmatullahi wa barakatuh", "english": "Peace be upon you, and the mercy of Allah and His blessings", "occasion": "Complete Sunnah greeting (carries 30 rewards)", "reply": "Wa alaykum as-salam wa rahmatullahi wa barakatuh"}, {"cat": "Daily & Peace", "arabic": "وَعَلَيْكُمُ السَّلَامُ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ", "translit": "Wa alaykum as-salam wa rahmatullahi wa barakatuh", "english": "And upon you be peace, and the mercy of Allah and His blessings", "occasion": "Complete reply to the greeting of peace (Quran 4:86)", "reply": ""}, {"cat": "Daily & Peace", "arabic": "أَهْلًا وَسَهْلًا", "translit": "Ahlan wa sahlan", "english": "Welcome (make yourself at home)", "occasion": "Warmly welcoming guests, friends, or family", "reply": "Ahlan bik / Ahlan bikum"}, {"cat": "Daily & Peace", "arabic": "مَرْحَبًا", "translit": "Marhaban", "english": "Hello / Welcome", "occasion": "Warm everyday greeting", "reply": "Marhaban bik"}, {"cat": "Daily & Peace", "arabic": "صَبَاحُ الْخَيْرِ", "translit": "Sabah al-khayr", "english": "Good morning (morning of goodness)", "occasion": "Morning greeting", "reply": "Sabah an-nur (صَبَاحُ النُّورِ)"}, {"cat": "Daily & Peace", "arabic": "مَسَاءُ الْخَيْرِ", "translit": "Masa’ al-khayr", "english": "Good evening (evening of goodness)", "occasion": "Evening greeting", "reply": "Masa’ an-nur (مَسَاءُ النُّورِ)"}, {"cat": "Daily & Peace", "arabic": "فِي أَمَانِ اللَّهِ", "translit": "Fi amanillah", "english": "May you be in the protection of Allah", "occasion": "Parting blessing when saying goodbye", "reply": "Fi hifzillah / Wa iyyakum"}, {"cat": "Daily & Peace", "arabic": "حَيَّاكَ اللَّهُ", "translit": "Hayyak Allah", "english": "May Allah grant you life and honor", "occasion": "Warm welcoming greeting to a brother (female: Hayyaki Allah)", "reply": "Wa hayyak / Barakallahu feek"}, {"cat": "Daily & Peace", "arabic": "تُصْبِحُ عَلَى خَيْرٍ", "translit": "Tusbihu ala khayr", "english": "May you wake up to goodness (Good night)", "occasion": "Nighttime farewell (female: Tusbihi ala khayr)", "reply": "Wa anta min ahlih (And you too)"}, {"cat": "Phrases & Dhikr", "arabic": "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", "translit": "Bismillahir-Rahmanir-Rahim", "english": "In the name of Allah, the Most Compassionate, the Most Merciful", "occasion": "Beginning any good deed, recitation, or journey", "reply": ""}, {"cat": "Phrases & Dhikr", "arabic": "الْحَمْدُ لِلَّهِ", "translit": "Alhamdulillah", "english": "All praise and thanks are due to Allah", "occasion": "Gratitude, good news, after eating, sneezing, or answering 'How are you?'", "reply": "Yarhamukallah (when sneezing)"}, {"cat": "Phrases & Dhikr", "arabic": "سُبْحَانَ اللَّهِ", "translit": "SubhanAllah", "english": "Glory be to Allah", "occasion": "In awe of Allah’s creation or as remembrance", "reply": ""}, {"cat": "Phrases & Dhikr", "arabic": "اللَّهُ أَكْبَرُ", "translit": "Allahu Akbar", "english": "Allah is the Greatest", "occasion": "In prayer, awe, joy, and Eid takbeer", "reply": ""}, {"cat": "Phrases & Dhikr", "arabic": "مَا شَاءَ اللَّهُ تَبَارَكَ اللَّهُ", "translit": "Mashallah tabarakallah", "english": "What Allah has willed; blessed is Allah", "occasion": "Admiring a blessing, child, home, or achievement (guards against envy)", "reply": "Barakallahu feek"}, {"cat": "Phrases & Dhikr", "arabic": "إِنْ شَاءَ اللَّهُ", "translit": "Insha’Allah", "english": "If Allah wills", "occasion": "Speaking about any future plan or hope (Quran 18:23–24)", "reply": ""}, {"cat": "Phrases & Dhikr", "arabic": "جَزَاكَ اللَّهُ خَيْرًا", "translit": "Jazakallahu khayran", "english": "May Allah reward you with goodness", "occasion": "Most complete way of thanking someone (Tirmidhi)", "reply": "Wa iyyakum / Wa antum fa jazakumullahu khayran"}, {"cat": "Phrases & Dhikr", "arabic": "بَارَكَ اللَّهُ فِيكَ", "translit": "Barakallahu feek", "english": "May Allah bless you", "occasion": "Thanking, praising, or congratulating someone (plural: feekum)", "reply": "Wa feeka barakallah"}, {"cat": "Phrases & Dhikr", "arabic": "أَسْتَغْفِرُ اللَّهَ", "translit": "Astaghfirullah", "english": "I seek forgiveness from Allah", "occasion": "Seeking forgiveness after a mistake or throughout the day", "reply": ""}, {"cat": "Phrases & Dhikr", "arabic": "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ", "translit": "La hawla wa la quwwata illa billah", "english": "There is no power and no strength except with Allah", "occasion": "In difficulty or marvel; a treasure of Paradise (Bukhari & Muslim)", "reply": ""}, {"cat": "Phrases & Dhikr", "arabic": "يَرْحَمُكَ اللَّهُ", "translit": "Yarhamukallah", "english": "May Allah have mercy on you", "occasion": "Said when someone sneezes and says Alhamdulillah", "reply": "Yahdikumullahu wa yuslihu balakum"}, {"cat": "Phrases & Dhikr", "arabic": "صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ", "translit": "Sallallahu alayhi wa sallam", "english": "May Allah send blessings and peace upon him", "occasion": "Whenever the Prophet Muhammad ﷺ is mentioned", "reply": ""}, {"cat": "Ramadan & Eid", "arabic": "رَمَضَانُ مُبَارَكٌ", "translit": "Ramadan Mubarak", "english": "Blessed Ramadan", "occasion": "Greeting at the arrival of the blessed month of Ramadan", "reply": "Ramadan Kareem / Alayna wa alaykum"}, {"cat": "Ramadan & Eid", "arabic": "رَمَضَانُ كَرِيمٌ", "translit": "Ramadan Kareem", "english": "Generous Ramadan", "occasion": "Wishing generosity, mercy, and abundance in Ramadan", "reply": "Allahu Akram (Allah is Most Generous)"}, {"cat": "Ramadan & Eid", "arabic": "مُبَارَكٌ عَلَيْكُمُ الشَّهْرُ", "translit": "Mubarak alaykum ash-shahr", "english": "May this blessed month be auspicious for you", "occasion": "Traditional greeting welcoming Ramadan", "reply": "Alayna wa alaykum"}, {"cat": "Ramadan & Eid", "arabic": "عِيدٌ مُبَارَكٌ", "translit": "Eid Mubarak", "english": "Blessed Eid", "occasion": "Celebration greeting on Eid al-Fitr and Eid al-Adha", "reply": "Taqabbal Allahu minna wa minkum"}, {"cat": "Ramadan & Eid", "arabic": "عِيدٌ سَعِيدٌ", "translit": "Eid Sa’id", "english": "Happy Eid", "occasion": "Warm joyous greeting on Eid", "reply": "Kullu aam wa antum bi-khayr"}, {"cat": "Ramadan & Eid", "arabic": "تَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ", "translit": "Taqabbal Allahu minna wa minkum", "english": "May Allah accept (good deeds) from us and from you", "occasion": "Greeting of the Companions on the day of Eid", "reply": "Wa minkum taqabbal ya Kareem"}, {"cat": "Ramadan & Eid", "arabic": "كُلُّ عَامٍ وَأَنْتُمْ بِخَيْرٍ", "translit": "Kullu aam wa antum bi-khayr", "english": "May every year find you in goodness", "occasion": "Wishing well on Eid, Ramadan, and Islamic New Year", "reply": "Wa antum bi-khayr wa sihhah wa salamah"}, {"cat": "Ramadan & Eid", "arabic": "عَسَاكُمْ مِنْ عُوَّادِهِ", "translit": "Asakum min awaduh", "english": "May you be among those who live to celebrate it again", "occasion": "Warm traditional Eid & Ramadan wish", "reply": "Alayna wa alaykum bil-khayr"}, {"cat": "Friday & New Year", "arabic": "جُمُعَةٌ مُبَارَكَةٌ", "translit": "Jumu’ah Mubarakah", "english": "Blessed Friday", "occasion": "Friday greeting; reminder to read Surah al-Kahf and send salawat", "reply": "Alayna wa alaykum"}, {"cat": "Friday & New Year", "arabic": "سَنَةٌ هِجْرِيَّةٌ سَعِيدَةٌ", "translit": "Sanah Hijriyyah Sa’idah", "english": "Happy Islamic (Hijri) New Year", "occasion": "Greeting at the start of Muharram", "reply": "Kullu aam wa antum bi-khayr"}, {"cat": "Friday & New Year", "arabic": "اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", "translit": "Allahumma salli wa sallim ala Nabiyyina Muhammad", "english": "O Allah, send peace and blessings upon our Prophet Muhammad", "occasion": "Sent abundantly on Fridays and in gatherings", "reply": "Ameen"}, {"cat": "Weddings & Family", "arabic": "بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ", "translit": "Barakallahu lakuma wa baraka alaykuma wa jama’a baynakuma fi khayr", "english": "May Allah bless you both, shower His blessings upon you, and unite you in goodness", "occasion": "Authentic Prophetic wedding duah (Abu Dawud & Tirmidhi)", "reply": "Wa baraka feekum wa jazakumullahu khayran"}, {"cat": "Weddings & Family", "arabic": "بُورِكَ لَكَ فِي الْمَوْهُوبِ لَكَ", "translit": "Burika laka fil-mawhubi lak", "english": "May Allah bless you in the gift (new child) He has given you", "occasion": "Congratulating parents on the birth of a new baby", "reply": "Barakallahu feek wa baraka alayk"}, {"cat": "Weddings & Family", "arabic": "مَنْزِلٌ مُبَارَكٌ", "translit": "Manzilun Mubarak", "english": "Blessed new home", "occasion": "Congratulating someone moving into a new house", "reply": "Barakallahu feek"}, {"cat": "Hajj & Travel", "arabic": "حَجٌّ مَبْرُورٌ وَسَعْيٌ مَشْكُورٌ", "translit": "Hajjun Mabroor wa Sa’yun Mashkoor", "english": "An accepted Hajj and a rewarded effort", "occasion": "Congratulating a pilgrim returning from Hajj", "reply": "Wa jazakallahu khayran"}, {"cat": "Hajj & Travel", "arabic": "عُمْرَةٌ مَقْبُولَةٌ", "translit": "Umrah Maqboolah", "english": "An accepted Umrah", "occasion": "Greeting someone returning from Umrah", "reply": "Ameen, wa jazakallahu khayran"}, {"cat": "Hajj & Travel", "arabic": "فِي حِفْظِ اللَّهِ", "translit": "Fi hifzillah", "english": "In the safe keeping of Allah", "occasion": "Farewell blessing for a traveler", "reply": "Barakallahu feek"}, {"cat": "Hajj & Travel", "arabic": "عَوْدًا حَمِيدًا", "translit": "Awdan hamidan", "english": "Welcome back safely and with praise", "occasion": "Welcoming someone home from travel or pilgrimage", "reply": "Jazakallahu khayran"}, {"cat": "Wishes & Condolences", "arabic": "أَلْفُ مَبْرُوكٍ", "translit": "Alf Mabrook", "english": "A thousand congratulations", "occasion": "Celebrating graduation, new job, or any joyous milestone", "reply": "Allahu yubarik feek"}, {"cat": "Wishes & Condolences", "arabic": "لَا بَأْسَ طَهُورٌ إِنْ شَاءَ اللَّهُ", "translit": "La ba’sa tahurun insha’Allah", "english": "No harm; it is a purification (from sins), if Allah wills", "occasion": "Prophetic greeting when visiting the sick (Bukhari)", "reply": "Ameen, jazakallahu khayran"}, {"cat": "Wishes & Condolences", "arabic": "شَفَاكَ اللَّهُ وَعَافَاكَ", "translit": "Shafakallahu wa afak", "english": "May Allah grant you healing and wellness", "occasion": "Get well soon prayer (female: Shafakillahu wa afak)", "reply": "Ameen, barakallahu feek"}, {"cat": "Wishes & Condolences", "arabic": "إِنَّا لِلَّهِ وَإِنَّا إِلَيْهِ رَاجِعُونَ", "translit": "Inna lillahi wa inna ilayhi raji’un", "english": "Truly, to Allah we belong and to Him we shall return", "occasion": "Upon hearing of a passing or any hardship (Quran 2:156)", "reply": ""}, {"cat": "Wishes & Condolences", "arabic": "أَعْظَمَ اللَّهُ أَجْرَكَ وَأَحْسَنَ عَزَاءَكَ", "translit": "A’zamallahu ajraka wa ahsana aza’ak", "english": "May Allah magnify your reward and comfort you in your grief", "occasion": "Traditional condolence greeting to a bereaved family", "reply": "Jazakallahu khayran"}];
+  const GREET_CATS = ['All', 'Daily & Peace', 'Phrases & Dhikr', 'Ramadan & Eid', 'Friday & New Year', 'Weddings & Family', 'Hajj & Travel', 'Wishes & Condolences'];
+
+  let activeGreetCat = 'All';
+  let activeGreetIdx = 0;
+  let activeBgId = GREETING_BGS[0].id;
+  let customBgDataUrl = null;
+  let activeGreetFont = 'ruqaa';
+
+  try {
+    const savedBg = localStorage.getItem('recite.greetBgId');
+    if(savedBg && GREETING_BGS.some(b => b.id === savedBg)) activeBgId = savedBg;
+    const savedFont = localStorage.getItem('recite.greetFont');
+    if(savedFont && ['ruqaa','amiri','kufi'].includes(savedFont)) activeGreetFont = savedFont;
+  } catch(e){}
+
+  const greetCardBg = document.getElementById('greetCardBg');
+  const greetCardScrim = document.getElementById('greetCardScrim');
+  const greetCardCat = document.getElementById('greetCardCat');
+  const greetCardAr = document.getElementById('greetCardAr');
+  const greetCardTranslit = document.getElementById('greetCardTranslit');
+  const greetCardEn = document.getElementById('greetCardEn');
+  const greetBrandWm = document.getElementById('greetBrandWm');
+  const greetOccasion = document.getElementById('greetOccasion');
+  const greetReplyWrap = document.getElementById('greetReplyWrap');
+  const greetReply = document.getElementById('greetReply');
+  const greetBgStrip = document.getElementById('greetBgStrip');
+  const greetBgUpload = document.getElementById('greetBgUpload');
+  const greetCatRow = document.getElementById('greetCatRow');
+  const greetGrid = document.getElementById('greetGrid');
+  const greetSearchInput = document.getElementById('greetSearchInput');
+  const greetCountChip = document.getElementById('greetCountChip');
+  const greetCopyBtn = document.getElementById('greetCopyBtn');
+  const greetSaveBtn = document.getElementById('greetSaveBtn');
+  const greetPrevBtn = document.getElementById('greetPrevBtn');
+  const greetNextBtn = document.getElementById('greetNextBtn');
+
+  function getActiveBg(){
+    if(customBgDataUrl) {
+      return { id: 'custom', name: 'Custom Photo', url: customBgDataUrl, textColor: '#ffffff', subColor: '#e2e8f0', brandColor: '#fde68a', isLight: false };
+    }
+    const b = GREETING_BGS.find(x => x.id === activeBgId) || GREETING_BGS[0];
+    return { ...b, isLight: b.id === 'parchment' || b.id === 'pearl-gold' };
+  }
+
+  function renderGreetCard(){
+    if(!greetCardAr) return;
+    const item = ISLAMIC_GREETINGS[activeGreetIdx] || ISLAMIC_GREETINGS[0];
+    const bg = getActiveBg();
+    greetCardBg.src = bg.url;
+    greetCardCat.textContent = item.cat;
+    greetCardAr.textContent = item.arabic;
+    greetCardAr.className = 'greet-ar' + (activeGreetFont === 'amiri' ? ' font-amiri' : activeGreetFont === 'kufi' ? ' font-kufi' : '') + (bg.isLight ? ' light-bg' : '');
+    greetCardAr.style.color = bg.textColor;
+    greetCardTranslit.textContent = item.translit;
+    greetCardTranslit.style.color = bg.subColor;
+    greetCardTranslit.classList.toggle('light-bg', bg.isLight);
+    greetCardEn.textContent = item.english;
+    greetCardEn.style.color = bg.textColor;
+    greetCardEn.classList.toggle('light-bg', bg.isLight);
+    greetCardScrim.classList.toggle('light-bg', bg.isLight);
+    greetCardCat.classList.toggle('light-bg', bg.isLight);
+    greetBrandWm.style.color = bg.brandColor;
+    greetBrandWm.classList.toggle('light-bg', bg.isLight);
+    greetOccasion.textContent = item.occasion;
+    if(item.reply){
+      greetReplyWrap.hidden = false;
+      greetReply.textContent = item.reply;
+    } else {
+      greetReplyWrap.hidden = true;
+    }
+    document.querySelectorAll('.greet-font-pill').forEach(p => p.classList.toggle('active', p.dataset.gfont === activeGreetFont));
+  }
+
+  function renderGreetBgStrip(){
+    if(!greetBgStrip) return;
+    greetBgStrip.innerHTML = GREETING_BGS.map(b => (
+      '<button type="button" class="greet-swatch' + (!customBgDataUrl && b.id === activeBgId ? ' active' : '') + '" ' +
+        'title="' + b.name + '" aria-label="Background: ' + b.name + '" data-bgid="' + b.id + '" ' +
+        'style="background:' + b.swatch + '"></button>'
+    )).join('') + '<button type="button" class="greet-swatch upload' + (customBgDataUrl ? ' active' : '') + '" id="greetUploadTile" title="Upload your own background image">+ Photo</button>';
+
+    greetBgStrip.querySelectorAll('[data-bgid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        customBgDataUrl = null;
+        activeBgId = btn.dataset.bgid;
+        try { localStorage.setItem('recite.greetBgId', activeBgId); } catch(e){}
+        renderGreetBgStrip();
+        renderGreetCard();
+      });
+    });
+    const upTile = document.getElementById('greetUploadTile');
+    if(upTile && greetBgUpload) upTile.addEventListener('click', () => greetBgUpload.click());
+  }
+
+  if(greetBgUpload){
+    greetBgUpload.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customBgDataUrl = reader.result;
+        renderGreetBgStrip();
+        renderGreetCard();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.querySelectorAll('.greet-font-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      activeGreetFont = pill.dataset.gfont;
+      try { localStorage.setItem('recite.greetFont', activeGreetFont); } catch(e){}
+      renderGreetCard();
+    });
+  });
+
+  function renderGreetCategories(){
+    if(!greetCatRow) return;
+    greetCatRow.innerHTML = GREET_CATS.map(cat => (
+      '<button type="button" class="chip' + (cat === activeGreetCat ? ' active' : '') + '" role="tab" data-gcat="' + cat + '">' + cat + '</button>'
+    )).join('');
+    greetCatRow.querySelectorAll('[data-gcat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeGreetCat = btn.dataset.gcat;
+        renderGreetCategories();
+        renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+      });
+    });
+  }
+
+  function renderGreetGrid(q){
+    if(!greetGrid) return;
+    const term = (q || '').trim().toLowerCase();
+    const list = ISLAMIC_GREETINGS.map((g, i) => ({ ...g, _idx: i })).filter(g => {
+      if(activeGreetCat !== 'All' && g.cat !== activeGreetCat) return false;
+      if(!term) return true;
+      return g.arabic.includes(term) || g.translit.toLowerCase().includes(term) || g.english.toLowerCase().includes(term) || g.occasion.toLowerCase().includes(term) || g.cat.toLowerCase().includes(term);
+    });
+    if(greetCountChip) greetCountChip.textContent = list.length + (list.length === 1 ? ' Greeting' : ' Greetings');
+    greetGrid.innerHTML = list.map(g => (
+      '<button type="button" class="greet-tile' + (g._idx === activeGreetIdx ? ' active' : '') + '" data-gidx="' + g._idx + '">' +
+        '<div class="greet-tile-ar" lang="ar" dir="rtl">' + g.arabic + '</div>' +
+        '<div class="greet-tile-en">' + g.translit + '</div>' +
+        '<div class="greet-tile-sub">' + g.english + '</div>' +
+      '</button>'
+    )).join('');
+    greetGrid.querySelectorAll('[data-gidx]').forEach(tile => {
+      tile.addEventListener('click', () => {
+        activeGreetIdx = Number(tile.dataset.gidx);
+        renderGreetCard();
+        renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  if(greetSearchInput) greetSearchInput.addEventListener('input', () => renderGreetGrid(greetSearchInput.value));
+  if(greetPrevBtn) greetPrevBtn.addEventListener('click', () => {
+    activeGreetIdx = (activeGreetIdx - 1 + ISLAMIC_GREETINGS.length) % ISLAMIC_GREETINGS.length;
+    renderGreetCard();
+    renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+  });
+  if(greetNextBtn) greetNextBtn.addEventListener('click', () => {
+    activeGreetIdx = (activeGreetIdx + 1) % ISLAMIC_GREETINGS.length;
+    renderGreetCard();
+    renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+  });
+  if(greetCopyBtn) greetCopyBtn.addEventListener('click', () => {
+    const g = ISLAMIC_GREETINGS[activeGreetIdx];
+    const text = g.arabic + '\n' + g.translit + '\n' + g.english + '\n— Recite';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => {
+        greetCopyBtn.textContent = 'Copied ✓';
+        setTimeout(() => { greetCopyBtn.textContent = 'Copy Text'; }, 1600);
+      }).catch(() => {});
+    }
+  });
+  if(greetSaveBtn) greetSaveBtn.addEventListener('click', () => {
+    const g = ISLAMIC_GREETINGS[activeGreetIdx];
+    const bg = getActiveBg();
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 750;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, 1200, 750);
+      // Soft scrim
+      ctx.fillStyle = bg.isLight ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.22)';
+      ctx.fillRect(0, 0, 1200, 750);
+      // Wrap helper
+      function drawCentered(text, y, maxW, lineH, font, color){
+        ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const words = text.split(' ');
+        const lines = []; let cur = '';
+        for(const w of words){
+          const test = cur ? cur + ' ' + w : w;
+          if(ctx.measureText(test).width > maxW && cur){ lines.push(cur); cur = w; } else cur = test;
+        }
+        if(cur) lines.push(cur);
+        const startY = y - ((lines.length - 1) * lineH) / 2;
+        lines.forEach((ln, i) => ctx.fillText(ln, 600, startY + i * lineH));
+      }
+      const arFontFamily = activeGreetFont === 'amiri' ? 'Amiri, serif' : activeGreetFont === 'kufi' ? '"Reem Kufi", sans-serif' : '"Aref Ruqaa", Amiri, serif';
+      ctx.direction = 'rtl';
+      drawCentered(g.arabic, 310, 960, 108, '700 72px ' + arFontFamily, bg.textColor);
+      ctx.direction = 'ltr';
+      drawCentered(g.translit, 470, 920, 44, '700 32px "Plus Jakarta Sans", sans-serif', bg.subColor);
+      drawCentered(g.english, 535, 920, 38, '500 26px "Plus Jakarta Sans", sans-serif', bg.textColor);
+      // App name Recite bottom-left
+      ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = bg.brandColor;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+      ctx.fillText('Recite', 48, 708);
+      try {
+        const a = document.createElement('a');
+        a.download = 'recite-greeting.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      } catch(e){}
+    };
+    img.src = bg.url;
+  });
+
+  renderGreetBgStrip();
+  renderGreetCategories();
+  renderGreetCard();
+  renderGreetGrid('');
+
   function applyHashRoute(){
     const h = (window.location.hash || '').toLowerCase();
     if(h === '#duahs') showDuahs();
@@ -3931,6 +4548,8 @@ Source: ${d.source}`;
       showDuahs();
     }
     else if(h === '#tasbih') showTasbih();
+    else if(h === '#names' || h === '#99names' || h === '#asmaa') showNames();
+    else if(h === '#greetings' || h === '#greeting') showGreetings();
     else goToDashboard();
   }
   applyHashRoute();
