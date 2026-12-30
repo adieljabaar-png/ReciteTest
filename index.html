@@ -4099,7 +4099,7 @@ body[data-theme-color] .rc-theme-item.active{
         <small>Letters &amp; reading</small>
       </div>
     </button>
-    <button class="feature-tab" id="tileSalaah" type="button" onclick="window.location.replace('salaah.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')">
+    <button class="feature-tab" id="tileSalaah" type="button" onclick="window.location.replace('salaah.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark'))">
       <span class="ft-icon">🕌</span>
       <div class="ft-text">
         <strong>Salaah</strong>
@@ -4124,14 +4124,14 @@ body[data-theme-color] .rc-theme-item.active{
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileTasbih" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#tasbih'">
+    <button class="feature-tab" id="tileTasbih" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#tasbih')">
       <span class="ft-icon">📿</span>
       <div class="ft-text">
         <strong>Tasbih</strong>
         <small>Swipe pearl counter</small>
       </div>
     </button>
-    <button class="feature-tab" id="tileHadith" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#hadith'">
+    <button class="feature-tab" id="tileHadith" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#hadith')">
       <span class="ft-icon">📜</span>
       <div class="ft-text">
         <strong>Hadith</strong>
@@ -4140,14 +4140,14 @@ body[data-theme-color] .rc-theme-item.active{
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileAsmaa" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#asmaa'">
+    <button class="feature-tab" id="tileAsmaa" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#asmaa')">
       <span class="ft-icon">✨</span>
       <div class="ft-text">
         <strong>Asmaa ul Husnaa</strong>
         <small>99 Names &amp; audio</small>
       </div>
     </button>
-    <button class="feature-tab" id="tileRamadan" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#ramadan'">
+    <button class="feature-tab" id="tileRamadan" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#ramadan')">
       <span class="ft-icon">🌙</span>
       <div class="ft-text">
         <strong>Ramadan</strong>
@@ -4156,7 +4156,7 @@ body[data-theme-color] .rc-theme-item.active{
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileDailyDuahs" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#duahs'">
+    <button class="feature-tab" id="tileDailyDuahs" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#duahs')">
       <span class="ft-icon">🤲</span>
       <div class="ft-text">
         <strong>Daily Duah’s</strong>
@@ -6732,7 +6732,7 @@ body.rc-tv .rc-bottom-nav button {
     if (x > EDGE_PX && x < w - EDGE_PX) return;
     var target = e.target;
     if (target && target.closest) {
-      if (target.closest('input, select, textarea, [contenteditable="true"], .volume-slider, .qv-vol-slider, .no-swipe-back')) return;
+      if (target.closest('button, a, label, summary, [role="button"], [role="tab"], [role="menuitem"], [onclick], input, select, textarea, [contenteditable="true"], .volume-slider, .qv-vol-slider, .no-swipe-back')) return;
       if (target.closest('#pageEl') && typeof window.__getCoachLayout === "function" && window.__getCoachLayout() === "page") return;
       // Don't block edge touches inside scrollable horizontal carousels
       for (var u = target; u && u !== document.body && u.nodeType === 1; u = u.parentElement) {

@@ -3837,6 +3837,149 @@ Source: ${d.source}`;
       handleSwipeBack();
     }
   }, { passive: true });
+
+  // --- Pointer (mouse / pen / touch fallback) & trackpad wheel swipe-back ---
+  // Preserves the exact same Tasbih screen right-side and leftward swipe protections.
+  let ptrSwipe = null;
+  let lastTouchTs = 0;
+  let wheelSwipe = null;
+  let wheelCooldownUntil = 0;
+  let suppressClickUntil = 0;
+
+  function isTasbihVisible(){
+    return !!(screenTasbih && !screenTasbih.hidden);
+  }
+  function isBlockedAtStart(target, startX){
+    if(isTasbihVisible() && startX >= window.innerWidth * 0.5) return true;
+    return shouldIgnoreSwipeTarget(target);
+  }
+  function hasTextSelection(){
+    const sel = window.getSelection && window.getSelection();
+    return !!(sel && String(sel).length > 0);
+  }
+  function triggerSwipeBackFromPointer(isMouseOrPen){
+    if(isMouseOrPen){
+      const sel = window.getSelection && window.getSelection();
+      if(sel && sel.removeAllRanges) sel.removeAllRanges();
+      suppressClickUntil = Date.now() + 400;
+    }
+    handleSwipeBack();
+  }
+
+  document.addEventListener('touchstart', () => { lastTouchTs = Date.now(); }, { passive: true, capture: true });
+  document.addEventListener('touchend', () => { lastTouchTs = Date.now(); }, { passive: true, capture: true });
+  document.addEventListener('click', (e) => {
+    if(Date.now() < suppressClickUntil){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  if(window.PointerEvent){
+    document.addEventListener('pointerdown', (e) => {
+      if(e.pointerType === 'touch' && Date.now() - lastTouchTs < 600) return;
+      if(e.pointerType !== 'touch' && e.button !== 0 && e.button !== -1) return;
+      if(isBlockedAtStart(e.target, e.clientX) || hasTextSelection()){
+        ptrSwipe = null;
+        return;
+      }
+      ptrSwipe = {
+        id: e.pointerId,
+        type: e.pointerType || 'mouse',
+        x: e.clientX,
+        y: e.clientY,
+        t: Date.now()
+      };
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointermove', (e) => {
+      if(ptrSwipe && ptrSwipe.id === e.pointerId && Math.abs(e.clientY - ptrSwipe.y) > 80){
+        ptrSwipe = null;
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointerup', (e) => {
+      if(!ptrSwipe || ptrSwipe.id !== e.pointerId) return;
+      const s = ptrSwipe;
+      ptrSwipe = null;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      const dt = Date.now() - s.t;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      if(isTasbihVisible() && dx < 0) return;
+      if(absX >= 45 && absX > absY * 1.35 && dt <= 600){
+        const isMouseOrPen = s.type !== 'touch';
+        if(!isMouseOrPen && hasTextSelection()) return;
+        triggerSwipeBackFromPointer(isMouseOrPen);
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointercancel', (e) => {
+      if(ptrSwipe && ptrSwipe.id === e.pointerId) ptrSwipe = null;
+    }, { passive: true, capture: true });
+  } else {
+    document.addEventListener('mousedown', (e) => {
+      if(e.button !== 0 || Date.now() - lastTouchTs < 600) return;
+      if(isBlockedAtStart(e.target, e.clientX) || hasTextSelection()){
+        ptrSwipe = null;
+        return;
+      }
+      ptrSwipe = { id: 'mouse', type: 'mouse', x: e.clientX, y: e.clientY, t: Date.now() };
+    }, { passive: true, capture: true });
+
+    document.addEventListener('mousemove', (e) => {
+      if(ptrSwipe && ptrSwipe.id === 'mouse' && Math.abs(e.clientY - ptrSwipe.y) > 80){
+        ptrSwipe = null;
+      }
+    }, { passive: true, capture: true });
+
+    document.addEventListener('mouseup', (e) => {
+      if(!ptrSwipe || ptrSwipe.id !== 'mouse') return;
+      const s = ptrSwipe;
+      ptrSwipe = null;
+      const dx = e.clientX - s.x;
+      const dy = e.clientY - s.y;
+      const dt = Date.now() - s.t;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+      if(isTasbihVisible() && dx < 0) return;
+      if(absX >= 45 && absX > absY * 1.35 && dt <= 600){
+        triggerSwipeBackFromPointer(true);
+      }
+    }, { passive: true, capture: true });
+  }
+
+  document.addEventListener('wheel', (e) => {
+    if(e.ctrlKey) return;
+    const now = Date.now();
+    if(now < wheelCooldownUntil){ wheelSwipe = null; return; }
+    if(isBlockedAtStart(e.target, e.clientX)){ wheelSwipe = null; return; }
+    const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 400 : 1);
+    const dx = e.deltaX * mult;
+    const dy = e.deltaY * mult;
+    if(dx === 0 && dy === 0) return;
+    if(!wheelSwipe || now - wheelSwipe.t > 240){
+      wheelSwipe = { x: 0, y: 0, t: now };
+    }
+    wheelSwipe.x += dx;
+    wheelSwipe.y += dy;
+    wheelSwipe.t = now;
+    const absX = Math.abs(wheelSwipe.x);
+    const absY = Math.abs(wheelSwipe.y);
+    if(absY > 80 || (absY > 15 && absY > absX * 1.2)){
+      wheelSwipe = null;
+      return;
+    }
+    // Note: on trackpads, swiping right produces negative deltaX
+    if(isTasbihVisible() && wheelSwipe.x > 0) return;
+    if(absX >= 50 && absY <= 40 && absY <= absX * 0.55){
+      wheelSwipe = null;
+      wheelCooldownUntil = now + 700;
+      handleSwipeBack();
+    }
+  }, { passive: true, capture: true });
   // --- Interactive Half-Bow Pearl Tasbih Counter ---
   const TASBIH_DHIKR = [
     { ar: 'سُبْحَانَ اللَّهِ', en: 'SubhanAllah — Glory be to Allah' },
