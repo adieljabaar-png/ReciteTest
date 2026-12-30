@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0d1119">
     <meta name="referrer" content="no-referrer">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -62,7 +62,7 @@
             background: var(--bg-main); transition: background 0.3s;
         }
         .page-bar-inner {
-            display: flex; align-items: center; justify-content: space-between;
+            display: flex; align-items: center; justify-content: flex-end;
             gap: 8px; max-width: 1000px; margin: 0 auto;
         }
         .page-bar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
@@ -917,7 +917,297 @@ body:not(.light-mode) .vowel-desc {
 }
 </style>
 
-<style id="no-back-header">.page-bar-inner{justify-content:flex-end!important}</style>
+
+<style id="rc-theme-color-styles">
+html,body{max-width:100%!important;overflow-x:hidden!important;overflow-x:clip!important;overscroll-behavior-x:none!important}
+html{background:var(--bg-main)!important}
+body[data-theme-color]:not(.light-mode),
+body[data-theme-color].rc-reference:not(.light-mode){
+  background:radial-gradient(1100px 620px at 50% -180px,var(--rc-navy2) 0%,var(--bg-main) 62%)!important;
+  background-attachment:fixed!important;
+  color:var(--text-main)!important;
+}
+body[data-theme-color].light-mode,
+body[data-theme-color].light-mode.rc-reference{
+  background:radial-gradient(1100px 620px at 50% -180px,var(--panel-2) 0%,var(--bg-main) 65%)!important;
+  background-attachment:fixed!important;
+  color:var(--text-main)!important;
+}
+body[data-theme-color] .page-bar{
+  background:var(--bar-bg)!important;
+  border-color:var(--border)!important;
+}
+body[data-theme-color] .rc-brand{
+  border-bottom-color:var(--gold)!important;
+}
+body[data-theme-color] .top-bar,
+body[data-theme-color] .screen,
+body[data-theme-color] .content-card,
+body[data-theme-color] .vowel-desc,
+body[data-theme-color] .score-progress-container,
+body[data-theme-color] .test-panel,
+body[data-theme-color] .practice-banner,
+body[data-theme-color] .instruction-box,
+body[data-theme-color] .voice-wizard-card,
+body[data-theme-color] .male-voice-modal,
+body[data-theme-color] .modal{
+  background:linear-gradient(180deg,var(--panel-2),var(--bg-card))!important;
+  border-color:var(--border)!important;
+  color:var(--text-main)!important;
+}
+body[data-theme-color] .screen h1,
+body[data-theme-color] .screen h2,
+body[data-theme-color] .screen h3,
+body[data-theme-color] .screen strong,
+body[data-theme-color] .screen b,
+body[data-theme-color] .content-card h1,
+body[data-theme-color] .content-card h2,
+body[data-theme-color] .content-card h3{
+  color:var(--text-main)!important;
+}
+body[data-theme-color] .screen p,
+body[data-theme-color] .screen li,
+body[data-theme-color] .content-card p,
+body[data-theme-color] .vowel-desc p,
+body[data-theme-color] .translit{
+  color:var(--text-light)!important;
+}
+body[data-theme-color] .nav-tabs{
+  background-color:var(--rb-track-bg)!important;
+  border-color:var(--rb-track-border)!important;
+}
+body[data-theme-color] .nav-tab:not(.active),
+body[data-theme-color] .grid-cell:not(.correct):not(.incorrect):not(.highlight),
+body[data-theme-color] .practice-cell:not(.correct):not(.incorrect):not(.highlight),
+body[data-theme-color] .back-pill,
+body[data-theme-color] .iconbtn,
+body[data-theme-color] #theme-btn{
+  background-color:var(--rb-face)!important;
+  border-color:var(--rb-border)!important;
+  color:var(--rb-text)!important;
+}
+body[data-theme-color] .read-menu,
+body[data-theme-color] .rc-more-fallback{
+  background:linear-gradient(180deg,var(--panel-2),var(--bg-card))!important;
+  border-color:var(--gold)!important;
+  color:var(--text-main)!important;
+}
+body[data-theme-color] .rc-bottom-nav{
+  background:var(--rb-track-bg)!important;
+  border-top-color:var(--rb-track-border)!important;
+}
+body[data-theme-color] .rc-bottom-nav button:not([aria-current="page"]){
+  background-color:var(--rb-face)!important;
+  border-color:var(--rb-border)!important;
+  color:var(--rb-text)!important;
+}
+body[data-theme-color] .progress-bar-fill{
+  background:linear-gradient(90deg,var(--gold),var(--primary))!important;
+}
+</style>
+
+<script id="rc-theme-color-script">
+(()=>{
+"use strict";
+const COLOR_KEY = "qc.themeColor";
+const THEME_KEY = "qc.theme";
+const PALETTES = [
+  {
+    id: "midnight-gold",
+    name: "Midnight Gold",
+    sub: "Classic navy & gold",
+    dark:  { bg:"#06152a", panel:"#0c2543", panel2:"#133258", line:"#2b4d78", text:"#f5f7fb", muted:"#94a3b8", accent:"#e7b548", navy:"#06152a", navy2:"#0f2c50", gold:"#e7b548", goldHi:"#ffe08a", ivory:"#fff5d8", face:"#133053", faceHover:"#1b3f6b", track:"#051020", lip:"#08192f", lipDeep:"#040d1a", ico:"#0f2644" },
+    light: { bg:"#e7eef8", panel:"#f1f5fc", panel2:"#dce6f5", line:"#b5c7e0", text:"#162238", muted:"#4c5f7d", accent:"#2a6fe0", navy:"#06152a", navy2:"#d4e1f3", gold:"#b8860b", goldHi:"#d4af37", ivory:"#162238", face:"#e3ebf7", faceHover:"#d7e3f3", track:"#cdd9ec", lip:"#a8bbd6", lipDeep:"#8ca3c4", ico:"#dce6f5" }
+  },
+  {
+    id: "emerald-sanctuary",
+    name: "Emerald Sanctuary",
+    sub: "Deep emerald & warm gold",
+    dark:  { bg:"#051e16", panel:"#0a3024", panel2:"#114232", line:"#24614d", text:"#eefaf5", muted:"#8cb8a8", accent:"#34d399", navy:"#051e16", navy2:"#0f4030", gold:"#e2b857", goldHi:"#f7df99", ivory:"#f0fdf7", face:"#0f3b2d", faceHover:"#164f3d", track:"#041510", lip:"#07231a", lipDeep:"#03120d", ico:"#0c3024" },
+    light: { bg:"#dff2ea", panel:"#eaf7f1", panel2:"#cde8dc", line:"#9cc9b5", text:"#102b22", muted:"#3f6659", accent:"#0f8a5f", navy:"#051e16", navy2:"#c2e2d4", gold:"#a67c00", goldHi:"#c99a2e", ivory:"#102b22", face:"#d5ede2", faceHover:"#c7e5d7", track:"#b8dccb", lip:"#8dbca7", lipDeep:"#72a68f", ico:"#cde8dc" }
+  },
+  {
+    id: "sapphire-night",
+    name: "Sapphire Night",
+    sub: "Royal sapphire & silver sky",
+    dark:  { bg:"#08132b", panel:"#10234a", panel2:"#173063", line:"#2e5194", text:"#eef4ff", muted:"#94ace0", accent:"#60a5fa", navy:"#08132b", navy2:"#152f63", gold:"#93c5fd", goldHi:"#dbeafe", ivory:"#f0f6ff", face:"#152d5c", faceHover:"#1e3c78", track:"#050e21", lip:"#0b1a3a", lipDeep:"#040b19", ico:"#11244b" },
+    light: { bg:"#e0ebff", panel:"#edf3ff", panel2:"#cddfff", line:"#9db9ed", text:"#102040", muted:"#435b8a", accent:"#2563eb", navy:"#08132b", navy2:"#c1d6fc", gold:"#1d4ed8", goldHi:"#3b82f6", ivory:"#102040", face:"#d4e3ff", faceHover:"#c5d8fc", track:"#b6cefa", lip:"#8dabde", lipDeep:"#7191cc", ico:"#cddfff" }
+  },
+  {
+    id: "sandstone-brass",
+    name: "Sandstone & Brass",
+    sub: "Desert espresso & antique brass",
+    dark:  { bg:"#1a120b", panel:"#2b1e13", panel2:"#3b291b", line:"#634832", text:"#faf3ea", muted:"#c4ab93", accent:"#d4a359", navy:"#1a120b", navy2:"#3d2a19", gold:"#dfb160", goldHi:"#f5d9a1", ivory:"#fdf6ec", face:"#362619", faceHover:"#473322", track:"#120c07", lip:"#1f150d", lipDeep:"#0e0905", ico:"#2c1f14" },
+    light: { bg:"#f2e7d7", panel:"#f7efe3", panel2:"#e6d5bc", line:"#c9b08e", text:"#2b1e12", muted:"#66503b", accent:"#a66e22", navy:"#1a120b", navy2:"#dfd0b8", gold:"#9c6c1e", goldHi:"#c48f39", ivory:"#2b1e12", face:"#ebdcc7", faceHover:"#e1ceb3", track:"#d6c0a1", lip:"#b89c78", lipDeep:"#9e825e", ico:"#e6d5bc" }
+  },
+  {
+    id: "rosewood-amber",
+    name: "Rosewood & Amber",
+    sub: "Deep plum & soft amber",
+    dark:  { bg:"#210c16", panel:"#361525", panel2:"#471d32", line:"#703250", text:"#fdf2f6", muted:"#cc9eb2", accent:"#f472b6", navy:"#210c16", navy2:"#4a1a32", gold:"#f2b263", goldHi:"#fcd8a8", ivory:"#fff5f8", face:"#421a2e", faceHover:"#54233b", track:"#17070f", lip:"#290f1c", lipDeep:"#14060d", ico:"#361525" },
+    light: { bg:"#f7e2ea", panel:"#fbf0f4", panel2:"#edd0db", line:"#d4a4b7", text:"#301220", muted:"#734458", accent:"#be185d", navy:"#210c16", navy2:"#e6c4d1", gold:"#b45309", goldHi:"#d97706", ivory:"#301220", face:"#f2d7e2", faceHover:"#e8c7d4", track:"#dec0cc", lip:"#c292a6", lipDeep:"#a8768b", ico:"#edd0db" }
+  },
+  {
+    id: "ocean-teal",
+    name: "Ocean Teal",
+    sub: "Deep sea teal & champagne",
+    dark:  { bg:"#041a21", panel:"#0a2b36", panel2:"#113c4b", line:"#246175", text:"#ebfafc", muted:"#8bbac7", accent:"#2dd4bf", navy:"#041a21", navy2:"#0d3d4d", gold:"#e5c37b", goldHi:"#f6e2b3", ivory:"#eefcfd", face:"#0f3644", faceHover:"#164759", track:"#031217", lip:"#072029", lipDeep:"#020e12", ico:"#0b2d38" },
+    light: { bg:"#dbf0f2", panel:"#e8f6f7", panel2:"#c4e4e8", line:"#92c4ca", text:"#0e2b30", muted:"#3b666e", accent:"#0f766e", navy:"#041a21", navy2:"#b9dfe3", gold:"#0d9488", goldHi:"#14b8a6", ivory:"#0e2b30", face:"#cfe9ec", faceHover:"#c0dfe3", track:"#b0d6da", lip:"#80b4ba", lipDeep:"#669ba1", ico:"#c4e4e8" }
+  },
+  {
+    id: "royal-amethyst",
+    name: "Royal Amethyst",
+    sub: "Deep violet & soft gold",
+    dark:  { bg:"#150c28", panel:"#231542", panel2:"#301d59", line:"#52378a", text:"#f5f1ff", muted:"#ad9ed6", accent:"#a78bfa", navy:"#150c28", navy2:"#331d5e", gold:"#e8c16b", goldHi:"#fae3a8", ivory:"#f8f4ff", face:"#2c1b52", faceHover:"#392469", track:"#0f081d", lip:"#1a1030", lipDeep:"#0b0614", ico:"#241642" },
+    light: { bg:"#ebe3fa", panel:"#f3eefc", panel2:"#dcd0f5", line:"#b59ee0", text:"#20143d", muted:"#584682", accent:"#6d28d9", navy:"#150c28", navy2:"#d2c4f0", gold:"#7c3aed", goldHi:"#a78bfa", ivory:"#20143d", face:"#e2d7f7", faceHover:"#d7c8f2", track:"#c9b6ec", lip:"#a48ad4", lipDeep:"#8a6ec0", ico:"#dcd0f5" }
+  },
+  {
+    id: "olive-grove",
+    name: "Olive Grove",
+    sub: "Dark moss olive & honey",
+    dark:  { bg:"#12190c", panel:"#1e2a15", panel2:"#2a3b1d", line:"#486135", text:"#f4f7ef", muted:"#a5b594", accent:"#a3e635", navy:"#12190c", navy2:"#2b3d1e", gold:"#e0be5a", goldHi:"#f5e19e", ivory:"#f7faf2", face:"#27361b", faceHover:"#334724", track:"#0c1108", lip:"#161f0f", lipDeep:"#090d06", ico:"#1f2b15" },
+    light: { bg:"#e7efdc", panel:"#f0f5e9", panel2:"#d5e3c3", line:"#adc293", text:"#1c2612", muted:"#506140", accent:"#4d7c0f", navy:"#12190c", navy2:"#cbdbb6", gold:"#854d0e", goldHi:"#a16207", ivory:"#1c2612", face:"#dce8cd", faceHover:"#d0deb9", track:"#c2d4aa", lip:"#9cb280", lipDeep:"#839968", ico:"#d5e3c3" }
+  },
+  {
+    id: "obsidian-bronze",
+    name: "Obsidian Bronze",
+    sub: "Graphite slate & bronze",
+    dark:  { bg:"#111318", panel:"#1d2129", panel2:"#292e38", line:"#454d5c", text:"#f3f4f6", muted:"#9ca3af", accent:"#e09f5a", navy:"#111318", navy2:"#292e38", gold:"#d89b52", goldHi:"#f2cf9e", ivory:"#f9fafb", face:"#252a33", faceHover:"#313742", track:"#0b0d10", lip:"#15181e", lipDeep:"#090a0d", ico:"#1e222a" },
+    light: { bg:"#e5e6eb", panel:"#eff0f4", panel2:"#d5d7df", line:"#b1b5c2", text:"#181a20", muted:"#525968", accent:"#9a5b1e", navy:"#111318", navy2:"#cbced8", gold:"#8f541a", goldHi:"#b87333", ivory:"#181a20", face:"#dcdee5", faceHover:"#d0d3dc", track:"#c3c6d1", lip:"#9ea3b2", lipDeep:"#848999", ico:"#d5d7df" }
+  },
+  {
+    id: "arctic-pearl",
+    name: "Arctic Pearl",
+    sub: "Crisp slate & ice cyan",
+    dark:  { bg:"#091620", panel:"#122838", panel2:"#1a384f", line:"#315b7a", text:"#eef7fc", muted:"#93b5c9", accent:"#38bdf8", navy:"#091620", navy2:"#163850", gold:"#7dd3fc", goldHi:"#cceeff", ivory:"#f2faff", face:"#173347", faceHover:"#20445e", track:"#060f16", lip:"#0c1c28", lipDeep:"#050c12", ico:"#132939" },
+    light: { bg:"#ddeef7", panel:"#eaf4fa", panel2:"#c7e1f0", line:"#95c0d9", text:"#0f2533", muted:"#42667d", accent:"#0284c7", navy:"#091620", navy2:"#bdd9ea", gold:"#0369a1", goldHi:"#0ea5e9", ivory:"#0f2533", face:"#d0e6f3", faceHover:"#c1dceb", track:"#b2d3e6", lip:"#82b0cc", lipDeep:"#6798b5", ico:"#c7e1f0" }
+  }
+];
+
+function getSavedColorId(){
+  try{
+    const q = new URLSearchParams(window.location.search).get("themeColor");
+    if(q && PALETTES.some(p => p.id === q)) return q;
+  }catch(e){}
+  try{
+    const v = localStorage.getItem(COLOR_KEY);
+    if(v && PALETTES.some(p => p.id === v)) return v;
+  }catch(e){}
+  return PALETTES[0].id;
+}
+
+function getSavedMode(){
+  try{
+    const q = new URLSearchParams(window.location.search).get("theme");
+    if(q === "light" || q === "dark") return q;
+  }catch(e){}
+  try{
+    const v = localStorage.getItem(THEME_KEY);
+    if(v === "light" || v === "dark") return v;
+  }catch(e){}
+  return document.body && document.body.classList.contains("light-mode") ? "light" : "dark";
+}
+
+function applyPalette(id, forceMode){
+  const pal = PALETTES.find(p => p.id === id) || PALETTES[0];
+  const isLight = forceMode
+    ? forceMode === "light"
+    : (document.body ? document.body.classList.contains("light-mode") : getSavedMode() === "light");
+  const c = isLight ? pal.light : pal.dark;
+  const targets = [document.documentElement];
+  if(document.body) targets.push(document.body);
+
+  for(const el of targets){
+    const s = el.style;
+    s.setProperty("--bg-main", c.bg);
+    s.setProperty("--bg-card", c.panel);
+    s.setProperty("--panel-2", c.panel2);
+    s.setProperty("--panel-bg", c.panel);
+    s.setProperty("--panel-text", c.text);
+    s.setProperty("--text-main", c.text);
+    s.setProperty("--text-light", c.muted);
+    s.setProperty("--border", c.line);
+    s.setProperty("--primary", c.accent);
+    s.setProperty("--primary-hover", c.gold);
+    s.setProperty("--accent", c.accent);
+    s.setProperty("--gold", c.gold);
+    s.setProperty("--gold-light", c.goldHi);
+    s.setProperty("--gold-soft", isLight ? "rgba(0,0,0,.06)" : "rgba(255,255,255,.08)");
+    s.setProperty("--bar-bg", c.panel);
+    s.setProperty("--rc-navy", c.navy);
+    s.setProperty("--rc-navy2", c.navy2);
+    s.setProperty("--rc-gold", c.gold);
+    s.setProperty("--rc-gold-hi", c.goldHi);
+    s.setProperty("--rc-ivory", c.ivory);
+    s.setProperty("--rb-track-bg", c.track);
+    s.setProperty("--rb-track-border", c.line);
+    s.setProperty("--rb-face", c.face);
+    s.setProperty("--rb-face-hover", c.faceHover);
+    s.setProperty("--rb-border", c.line);
+    s.setProperty("--rb-lip", c.lip);
+    s.setProperty("--rb-lip-deep", c.lipDeep);
+    s.setProperty("--rb-ico-face", c.ico);
+    s.setProperty("--rb-ico-border", c.line);
+    s.setProperty("--rb-ico-lip", c.lip);
+    s.setProperty("--rb-text", c.text);
+    s.setProperty("--rb-led-color", c.gold);
+    s.setProperty("--rb-gold-face", c.gold);
+    s.setProperty("--rb-gold-hover", c.goldHi);
+  }
+  if(document.body){
+    document.body.dataset.themeColor = pal.id;
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute("content", c.bg);
+}
+
+window.rcApplyThemeColor = (id, mode) => applyPalette(id || getSavedColorId(), mode);
+
+function syncAll(){
+  const mode = getSavedMode();
+  if(document.body){
+    const wantLight = mode === "light";
+    if(document.body.classList.contains("light-mode") !== wantLight){
+      document.body.classList.toggle("light-mode", wantLight);
+    }
+  }
+  applyPalette(getSavedColorId(), mode);
+}
+
+// Apply immediately before first paint
+applyPalette(getSavedColorId(), getSavedMode());
+
+function init(){
+  syncAll();
+  if(document.body && !document.body.dataset.rcThemeObs){
+    document.body.dataset.rcThemeObs = "1";
+    new MutationObserver(() => {
+      const pal = PALETTES.find(p => p.id === getSavedColorId()) || PALETTES[0];
+      const isLight = document.body.classList.contains("light-mode");
+      const c = isLight ? pal.light : pal.dark;
+      if(document.documentElement.style.getPropertyValue("--bg-main") !== c.bg){
+        applyPalette(pal.id, isLight ? "light" : "dark");
+      }
+    }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+
+window.addEventListener("storage", (e) => {
+  if(!e.key || e.key === COLOR_KEY || e.key === THEME_KEY) syncAll();
+});
+window.addEventListener("pageshow", syncAll);
+document.addEventListener("visibilitychange", () => {
+  if(!document.hidden) syncAll();
+});
+})();
+</script>
+
 </head>
 <body data-theme="midnight" class="rc-reference">
     <script>try{if(localStorage.getItem('qc.theme')==='light')document.body.classList.add('light-mode');}catch(e){}</script>
@@ -1385,7 +1675,7 @@ body:not(.light-mode) .vowel-desc {
             const manifest = {
                 name: 'READ', short_name: 'READ',
                 description: 'Learn to read Arabic with voice feedback.',
-                start_url: '.', scope: '.', display: 'standalone', orientation: 'portrait',
+                start_url: '.', scope: '.', display: 'standalone', orientation: 'any',
                 background_color: '#ECFDF5', theme_color: '#059669',
                 icons: [
                     { src: iconDataUri, sizes: '192x192', type: 'image/svg+xml', purpose: 'any' },
@@ -2192,7 +2482,7 @@ body:not(.light-mode) .vowel-desc {
             updateInstallUI(); updateInstallPill();
         });
 
-        function detectPlatform() {
+        function detectInstallPlatform() {
             const ua = navigator.userAgent || '';
             const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
             const isAndroid = /Android/i.test(ua);
@@ -2206,7 +2496,7 @@ body:not(.light-mode) .vowel-desc {
             showToast('Install notice dismissed.');
         }
         function installFromPill() {
-            const plat = detectPlatform();
+            const plat = detectInstallPlatform();
             if (plat.isStandalone || isInstalled) { dismissInstallPill(); return; }
             if (deferredPrompt) triggerInstall();
             else showToast('Use your browser menu to add this app to your home screen.');
@@ -2215,12 +2505,12 @@ body:not(.light-mode) .vowel-desc {
             const pill = document.getElementById('install-pill');
             if (!pill) return;
             const dismissed = localStorage.getItem('art_install_dismissed') === '1';
-            const plat = detectPlatform();
+            const plat = detectInstallPlatform();
             if (dismissed || plat.isStandalone || isInstalled) pill.classList.add('hidden');
             else pill.classList.remove('hidden');
         }
         function updateInstallUI() {
-            const plat = detectPlatform();
+            const plat = detectInstallPlatform();
             const badge = document.getElementById('platform-badge');
             const statusText = document.getElementById('install-status-text');
             const installBtn = document.getElementById('install-btn');
@@ -3141,7 +3431,7 @@ body:not(.light-mode) .vowel-desc {
             }
             document.documentElement.style.colorScheme = isLight ? 'light' : 'dark';
             const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', isLight ? '#f5f7fb' : '#0d1119');
+            if (window.rcApplyThemeColor) window.rcApplyThemeColor(null, theme); else if (meta) meta.setAttribute('content', isLight ? '#f5f7fb' : '#0d1119');
         }
         function flipTheme() {
             theme = theme === 'dark' ? 'light' : 'dark';
@@ -3170,7 +3460,7 @@ body:not(.light-mode) .vowel-desc {
                     '<li>Pick a lesson from the tabs at the top — <b>Lesson 1</b> to <b>Lesson 14</b> — and work through them in order.</li>' +
                     '<li><b>Tap any Arabic letter or word</b> to hear it read aloud.</li>' +
                     '<li>Use the <b>🌙 / ☀️</b> button to switch between dark and light mode (shared with Recite).</li>' +
-                    '<li>Swipe a short distance from left to right to return to the Recite Dashboard.</li>' +
+                    '<li>Swipe <b>left or right</b> to return to the Recite Dashboard.</li>' +
                 '</ul></div>' +
                 '<div class="feature"><h3><span class="fnum">2</span> 🎧 Listening mode (practice vs test)</h3><ul>' +
                     '<li>When you tap a letter or word the app pronounces it aloud with the final Fat\'hah, Dhammah or Kasrah clearly audible. The microphone is <b>not</b> used on tap.</li>' +
@@ -3434,68 +3724,645 @@ body:not(.light-mode) .vowel-desc {
  document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});
 })();
 </script>
-<script id="swipe-to-dashboard">
-/* Read Arabic: short left-to-right swipe returns to the Recite Dashboard (not during a test or while a popup is open). */
-function PAGE_ACTIVE(){ return true; }
-function PAGE_BLOCKED(){
-  var tp=document.getElementById('test-panel'); if(tp&&tp.classList.contains('active')) return true;
-  var m=document.getElementById('readMenu'); if(m&&!m.hidden) return true;
-  return false;
-}
-
+<script id="swipe-back-dashboard">
+/* Short left-to-right or right-to-left swipe (touch, PC/Bluetooth/remote mouse drag, pen, or touchpad/wheel) returns to the Recite Dashboard screen. */
 (function(){
   'use strict';
-  var MIN_DX=45, MAX_DY=40, RATIO=.55, MAX_MS=800;
-  var IGNORE='input,select,textarea,[contenteditable="true"],[type="range"],.no-swipe-back';
-  var OVERLAYS='.modal-bg,.modal,.sheet,.dialog,.rc-tab-sheet,.rc-more-fallback,[role="dialog"],[aria-modal="true"]';
-  var g=null;
+  var MIN_DX = 45;
+  var WHEEL_MIN_DX = 50;
+  var MAX_DY = 40;
+  var RATIO  = 0.55;
+  var MAX_MS = 1000;
+  var WHEEL_IDLE_MS = 250;
+  var IGNORE = 'input,select,textarea,[contenteditable="true"],.no-swipe-back';
+  var OVERLAYS = '.modal-bg,.modal,.sheet,.dialog,.rc-tab-sheet,.rc-more-fallback,.voice-wizard-overlay.show,.qr-overlay.show,.male-voice-modal-bg.show,[role="dialog"],[aria-modal="true"]';
+  var g = null;
+  var wg = null;
+  var lastTouchTs = 0;
+  var suppressClickUntil = 0;
+  var navigated = false;
+
   function isShown(el){
-    if(!el||el.hidden) return false;
-    var cs=getComputedStyle(el);
-    return cs.display!=='none'&&cs.visibility!=='hidden'&&el.getClientRects().length>0;
+    if (!el || el.hidden) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && el.getClientRects().length > 0;
   }
-  function overlayOpen(){
-    var l=document.querySelectorAll(OVERLAYS);
-    for(var i=0;i<l.length;i++) if(isShown(l[i])) return true;
-    return false;
-  }
+
   function blocked(target){
-    if(overlayOpen()) return true;
-    if(typeof PAGE_BLOCKED==='function'&&PAGE_BLOCKED()) return true;
-    if(target&&target.closest){
-      if(target.closest(IGNORE)) return true;
-      for(var el=target;el&&el.nodeType===1&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
-        if(el.scrollWidth>el.clientWidth+2){
-          var ox=getComputedStyle(el).overflowX;
-          if(ox==='auto'||ox==='scroll') return true;
+    var list = document.querySelectorAll(OVERLAYS);
+    for (var i = 0; i < list.length; i++) if (isShown(list[i])) return true;
+    var readMenu = document.getElementById('readMenu');
+    if (readMenu && isShown(readMenu)) return true;
+    if (target && target.closest){
+      if (target.closest(IGNORE)) return true;
+      for (var el = target; el && el !== document.body && el.nodeType === 1; el = el.parentElement){
+        if (el.scrollWidth > el.clientWidth + 2){
+          var ox = getComputedStyle(el).overflowX;
+          if (ox === 'auto' || ox === 'scroll') return true;
         }
       }
     }
     return false;
   }
-  document.addEventListener('touchstart',function(e){
-    g=null;
-    if(e.touches.length!==1) return;
-    if(typeof PAGE_ACTIVE==='function'&&!PAGE_ACTIVE()) return;
-    if(blocked(e.target)) return;
-    var t=e.touches[0]; g={x:t.clientX,y:t.clientY,t:Date.now()};
-  },{passive:true,capture:true});
-  document.addEventListener('touchmove',function(e){
-    if(!g) return;
-    if(e.touches.length!==1){g=null;return;}
-    if(Math.abs(e.touches[0].clientY-g.y)>MAX_DY*2) g=null;
-  },{passive:true,capture:true});
-  document.addEventListener('touchend',function(e){
-    var s=g; g=null;
-    if(!s||!e.changedTouches.length) return;
-    var t=e.changedTouches[0], dx=t.clientX-s.x, dy=t.clientY-s.y;
-    if(dx<MIN_DX||Math.abs(dy)>MAX_DY||Math.abs(dy)>dx*RATIO||Date.now()-s.t>MAX_MS) return;
-    if(typeof PAGE_ACTIVE==='function'&&!PAGE_ACTIVE()) return;
-    var sel=window.getSelection&&window.getSelection(); if(sel&&String(sel).length>0) return;
-    window.location.href='index.html#dashboard';
-  },{passive:true,capture:true});
-  document.addEventListener('touchcancel',function(){g=null;},{passive:true,capture:true});
+
+  function hasSelection(){
+    var sel = window.getSelection && window.getSelection();
+    return !!(sel && String(sel).length > 0);
+  }
+
+  function clearSelection(){
+    var sel = window.getSelection && window.getSelection();
+    if (sel && sel.removeAllRanges) sel.removeAllRanges();
+  }
+
+  function goBack(isMouseOrPen){
+    if (navigated) return;
+    navigated = true;
+    g = null;
+    wg = null;
+    if (isMouseOrPen) suppressClickUntil = Date.now() + 400;
+    window.location.href = 'index.html#dashboard';
+  }
+
+  function checkSwipe(s, endX, endY, isMouseOrPen){
+    if (!s) return false;
+    var dx = endX - s.x, dy = endY - s.y, absDx = Math.abs(dx);
+    if (absDx < MIN_DX) return false;
+    if (Math.abs(dy) > MAX_DY || Math.abs(dy) > absDx * RATIO) return false;
+    if (Date.now() - s.t > MAX_MS) return false;
+    if (!isMouseOrPen && hasSelection()) return false;
+    if (isMouseOrPen) clearSelection();
+    return true;
+  }
+
+  window.addEventListener('pageshow', function(){
+    navigated = false;
+    suppressClickUntil = 0;
+    g = null;
+    wg = null;
+  });
+
+  /* Prevent post-drag synthetic click on underlying buttons/links after a mouse/remote swipe */
+  document.addEventListener('click', function(e){
+    if (Date.now() < suppressClickUntil){
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  /* 1. Mobile / touchscreen TouchEvents */
+  document.addEventListener('touchstart', function(e){
+    lastTouchTs = Date.now();
+    g = null;
+    if (e.touches.length !== 1) return;
+    if (blocked(e.target) || hasSelection()) return;
+    var t = e.touches[0];
+    g = { kind: 'touch', x: t.clientX, y: t.clientY, t: Date.now() };
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchmove', function(e){
+    lastTouchTs = Date.now();
+    if (!g || g.kind !== 'touch') return;
+    if (e.touches.length !== 1){ g = null; return; }
+    var t = e.touches[0];
+    if (Math.abs(t.clientY - g.y) > MAX_DY * 2) g = null;
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchend', function(e){
+    lastTouchTs = Date.now();
+    if (!g || g.kind !== 'touch') return;
+    var s = g; g = null;
+    if (!e.changedTouches.length) return;
+    var t = e.changedTouches[0];
+    if (checkSwipe(s, t.clientX, t.clientY, false)) goBack(false);
+  }, { passive: true, capture: true });
+
+  document.addEventListener('touchcancel', function(){
+    if (g && g.kind === 'touch') g = null;
+  }, { passive: true, capture: true });
+
+  /* 2. PC / Bluetooth / remote mouse, pen, and monitor touchscreens (PointerEvents with mouse fallback) */
+  if (window.PointerEvent){
+    document.addEventListener('pointerdown', function(e){
+      if (e.pointerType === 'touch' && Date.now() - lastTouchTs < 600) return;
+      if (e.pointerType !== 'touch' && e.button !== 0 && e.button !== -1) return;
+      if (blocked(e.target) || hasSelection()) { g = null; return; }
+      g = { kind: 'pointer', id: e.pointerId, pType: e.pointerType || 'mouse', x: e.clientX, y: e.clientY, t: Date.now() };
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointermove', function(e){
+      if (!g || g.kind !== 'pointer' || e.pointerId !== g.id) return;
+      if (Math.abs(e.clientY - g.y) > MAX_DY * 2) g = null;
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointerup', function(e){
+      if (!g || g.kind !== 'pointer' || e.pointerId !== g.id) return;
+      var s = g; g = null;
+      var isMouseOrPen = (s.pType !== 'touch');
+      if (checkSwipe(s, e.clientX, e.clientY, isMouseOrPen)) goBack(isMouseOrPen);
+    }, { passive: true, capture: true });
+
+    document.addEventListener('pointercancel', function(e){
+      if (g && g.kind === 'pointer' && e.pointerId === g.id) g = null;
+    }, { passive: true, capture: true });
+  } else {
+    document.addEventListener('mousedown', function(e){
+      if (e.button !== 0) return;
+      if (Date.now() - lastTouchTs < 600) return;
+      if (blocked(e.target) || hasSelection()) { g = null; return; }
+      g = { kind: 'mouse', x: e.clientX, y: e.clientY, t: Date.now() };
+    }, { passive: true, capture: true });
+
+    document.addEventListener('mousemove', function(e){
+      if (!g || g.kind !== 'mouse') return;
+      if (Math.abs(e.clientY - g.y) > MAX_DY * 2) g = null;
+    }, { passive: true, capture: true });
+
+    document.addEventListener('mouseup', function(e){
+      if (!g || g.kind !== 'mouse') return;
+      var s = g; g = null;
+      if (checkSwipe(s, e.clientX, e.clientY, true)) goBack(true);
+    }, { passive: true, capture: true });
+  }
+
+  /* 3. Laptop touchpad / Magic Mouse / tilt-wheel / thumb-wheel horizontal swipe */
+  document.addEventListener('wheel', function(e){
+    if (navigated || e.ctrlKey) return;
+    if (blocked(e.target)){ wg = null; return; }
+    var scale = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 400 : 1);
+    var dx = e.deltaX * scale;
+    var dy = e.deltaY * scale;
+    if (dx === 0 && dy === 0) return;
+    var now = Date.now();
+    if (!wg || (now - wg.last) > WHEEL_IDLE_MS || (now - wg.t) > MAX_MS){
+      wg = { dx: 0, dy: 0, t: now, last: now };
+    }
+    wg.dx += dx;
+    wg.dy += dy;
+    wg.last = now;
+    var absDx = Math.abs(wg.dx);
+    var absDy = Math.abs(wg.dy);
+    if (absDy > MAX_DY * 2){ wg = null; return; }
+    if (absDx >= WHEEL_MIN_DX && absDy <= MAX_DY && absDy <= absDx * RATIO && (now - wg.t) <= MAX_MS){
+      goBack(false);
+    }
+  }, { passive: true, capture: true });
 })();
 </script>
+
+<style id="realistic-buttons-override">
+
+:root {
+  /* Dark molded console chassis & recessed track */
+  --rb-track-bg: #07101c;
+  --rb-track-border: #20344d;
+  --rb-track-in-top: rgba(0, 0, 0, 0.58);
+  --rb-track-in-bot: rgba(255, 255, 255, 0.08);
+
+  /* Dark neutral hardware keycap */
+  --rb-face: #1b2d45;
+  --rb-face-hover: #243a57;
+  --rb-border: #3a5476;
+  --rb-seam: #070f19;
+  --rb-lip: #0d1929;
+  --rb-lip-deep: #060d16;
+  --rb-bevel-top: rgba(255, 255, 255, 0.24);
+  --rb-bevel-top2: rgba(255, 255, 255, 0.07);
+  --rb-bevel-side-l: rgba(255, 255, 255, 0.08);
+  --rb-bevel-side-r: rgba(0, 0, 0, 0.24);
+  --rb-bevel-bot: rgba(0, 0, 0, 0.34);
+  --rb-shadow-1: rgba(0, 0, 0, 0.42);
+  --rb-shadow-2: rgba(0, 0, 0, 0.28);
+  --rb-text: #f3f6fb;
+  --rb-engrave: 0 -1px 0 rgba(0, 0, 0, 0.55);
+
+  /* Solid matte brushed brass / gold keycap */
+  --rb-gold-face: #d9ab32;
+  --rb-gold-hover: #e5ba45;
+  --rb-gold-active: #cfa129;
+  --rb-gold-border: #9f7813;
+  --rb-gold-seam: #4d3904;
+  --rb-gold-lip: #87650c;
+  --rb-gold-lip-deep: #5e4505;
+  --rb-gold-top: rgba(255, 248, 214, 0.72);
+  --rb-gold-top2: rgba(255, 242, 185, 0.24);
+  --rb-gold-text: #151a24;
+  --rb-gold-engrave: 0 1px 0 rgba(255, 246, 204, 0.42);
+
+  /* Solid matte semantic keycaps */
+  --rb-blue-face: #2563c9;
+  --rb-blue-hover: #3072de;
+  --rb-blue-border: #194896;
+  --rb-blue-seam: #0a2045;
+  --rb-blue-lip: #123673;
+  --rb-blue-lip-deep: #0b2450;
+  --rb-blue-top: rgba(255, 255, 255, 0.34);
+
+  --rb-green-face: #1e8e5a;
+  --rb-green-hover: #24a368;
+  --rb-green-border: #156a42;
+  --rb-green-seam: #082d1c;
+  --rb-green-lip: #0f5233;
+  --rb-green-lip-deep: #0a3822;
+  --rb-green-top: rgba(255, 255, 255, 0.30);
+
+  --rb-red-face: #c93b3b;
+  --rb-red-hover: #db4949;
+  --rb-red-border: #9a2525;
+  --rb-red-seam: #470e0e;
+  --rb-red-lip: #7a1b1b;
+  --rb-red-lip-deep: #521010;
+  --rb-red-top: rgba(255, 255, 255, 0.30);
+
+  /* Molded icon housing */
+  --rb-ico-face: #122134;
+  --rb-ico-border: #3f5a7d;
+  --rb-ico-lip: #08111d;
+  --rb-ico-top: rgba(255, 255, 255, 0.18);
+
+  /* Recessed LED indicator */
+  --rb-led-color: #ffd561;
+  --rb-led-glow: rgba(255, 213, 97, 0.72);
+  --rb-led-dark: #2a1f04;
+}
+
+body.light-mode,
+body.light-mode.rc-reference,
+[data-theme="light"] {
+  --rb-track-bg: #dbe3ef;
+  --rb-track-border: #b3c2d8;
+  --rb-track-in-top: rgba(20, 36, 62, 0.22);
+  --rb-track-in-bot: rgba(255, 255, 255, 0.92);
+
+  --rb-face: #ffffff;
+  --rb-face-hover: #f5f8fd;
+  --rb-border: #c2cfe0;
+  --rb-seam: #8d9eb8;
+  --rb-lip: #b0bfd4;
+  --rb-lip-deep: #8f9fb8;
+  --rb-bevel-top: rgba(255, 255, 255, 1);
+  --rb-bevel-top2: rgba(255, 255, 255, 0.6);
+  --rb-bevel-side-l: rgba(255, 255, 255, 0.7);
+  --rb-bevel-side-r: rgba(20, 34, 58, 0.08);
+  --rb-bevel-bot: rgba(20, 34, 58, 0.10);
+  --rb-shadow-1: rgba(20, 34, 58, 0.18);
+  --rb-shadow-2: rgba(20, 34, 58, 0.10);
+  --rb-text: #182235;
+  --rb-engrave: 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  --rb-gold-face: #e2b63d;
+  --rb-gold-hover: #ecc24d;
+  --rb-gold-active: #d4a62c;
+  --rb-gold-border: #b48818;
+  --rb-gold-seam: #6b5008;
+  --rb-gold-lip: #9b730e;
+  --rb-gold-lip-deep: #735407;
+  --rb-gold-top: rgba(255, 252, 232, 0.88);
+  --rb-gold-top2: rgba(255, 246, 200, 0.4);
+  --rb-gold-text: #161d29;
+  --rb-gold-engrave: 0 1px 0 rgba(255, 250, 224, 0.65);
+
+  --rb-ico-face: #eef3fa;
+  --rb-ico-border: #b9c7db;
+  --rb-ico-lip: #9fb0c8;
+  --rb-ico-top: rgba(255, 255, 255, 0.96);
+
+  --rb-led-color: #c98f06;
+  --rb-led-glow: rgba(217, 160, 22, 0.52);
+  --rb-led-dark: #2c2105;
+}
+
+.rc-brand { background-image: none !important; background-color: transparent !important; }
+.rc-divider { background-image: none !important; background-color: #d9ab32 !important; }
+
+/* =========================================================================
+   A. RECESSED LESSON TAB TRACK (Molded Bezel Groove)
+   ========================================================================= */
+.nav-tabs {
+  background-image: none !important;
+  background-color: var(--rb-track-bg) !important;
+  border: 1px solid var(--rb-track-border) !important;
+  border-radius: 16px !important;
+  padding: 7px 7px 11px !important;
+  gap: 7px !important;
+  box-shadow:
+    inset 0 3px 7px var(--rb-track-in-top),
+    inset 0 -1px 0 var(--rb-track-in-bot),
+    0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* =========================================================================
+   B. REALISTIC TACTILE LESSON TABS (Multi-Layer Chamfer + LED Indicator)
+   ========================================================================= */
+.nav-tab,
+body.light-mode .nav-tab {
+  position: relative !important;
+  background-image: none !important;
+  background-color: var(--rb-face) !important;
+  border: 1px solid var(--rb-border) !important;
+  border-radius: 12px !important;
+  color: var(--rb-text) !important;
+  text-shadow: var(--rb-engrave) !important;
+  font-weight: 700 !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-bevel-top),
+    inset 0 2px 0 var(--rb-bevel-top2),
+    inset 1px 0 0 var(--rb-bevel-side-l),
+    inset -1px 0 0 var(--rb-bevel-side-r),
+    inset 0 -2px 2px var(--rb-bevel-bot),
+    0 1px 0 var(--rb-seam),
+    0 4px 0 var(--rb-lip),
+    0 5px 0 var(--rb-lip-deep),
+    0 7px 11px var(--rb-shadow-1) !important;
+  transition: transform 0.07s cubic-bezier(.2,.7,.3,1), box-shadow 0.07s cubic-bezier(.2,.7,.3,1), background-color 0.12s ease !important;
+}
+.nav-tab:hover { background-color: var(--rb-face-hover) !important; }
+.nav-tab:active {
+  transform: translateY(4px) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(0, 0, 0, 0.35),
+    0 1px 0 var(--rb-lip-deep),
+    0 2px 4px var(--rb-shadow-2) !important;
+}
+
+/* Active Lesson Tab (Latched Brass Keycap + Physical Recessed Indicator Bar) */
+.nav-tab.active,
+body.light-mode .nav-tab.active {
+  background-image: none !important;
+  background-color: var(--rb-gold-face) !important;
+  border: 1px solid var(--rb-gold-border) !important;
+  color: var(--rb-gold-text) !important;
+  text-shadow: var(--rb-gold-engrave) !important;
+  font-weight: 800 !important;
+  transform: translateY(1.5px) !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-gold-top),
+    inset 0 2px 0 var(--rb-gold-top2),
+    inset 1px 0 0 rgba(255, 245, 200, 0.28),
+    inset -1px 0 0 rgba(90, 65, 5, 0.22),
+    inset 0 -2px 2px rgba(90, 65, 5, 0.25),
+    0 1px 0 var(--rb-gold-seam),
+    0 2.5px 0 var(--rb-gold-lip),
+    0 3.5px 0 var(--rb-gold-lip-deep),
+    0 5px 10px var(--rb-shadow-1) !important;
+}
+.nav-tab.active::after,
+body.light-mode .nav-tab.active::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 3.5px !important;
+  transform: translateX(-50%) !important;
+  width: 20px !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background-color: var(--rb-led-dark) !important;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 246, 200, 0.48) !important;
+  pointer-events: none !important;
+}
+.nav-tab.active:active {
+  transform: translateY(4px) !important;
+  box-shadow: inset 0 2px 4px rgba(70, 50, 4, 0.42), 0 1px 0 var(--rb-gold-lip-deep) !important;
+}
+
+/* =========================================================================
+   C. GRID CELLS, PRACTICE CELLS & NEUTRAL BUTTONS
+   ========================================================================= */
+.grid-cell,
+body.light-mode .grid-cell,
+.practice-cell,
+body.light-mode .practice-cell,
+.back-pill,
+body.light-mode .back-pill,
+.iconbtn,
+.icon-btn,
+body.light-mode .iconbtn,
+body.light-mode .icon-btn,
+#theme-btn,
+body.light-mode #theme-btn,
+.btn-secondary,
+.btn-pause,
+.install-pill,
+.info-modal .btn-group button,
+.read-menu-item,
+.rc-more-fallback a,
+.rc-more-fallback button {
+  background-image: none !important;
+  background-color: var(--rb-face) !important;
+  border: 1.5px solid var(--rb-border) !important;
+  color: var(--rb-text) !important;
+  text-shadow: var(--rb-engrave) !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-bevel-top),
+    inset 0 2px 0 var(--rb-bevel-top2),
+    inset 0 -2px 2px var(--rb-bevel-bot),
+    0 1px 0 var(--rb-seam),
+    0 3.5px 0 var(--rb-lip),
+    0 4.5px 0 var(--rb-lip-deep),
+    0 7px 11px var(--rb-shadow-1) !important;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.12s ease !important;
+}
+.grid-cell:hover,
+.practice-cell:hover,
+.back-pill:hover,
+.iconbtn:hover,
+.icon-btn:hover,
+#theme-btn:hover,
+.btn-secondary:hover,
+.install-pill:hover,
+.read-menu-item:hover { background-color: var(--rb-face-hover) !important; }
+.grid-cell:active,
+.practice-cell:active,
+.back-pill:active,
+.iconbtn:active,
+.icon-btn:active,
+#theme-btn:active,
+.btn-secondary:active,
+.btn-pause:active,
+.install-pill:active,
+.info-modal .btn-group button:active,
+.read-menu-item:active,
+.rc-more-fallback a:active,
+.rc-more-fallback button:active {
+  transform: translateY(3.5px) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 0 var(--rb-lip-deep) !important;
+}
+
+.rmi-ico {
+  background-image: none !important;
+  background-color: var(--rb-ico-face) !important;
+  border: 1.5px solid var(--rb-ico-border) !important;
+  border-radius: 10px !important;
+  box-shadow: inset 0 1px 0 var(--rb-ico-top), 0 2.5px 0 var(--rb-ico-lip) !important;
+  filter: none !important;
+}
+
+/* Primary Gold Buttons */
+.btn,
+body.light-mode .btn,
+.btn-start-test,
+body.light-mode .btn-start-test,
+button[onclick*="handleTestButton"],
+body.light-mode button[onclick*="handleTestButton"] {
+  background-image: none !important;
+  background-color: var(--rb-gold-face) !important;
+  border: 1.5px solid var(--rb-gold-border) !important;
+  color: var(--rb-gold-text) !important;
+  text-shadow: var(--rb-gold-engrave) !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-gold-top),
+    inset 0 2px 0 var(--rb-gold-top2),
+    inset 0 -3px 2px rgba(90, 65, 5, 0.24),
+    0 1px 0 var(--rb-gold-seam),
+    0 4px 0 var(--rb-gold-lip),
+    0 5px 0 var(--rb-gold-lip-deep),
+    0 8px 14px var(--rb-shadow-1) !important;
+  transition: transform 0.07s ease, box-shadow 0.07s ease, background-color 0.12s ease !important;
+}
+.btn:hover,
+.btn-start-test:hover,
+button[onclick*="handleTestButton"]:hover { background-color: var(--rb-gold-hover) !important; }
+.btn:active,
+.btn-start-test:active,
+button[onclick*="handleTestButton"]:active {
+  transform: translateY(4px) !important;
+  box-shadow: inset 0 2px 4px rgba(70, 50, 4, 0.42), 0 1px 0 var(--rb-gold-lip-deep) !important;
+}
+
+/* Semantic Blue & Red Buttons */
+#homeMenuBtn {
+  background-image: none !important;
+  background-color: var(--rb-blue-face) !important;
+  border: 1.5px solid var(--rb-blue-border) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-blue-top),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.24),
+    0 1px 0 var(--rb-blue-seam),
+    0 3px 0 var(--rb-blue-lip),
+    0 4px 0 var(--rb-blue-lip-deep),
+    0 6px 12px var(--rb-shadow-1) !important;
+}
+#homeMenuBtn:hover { background-color: var(--rb-blue-hover) !important; }
+#homeMenuBtn:active {
+  transform: translateY(3px) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.36), 0 1px 0 var(--rb-blue-lip-deep) !important;
+}
+
+.btn-danger,
+.btn-pause-stop,
+.panel-stop-btn {
+  background-image: none !important;
+  background-color: var(--rb-red-face) !important;
+  border: 1.5px solid var(--rb-red-border) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-red-top),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.25),
+    0 1px 0 var(--rb-red-seam),
+    0 3px 0 var(--rb-red-lip),
+    0 4px 0 var(--rb-red-lip-deep),
+    0 6px 10px var(--rb-shadow-1) !important;
+}
+.btn-danger:hover,
+.btn-pause-stop:hover,
+.panel-stop-btn:hover { background-color: var(--rb-red-hover) !important; }
+
+/* =========================================================================
+   D. BOTTOM NAVIGATION DOCK (Recessed Console Track + Mechanical Push-Keys)
+   ========================================================================= */
+.rc-bottom-nav,
+body.rc-reference .rc-bottom-nav,
+body.light-mode.rc-reference .rc-bottom-nav {
+  background-image: none !important;
+  background-color: var(--rb-track-bg) !important;
+  border-top: 2px solid var(--rb-track-border) !important;
+  box-shadow: inset 0 4px 8px var(--rb-track-in-top), 0 -8px 20px rgba(0, 0, 0, 0.42) !important;
+  gap: 7px !important;
+  padding: 8px 9px max(11px, calc(env(safe-area-inset-bottom) + 6px)) !important;
+}
+.rc-bottom-nav button,
+body.rc-reference .rc-bottom-nav button {
+  position: relative !important;
+  background-image: none !important;
+  background-color: var(--rb-face) !important;
+  border: 1px solid var(--rb-border) !important;
+  border-radius: 13px !important;
+  padding: 6px 4px 7px !important;
+  color: var(--rb-text) !important;
+  text-shadow: var(--rb-engrave) !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-bevel-top),
+    inset 0 2px 0 var(--rb-bevel-top2),
+    inset 0 -2px 2px var(--rb-bevel-bot),
+    0 1px 0 var(--rb-seam),
+    0 4px 0 var(--rb-lip),
+    0 5px 0 var(--rb-lip-deep),
+    0 7px 10px var(--rb-shadow-1) !important;
+  transition: transform 0.07s ease, box-shadow 0.07s ease !important;
+}
+.rc-bottom-nav button[aria-current="page"],
+body.rc-reference .rc-bottom-nav button[aria-current="page"] {
+  background-color: var(--rb-gold-face) !important;
+  border-color: var(--rb-gold-border) !important;
+  color: var(--rb-gold-text) !important;
+  text-shadow: var(--rb-gold-engrave) !important;
+  transform: translateY(2px) !important;
+  box-shadow:
+    inset 0 1px 0 var(--rb-gold-top),
+    inset 0 -2px 2px rgba(90, 65, 5, 0.24),
+    0 1px 0 var(--rb-gold-seam),
+    0 2px 0 var(--rb-gold-lip),
+    0 3px 0 var(--rb-gold-lip-deep),
+    0 4px 8px var(--rb-shadow-1) !important;
+}
+.rc-bottom-nav button[aria-current="page"]::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 3px !important;
+  transform: translateX(-50%) !important;
+  width: 22px !important;
+  height: 3px !important;
+  border-radius: 999px !important;
+  background-color: var(--rb-led-dark) !important;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 246, 200, 0.48) !important;
+}
+.rc-bottom-nav button:active {
+  transform: translateY(4px) !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.36), 0 1px 0 var(--rb-lip-deep) !important;
+}
+.rc-bottom-nav svg,
+body.rc-reference .rc-bottom-nav svg {
+  fill: #e0b33a !important;
+  stroke: #5e4406 !important;
+  stroke-width: 1 !important;
+  filter: none !important;
+}
+body.light-mode .rc-bottom-nav svg { fill: #9b710e !important; }
+.rc-bottom-nav button[aria-current="page"] svg {
+  fill: #151a24 !important;
+  stroke: #151a24 !important;
+}
+
+.read-menu,
+.rc-more-fallback {
+  background-image: none !important;
+  background-color: #0e1e33 !important;
+  border: 1.5px solid #c99d2c !important;
+}
+body.light-mode .read-menu,
+body.light-mode .rc-more-fallback { background-color: #f4f7fb !important; }
+
+button:focus-visible,
+.nav-tab:focus-visible,
+.grid-cell:focus-visible,
+.practice-cell:focus-visible {
+  outline: 2.5px solid #f0cf65 !important;
+  outline-offset: 2px !important;
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
 </body>
 </html>
