@@ -1442,6 +1442,8 @@ body.light-mode .tasbih-hint{background:rgba(255,255,255,.72);color:#3b4963}
   font-size:.76rem;
   color:var(--muted);
 }
+
+#screenTasbih { overscroll-behavior-x: none; }
 </style>
 
 <style id="rc-theme-color-styles">
@@ -3806,12 +3808,18 @@ Source: ${d.source}`;
       swipeIgnored = true;
       return;
     }
+    const startX = e.touches[0].clientX;
+    // Block swipe-back starting on the right half of the Tasbih screen to prevent accidental exits
+    if(screenTasbih && !screenTasbih.hidden && startX >= window.innerWidth * 0.5){
+      swipeIgnored = true;
+      return;
+    }
     if(shouldIgnoreSwipeTarget(e.target)){
       swipeIgnored = true;
       return;
     }
     swipeIgnored = false;
-    swipeStartX = e.touches[0].clientX;
+    swipeStartX = startX;
     swipeStartY = e.touches[0].clientY;
     swipeStartTime = Date.now();
   }, { passive: true });
@@ -3823,6 +3831,8 @@ Source: ${d.source}`;
     const dt = Date.now() - swipeStartTime;
     const absX = Math.abs(dx);
     const absY = Math.abs(dy);
+    // On the Tasbih screen, only allow swiping right (from the left side), never swiping left
+    if(screenTasbih && !screenTasbih.hidden && dx < 0) return;
     if(absX >= 45 && absX > absY * 1.35 && dt <= 600){
       handleSwipeBack();
     }
