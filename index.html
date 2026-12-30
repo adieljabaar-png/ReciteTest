@@ -4024,6 +4024,7 @@ body.light-mode .home-ghatam-btn{
 }
 #screenGhatam .sub-header .sub-note{grid-column:3;justify-self:end;font-size:.78rem;color:var(--muted)}
 
+#personalGhatamPanel{display:flex;flex-direction:column;gap:14px}
 .ghatam-wrap{display:flex;flex-direction:column;gap:14px;padding:6px 0 36px;max-width:760px;margin:0 auto;width:100%}
 .ghatam-card{
   background:var(--panel);border:1px solid var(--line);border-radius:18px;
@@ -4176,6 +4177,77 @@ body.light-mode .ghatam-juz-title .gj-tag{color:#8a6206}
 }
 .ghatam-modal h3{margin:0 0 8px;font-size:1.05rem;color:var(--text)}
 .ghatam-modal p{margin:0 0 14px;font-size:.88rem;line-height:1.5;color:var(--muted)}
+
+/* Group Ghatam mode styles */
+.ghatam-mode-tabs{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  padding:5px;border-radius:14px;background:var(--panel);
+  border:1px solid var(--line);
+}
+.ghatam-mode-tab{
+  appearance:none;border:0;border-radius:10px;padding:10px 12px;
+  background:transparent;color:var(--muted);font-size:.88rem;font-weight:700;
+  cursor:pointer;transition:background .16s ease,color .16s ease;
+}
+.ghatam-mode-tab.is-active{
+  background:linear-gradient(135deg,#d4af37,#b8860b);
+  color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.18);
+}
+.gg-panel[hidden]{display:none!important}
+.gg-sync-pill{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
+  font-size:.7rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
+  border:1px solid var(--line);background:var(--panel-2,rgba(255,255,255,.05));color:var(--muted);
+}
+.gg-sync-pill.is-live{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.14);color:#4ade80}
+body.light-mode .gg-sync-pill.is-live{color:#15803d}
+.gg-sync-pill.is-local{border-color:rgba(212,175,55,.5);background:rgba(212,175,55,.12);color:var(--rc-gold,#f0cf7b)}
+body.light-mode .gg-sync-pill.is-local{color:#8a6206}
+.gg-sync-pill .gg-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.gg-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (max-width:520px){.gg-form-grid{grid-template-columns:1fr}}
+.gg-text-input{
+  width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--panel-2,rgba(255,255,255,.04));
+  color:var(--text);font-size:.92rem;font-weight:600;outline:none;
+}
+.gg-text-input:focus{border-color:rgba(212,175,55,.75)}
+.gg-code-box{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:12px 14px;border-radius:13px;margin-top:10px;
+  background:rgba(212,175,55,.1);border:1px dashed rgba(212,175,55,.55);
+}
+.gg-code-val{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:1.18rem;font-weight:900;letter-spacing:.1em;color:var(--rc-gold,#f0cf7b);
+}
+body.light-mode .gg-code-val{color:#8a6206}
+.gg-members{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.gg-member-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;
+  background:var(--panel-2,rgba(255,255,255,.05));border:1px solid var(--line);
+  font-size:.76rem;font-weight:700;color:var(--text);
+}
+.gg-member-chip small{color:var(--muted);font-weight:600}
+.gg-juz-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:wrap;justify-content:flex-end}
+.gg-btn-sm{
+  padding:6px 9px;border-radius:9px;border:1px solid var(--line);
+  background:var(--panel-2,rgba(255,255,255,.05));color:var(--text);
+  font-size:.73rem;font-weight:700;cursor:pointer;white-space:nowrap;
+}
+.gg-btn-sm:hover{border-color:rgba(212,175,55,.6)}
+.gg-btn-claim{border-color:rgba(212,175,55,.55);background:rgba(212,175,55,.14);color:var(--rc-gold,#f0cf7b)}
+body.light-mode .gg-btn-claim{color:#8a6206}
+.gg-btn-done{border-color:rgba(34,197,94,.5);background:rgba(34,197,94,.14);color:#4ade80}
+body.light-mode .gg-btn-done{color:#15803d}
+.gg-juz-row.is-claimed{border-color:rgba(56,189,248,.5);background:rgba(56,189,248,.07)}
+.gg-note{font-size:.78rem;line-height:1.45;color:var(--muted);margin:6px 0 0}
+.gg-divider{height:1px;background:var(--line);margin:12px 0}
+.gg-details summary{
+  cursor:pointer;font-size:.86rem;font-weight:700;color:var(--text);list-style:none;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.gg-details summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body class="page-dark tajweed-full rc-reference">
@@ -4860,6 +4932,11 @@ body.light-mode .ghatam-juz-title .gj-tag{color:#8a6206}
   </div>
 
   <div class="ghatam-wrap">
+    <div class="ghatam-mode-tabs" role="tablist" aria-label="Ghatam mode">
+      <button type="button" role="tab" id="tabPersonalGhatam" class="ghatam-mode-tab is-active" aria-selected="true">Personal Ghatam</button>
+      <button type="button" role="tab" id="tabGroupGhatam" class="ghatam-mode-tab" aria-selected="false">Group Ghatam</button>
+    </div>
+    <div id="personalGhatamPanel" class="gg-panel">
     <section class="ghatam-card ghatam-advice" aria-label="Ghatam advice">
       <div class="ghatam-advice-head">
         <span class="ghatam-advice-ico" aria-hidden="true">🌙</span>
@@ -4967,6 +5044,161 @@ body.light-mode .ghatam-juz-title .gj-tag{color:#8a6206}
       <div class="ghatam-juz-list" id="ghatamJuzList"></div>
     </section>
   </div>
+
+    </div>
+
+    <div id="groupGhatamPanel" class="gg-panel" hidden="">
+      <section class="ghatam-card ghatam-advice" aria-label="Group Ghatam overview">
+        <div class="ghatam-prog-head" style="margin-bottom:6px">
+          <div class="ghatam-advice-head" style="margin-bottom:0">
+            <span class="ghatam-advice-ico" aria-hidden="true">🤝</span>
+            <h2>Shared Group Ghatam</h2>
+          </div>
+          <span class="gg-sync-pill is-local" id="ggSyncBadge"><span class="gg-dot"></span><span id="ggSyncText">Local Live</span></span>
+        </div>
+        <p>
+          Recite one Quran together with family or your masjid. Each member claims Juz from the shared
+          30-Juz board, and progress updates live across all connected devices as you read and close the reader.
+        </p>
+      </section>
+
+      <section class="ghatam-card" id="ggSetupCard" aria-label="Create or join a Group Ghatam">
+        <div class="ghatam-prog-head">
+          <h3>Create a Group Ghatam</h3>
+          <span class="sub-note" id="ggPaceBadge">30 days · 1 Juz / day</span>
+        </div>
+        <div class="gg-form-grid">
+          <div class="ghatam-field">
+            <label for="ggGroupTitle">Group Name</label>
+            <input class="gg-text-input" type="text" id="ggGroupTitle" placeholder="e.g. Family Ramadan Ghatam" maxlength="60">
+          </div>
+          <div class="ghatam-field">
+            <label for="ggCreateName">Your Name</label>
+            <input class="gg-text-input" type="text" id="ggCreateName" placeholder="e.g. Amina" maxlength="32">
+          </div>
+          <div class="ghatam-field">
+            <label for="ggStartDate">Start Date</label>
+            <input class="ghatam-date-input" type="date" id="ggStartDate">
+          </div>
+          <div class="ghatam-field">
+            <label for="ggEndDate">End Date</label>
+            <input class="ghatam-date-input" type="date" id="ggEndDate">
+          </div>
+        </div>
+        <div class="ghatam-btn-row">
+          <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggCreateBtn">Create Group &amp; Get Code</button>
+        </div>
+
+        <div class="gg-divider"></div>
+
+        <div class="ghatam-prog-head">
+          <h3>Join an Existing Group</h3>
+          <span class="sub-note">Enter invite code</span>
+        </div>
+        <div class="gg-form-grid">
+          <div class="ghatam-field">
+            <label for="ggJoinCode">Invite Code</label>
+            <input class="gg-text-input" type="text" id="ggJoinCode" placeholder="e.g. GH7K4M" maxlength="12" style="text-transform:uppercase;letter-spacing:.08em">
+          </div>
+          <div class="ghatam-field">
+            <label for="ggJoinName">Your Name</label>
+            <input class="gg-text-input" type="text" id="ggJoinName" placeholder="e.g. Yusuf" maxlength="32">
+          </div>
+        </div>
+        <div class="ghatam-error" id="ggFormError" hidden=""></div>
+        <div class="ghatam-btn-row">
+          <button type="button" class="ghatam-btn" id="ggJoinBtn" style="flex:1">Join Group Ghatam</button>
+        </div>
+      </section>
+
+      <div id="ggActiveArea" hidden="">
+        <section class="ghatam-card" aria-label="Live group progress">
+          <div class="ghatam-prog-head">
+            <h3 id="ggActiveTitle">Group Ghatam</h3>
+            <span class="ghatam-prog-pct" id="ggProgressPct">0%</span>
+          </div>
+          <div class="ghatam-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="ggProgressTrack">
+            <div class="ghatam-bar-fill" id="ggProgressFill"></div>
+          </div>
+          <div class="ghatam-stats">
+            <div class="ghatam-stat">
+              <div class="ghatam-stat-lbl">Completed</div>
+              <div class="ghatam-stat-val" id="ggStatCompleted">0 / 30 Juz</div>
+            </div>
+            <div class="ghatam-stat">
+              <div class="ghatam-stat-lbl">Claimed</div>
+              <div class="ghatam-stat-val" id="ggStatClaimed">0 Juz</div>
+            </div>
+            <div class="ghatam-stat">
+              <div class="ghatam-stat-lbl">Daily Pace</div>
+              <div class="ghatam-stat-val" id="ggStatPace">1 Juz / day</div>
+            </div>
+            <div class="ghatam-stat">
+              <div class="ghatam-stat-lbl">Schedule</div>
+              <div class="ghatam-stat-val" id="ggStatDates">—</div>
+            </div>
+          </div>
+
+          <div class="gg-code-box">
+            <div>
+              <div class="ghatam-stat-lbl">Invite Code</div>
+              <div class="gg-code-val" id="ggInviteCodeDisplay">—</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="ghatam-open-btn" id="ggCopyCodeBtn">Copy Code</button>
+              <button type="button" class="ghatam-open-btn" id="ggCopyLinkBtn">Copy Link</button>
+              <button type="button" class="ghatam-open-btn" id="ggLeaveBtn" style="border-color:rgba(239,68,68,.45);color:#f87171">Leave</button>
+            </div>
+          </div>
+
+          <div class="ghatam-complete-banner" id="ggCompleteBanner" hidden="">
+            MashaAllah! Your group has completed all 30 Juz together. May Allah accept it from every participant.
+          </div>
+
+          <div class="gg-members" id="ggMembersList" aria-label="Group members"></div>
+        </section>
+
+        <section class="ghatam-card" style="margin-top:14px" aria-label="Shared 30-Juz board">
+          <div class="ghatam-prog-head">
+            <h3>Shared 30-Juz Board</h3>
+            <span class="sub-note" id="ggBoardNote">Claim a Juz to recite</span>
+          </div>
+          <div class="ghatam-juz-list" id="ggJuzList"></div>
+        </section>
+
+        <section class="ghatam-card" style="margin-top:14px" aria-label="Group reading sessions">
+          <div class="ghatam-prog-head">
+            <h3>Live Group Activity</h3>
+            <span class="sub-note" id="ggSessionsCount">0 sessions</span>
+          </div>
+          <div class="ghatam-session-list" id="ggSessionList">
+            <div class="ghatam-session-empty">No group sessions recorded yet. Claim a Juz, read, and close the reader to log your progress for everyone.</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="ghatam-card" style="margin-top:14px" aria-label="Firebase cloud sync settings">
+        <details class="gg-details" id="ggCloudDetails">
+          <summary>
+            <span>☁️ Live Cloud Sync Setup (Firebase Realtime Database)</span>
+            <span class="sub-note" id="ggCloudSummary">Not connected</span>
+          </summary>
+          <p class="gg-note">
+            Without a cloud URL, Group Ghatam syncs live across open tabs on this device only.
+            To sync live across <strong>multiple phones and devices</strong>, create a free Firebase Realtime Database
+            and paste its URL below (e.g. <code>https://your-project-default-rtdb.firebaseio.com</code>).
+          </p>
+          <div class="ghatam-field" style="margin-top:10px">
+            <label for="ggFirebaseUrl">Firebase Realtime Database URL</label>
+            <input class="gg-text-input" type="url" id="ggFirebaseUrl" placeholder="https://your-project-default-rtdb.firebaseio.com">
+          </div>
+          <div class="ghatam-btn-row">
+            <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggSaveCloudBtn">Connect Live Sync</button>
+            <button type="button" class="ghatam-btn ghatam-btn-danger" id="ggClearCloudBtn" hidden="">Disconnect</button>
+          </div>
+        </details>
+      </section>
+    </div>
 
   <div class="ghatam-modal-backdrop" id="ghatamResetModal" hidden="" role="dialog" aria-modal="true" aria-labelledby="ghatamResetTitle">
     <div class="ghatam-modal">
@@ -7926,6 +8158,856 @@ body.rc-tv .rc-bottom-nav button {
 
   bindEvents();
   refreshUI();
+})();
+</script>
+<script id="group-ghatam-controller">
+(function () {
+  "use strict";
+
+  const GROUPS_LOCAL_KEY = "qc.ghatam.groups.v1";
+  const ACTIVE_GROUP_KEY = "qc.ghatam.activeGroup.v1";
+  const MEMBER_KEY = "qc.ghatam.member.v1";
+  const CLOUD_URL_KEY = "qc.ghatam.firebaseUrl.v1";
+  const MODE_KEY = "qc.ghatam.mode.v1";
+  const TOTAL_JUZ = 30;
+  const TOTAL_PAGES = 604;
+  const FALLBACK_STARTS = [1,22,42,62,82,102,122,142,162,182,202,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+  const FALLBACK_NAMES = [
+    "Alif Lam Meem","Sayaqool","Tilkal Rusul","Lan Tanaloo","Wal Muhsanat",
+    "La Yuhibbullah","Wa Iza Samiu","Wa Lau Annana","Qalal Malao","Wa A'lamu",
+    "Yatazeroon","Wa Mamin Da'abah","Wa Ma Ubrioo","Rubama","Subhanallazi",
+    "Qal Alam","Aqtarabo","Qadd Aflaha","Wa Qalallazina","A'man Khalaq",
+    "Utlu Ma Oohi","Wa Manyaqnut","Wa Mali","Faman Azlam","Elahe Yuruddo",
+    "Ha'a Meem","Qala Fama Khatbukum","Qadd Sami Allah","Tabarakallazi","Amma Yatasa'aloon"
+  ];
+
+  // Optional hardcoded Firebase RTDB URL (users can also paste it in the Cloud Sync panel)
+  const DEFAULT_FIREBASE_URL = "";
+
+  const el = (id) => document.getElementById(id);
+  const bc = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("recite-group-ghatam") : null;
+
+  let activeGroupCode = null;
+  let activeGroupData = null;
+  let activeMode = "personal";
+  let sseSource = null;
+  let groupSession = null;
+  let cloudWriteTimer = null;
+  let pendingCloudPage = null;
+
+  function getJuzNames() {
+    return (typeof JUZ_NAMES !== "undefined" && Array.isArray(JUZ_NAMES) && JUZ_NAMES.length === 30) ? JUZ_NAMES : FALLBACK_NAMES;
+  }
+  function getJuzStarts() {
+    return (typeof JUZ_START_PAGES_FALLBACK !== "undefined" && Array.isArray(JUZ_START_PAGES_FALLBACK) && JUZ_START_PAGES_FALLBACK.length === 30) ? JUZ_START_PAGES_FALLBACK : FALLBACK_STARTS;
+  }
+  function getJuzRange(juz) {
+    const starts = getJuzStarts();
+    const idx = Math.max(1, Math.min(30, Number(juz) || 1)) - 1;
+    const start = starts[idx] || 1;
+    const end = idx < 29 ? starts[idx + 1] - 1 : TOTAL_PAGES;
+    return { start, end: Math.max(start, end) };
+  }
+  function getJuzForPage(pageNum, pageObj) {
+    if (pageObj && Array.isArray(pageObj.ayahs) && pageObj.ayahs.length && pageObj.ayahs[0] && pageObj.ayahs[0].juz) {
+      return Math.max(1, Math.min(30, Number(pageObj.ayahs[0].juz) || 1));
+    }
+    const p = Math.max(1, Math.min(TOTAL_PAGES, Number(pageNum) || 1));
+    const starts = getJuzStarts();
+    let j = 1;
+    for (let i = 0; i < starts.length; i++) if (p >= starts[i]) j = i + 1;
+    return j;
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function addDaysISO(iso, days) {
+    const p = String(iso || todayISO()).split("-").map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    if (isNaN(d.getTime())) return todayISO();
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function diffDays(sIso, eIso) {
+    const sp = String(sIso || "").split("-").map(Number);
+    const ep = String(eIso || "").split("-").map(Number);
+    if (sp.length !== 3 || ep.length !== 3) return null;
+    const s = new Date(sp[0], sp[1] - 1, sp[2]);
+    const e = new Date(ep[0], ep[1] - 1, ep[2]);
+    if (isNaN(s.getTime()) || isNaN(e.getTime())) return null;
+    return Math.round((e.getTime() - s.getTime()) / 86400000);
+  }
+  function computePace(sIso, eIso) {
+    const d = diffDays(sIso, eIso);
+    if (d === null || d < 0) return null;
+    const totalDays = d + 1;
+    const juzPerDay = TOTAL_JUZ / totalDays;
+    return { totalDays, juzPerDay };
+  }
+  function formatPace(v) {
+    if (!Number.isFinite(v) || v <= 0) return "—";
+    if (Math.abs(v - Math.round(v)) < 0.01) return Math.round(v) + " Juz / day";
+    return (v >= 1 ? v.toFixed(1) : v.toFixed(2)) + " Juz / day";
+  }
+  function formatCompactDate(iso) {
+    const p = String(iso || "").split("-").map(Number);
+    if (p.length !== 3) return "—";
+    const d = new Date(p[0], p[1] - 1, p[2]);
+    try { return d.toLocaleDateString(undefined, { day: "numeric", month: "short" }); } catch (_) { return iso; }
+  }
+  function formatTime(ts) {
+    if (!ts) return "";
+    try { return new Date(ts).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); }
+    catch (_) { return ""; }
+  }
+
+  function safeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+  function safeSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} }
+  function safeJSON(k, fb) { try { const r = safeGet(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } }
+
+  function getMember() {
+    let m = safeJSON(MEMBER_KEY, null);
+    if (!m || !m.id) {
+      m = { id: "u_" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), name: "" };
+      safeSet(MEMBER_KEY, JSON.stringify(m));
+    }
+    return m;
+  }
+  function setMemberName(name) {
+    const m = getMember();
+    const clean = String(name || "").trim().slice(0, 32);
+    if (clean) {
+      m.name = clean;
+      safeSet(MEMBER_KEY, JSON.stringify(m));
+    }
+    return m;
+  }
+
+  function normalizeCloudUrl(url) {
+    const s = String(url || "").trim().replace(/\/+$/, "");
+    if (!s) return "";
+    if (!/^https:\/\/[^\s]+$/i.test(s)) return "";
+    return s;
+  }
+  function getCloudUrl() {
+    return normalizeCloudUrl(safeGet(CLOUD_URL_KEY) || DEFAULT_FIREBASE_URL);
+  }
+  function isCloudEnabled() {
+    return Boolean(getCloudUrl());
+  }
+
+  function loadLocalGroups() {
+    const g = safeJSON(GROUPS_LOCAL_KEY, {});
+    return (g && typeof g === "object") ? g : {};
+  }
+  function saveLocalGroup(code, data) {
+    const all = loadLocalGroups();
+    if (!data) delete all[code];
+    else all[code] = data;
+    safeSet(GROUPS_LOCAL_KEY, JSON.stringify(all));
+    if (bc) {
+      try { bc.postMessage({ type: "group-updated", code, data }); } catch (_) {}
+    }
+  }
+
+  function genCode() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let out = "GH";
+    for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+
+  function showError(msg) {
+    const e = el("ggFormError");
+    if (!e) return;
+    if (!msg) { e.hidden = true; e.textContent = ""; return; }
+    e.textContent = msg;
+    e.hidden = false;
+  }
+
+  function notify(msg) {
+    if (typeof showToast === "function") showToast(msg);
+  }
+
+  function setMode(mode) {
+    activeMode = mode === "group" ? "group" : "personal";
+    safeSet(MODE_KEY, activeMode);
+    const pTab = el("tabPersonalGhatam");
+    const gTab = el("tabGroupGhatam");
+    const pPanel = el("personalGhatamPanel");
+    const gPanel = el("groupGhatamPanel");
+    const isGroup = activeMode === "group";
+    if (pTab) { pTab.classList.toggle("is-active", !isGroup); pTab.setAttribute("aria-selected", String(!isGroup)); }
+    if (gTab) { gTab.classList.toggle("is-active", isGroup); gTab.setAttribute("aria-selected", String(isGroup)); }
+    if (pPanel) pPanel.hidden = isGroup;
+    if (gPanel) gPanel.hidden = !isGroup;
+    if (isGroup) renderGroupUI();
+  }
+
+  function updateSyncBadge() {
+    const badge = el("ggSyncBadge");
+    const text = el("ggSyncText");
+    const sum = el("ggCloudSummary");
+    const clearBtn = el("ggClearCloudBtn");
+    const urlInput = el("ggFirebaseUrl");
+    const url = getCloudUrl();
+
+    if (urlInput && !urlInput.value && url) urlInput.value = url;
+    if (url) {
+      const liveConnected = sseSource && sseSource.readyState === 1;
+      if (badge) { badge.classList.add("is-live"); badge.classList.remove("is-local"); }
+      if (text) text.textContent = liveConnected ? "Cloud Live" : "Cloud Ready";
+      if (sum) sum.textContent = "Connected";
+      if (clearBtn) clearBtn.hidden = false;
+    } else {
+      if (badge) { badge.classList.remove("is-live"); badge.classList.add("is-local"); }
+      if (text) text.textContent = "Local Live";
+      if (sum) sum.textContent = "Local tabs only";
+      if (clearBtn) clearBtn.hidden = true;
+    }
+  }
+
+  function closeStream() {
+    if (sseSource) {
+      try { sseSource.close(); } catch (_) {}
+      sseSource = null;
+    }
+  }
+
+  function startCloudStream(code) {
+    closeStream();
+    const url = getCloudUrl();
+    if (!url || !code || typeof EventSource === "undefined") {
+      updateSyncBadge();
+      return;
+    }
+    const endpoint = url + "/ghatams/" + encodeURIComponent(code) + ".json";
+    try {
+      const es = new EventSource(endpoint);
+      sseSource = es;
+      es.addEventListener("open", updateSyncBadge);
+      es.addEventListener("put", function (ev) {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (msg.path === "/") {
+            if (msg.data) {
+              activeGroupData = normalizeGroup(code, msg.data);
+              saveLocalGroup(code, activeGroupData);
+              renderGroupUI();
+            }
+          } else if (activeGroupData) {
+            applyPathPatch(activeGroupData, msg.path, msg.data);
+            saveLocalGroup(code, activeGroupData);
+            renderGroupUI();
+          }
+        } catch (_) {}
+      });
+      es.addEventListener("patch", function (ev) {
+        try {
+          const msg = JSON.parse(ev.data);
+          if (!activeGroupData) return;
+          if (msg.data && typeof msg.data === "object") {
+            Object.keys(msg.data).forEach(function (k) {
+              applyPathPatch(activeGroupData, (msg.path === "/" ? "" : msg.path) + "/" + k, msg.data[k]);
+            });
+            saveLocalGroup(code, activeGroupData);
+            renderGroupUI();
+          }
+        } catch (_) {}
+      });
+      es.addEventListener("error", function () { updateSyncBadge(); });
+    } catch (_) {}
+    updateSyncBadge();
+  }
+
+  function applyPathPatch(obj, path, value) {
+    const parts = String(path || "").split("/").filter(Boolean);
+    if (!parts.length) return;
+    let cur = obj;
+    for (let i = 0; i < parts.length - 1; i++) {
+      const k = parts[i];
+      if (!cur[k] || typeof cur[k] !== "object") cur[k] = {};
+      cur = cur[k];
+    }
+    const last = parts[parts.length - 1];
+    if (value === null) delete cur[last];
+    else cur[last] = value;
+  }
+
+  async function cloudPut(subPath, payload) {
+    const url = getCloudUrl();
+    if (!url || !activeGroupCode) return false;
+    try {
+      const r = await fetch(url + "/ghatams/" + encodeURIComponent(activeGroupCode) + subPath + ".json", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return r.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function cloudPatch(subPath, payload) {
+    const url = getCloudUrl();
+    if (!url || !activeGroupCode) return false;
+    try {
+      const r = await fetch(url + "/ghatams/" + encodeURIComponent(activeGroupCode) + subPath + ".json", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return r.ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function cloudGet(code) {
+    const url = getCloudUrl();
+    if (!url || !code) return null;
+    try {
+      const r = await fetch(url + "/ghatams/" + encodeURIComponent(code) + ".json");
+      if (!r.ok) return null;
+      const data = await r.json();
+      return data ? normalizeGroup(code, data) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function normalizeGroup(code, raw) {
+    const g = raw && typeof raw === "object" ? raw : {};
+    const juz = {};
+    const rawJuz = g.juz && typeof g.juz === "object" ? g.juz : {};
+    for (let j = 1; j <= TOTAL_JUZ; j++) {
+      const item = rawJuz[j] || rawJuz[String(j)] || {};
+      juz[j] = {
+        status: item.status || "available",
+        assignedId: item.assignedId || "",
+        assignedName: item.assignedName || "",
+        currentPage: Number(item.currentPage) || 0,
+        updatedAt: Number(item.updatedAt) || 0
+      };
+    }
+    return {
+      code: String(code || g.code || "").toUpperCase(),
+      title: g.title || "Group Ghatam",
+      startDate: g.startDate || todayISO(),
+      endDate: g.endDate || addDaysISO(todayISO(), 29),
+      createdAt: g.createdAt || Date.now(),
+      members: (g.members && typeof g.members === "object") ? g.members : {},
+      juz,
+      sessions: (g.sessions && typeof g.sessions === "object") ? g.sessions : {}
+    };
+  }
+
+  function updateCreatePacePreview() {
+    const s = el("ggStartDate") && el("ggStartDate").value;
+    const e = el("ggEndDate") && el("ggEndDate").value;
+    const badge = el("ggPaceBadge");
+    if (!badge) return;
+    const pace = computePace(s, e);
+    badge.textContent = pace ? (pace.totalDays + " days · " + formatPace(pace.juzPerDay)) : "Invalid dates";
+  }
+
+  async function createGroup() {
+    showError("");
+    const title = (el("ggGroupTitle") && el("ggGroupTitle").value.trim()) || "Shared Group Ghatam";
+    const name = el("ggCreateName") && el("ggCreateName").value.trim();
+    const s = (el("ggStartDate") && el("ggStartDate").value) || todayISO();
+    const e = (el("ggEndDate") && el("ggEndDate").value) || addDaysISO(s, 29);
+
+    if (!name) return showError("Please enter your name to create the group.");
+    if (!computePace(s, e)) return showError("End date must be on or after the start date.");
+
+    const me = setMemberName(name);
+    const code = genCode();
+    const juz = {};
+    for (let j = 1; j <= TOTAL_JUZ; j++) {
+      juz[j] = { status: "available", assignedId: "", assignedName: "", currentPage: 0, updatedAt: 0 };
+    }
+    const members = {};
+    members[me.id] = { name: me.name, joinedAt: Date.now() };
+    const group = normalizeGroup(code, { code, title, startDate: s, endDate: e, createdAt: Date.now(), members, juz, sessions: {} });
+
+    activeGroupCode = code;
+    activeGroupData = group;
+    safeSet(ACTIVE_GROUP_KEY, code);
+    saveLocalGroup(code, group);
+
+    if (isCloudEnabled()) {
+      const ok = await cloudPut("", group);
+      if (ok) notify("☁️ Group created & synced live: " + code);
+      else notify("Group created locally (cloud unreachable)");
+      startCloudStream(code);
+    } else {
+      notify("Group created: " + code + " (local live mode)");
+    }
+    renderGroupUI();
+  }
+
+  async function joinGroup(codeArg, nameArg) {
+    showError("");
+    const code = String(codeArg != null ? codeArg : ((el("ggJoinCode") && el("ggJoinCode").value) || "")).trim().toUpperCase();
+    const name = String(nameArg != null ? nameArg : ((el("ggJoinName") && el("ggJoinName").value) || "")).trim();
+
+    if (!code) return showError("Please enter a group invite code.");
+    if (!name) return showError("Please enter your name to join.");
+
+    const me = setMemberName(name);
+    let found = null;
+    if (isCloudEnabled()) {
+      found = await cloudGet(code);
+    }
+    if (!found) {
+      const local = loadLocalGroups()[code];
+      if (local) found = normalizeGroup(code, local);
+    }
+    if (!found) {
+      return showError(isCloudEnabled()
+        ? "No group found with code " + code + ". Check the code and try again."
+        : "Group " + code + " not found on this device. Connect Firebase Cloud Sync to join from another device.");
+    }
+
+    found.members[me.id] = { name: me.name, joinedAt: Date.now() };
+    activeGroupCode = code;
+    activeGroupData = found;
+    safeSet(ACTIVE_GROUP_KEY, code);
+    saveLocalGroup(code, found);
+
+    if (isCloudEnabled()) {
+      await cloudPut("/members/" + encodeURIComponent(me.id), found.members[me.id]);
+      startCloudStream(code);
+      notify("☁️ Joined " + found.title);
+    } else {
+      notify("Joined " + found.title + " (local live mode)");
+    }
+    renderGroupUI();
+  }
+
+  function leaveGroup() {
+    closeStream();
+    activeGroupCode = null;
+    activeGroupData = null;
+    groupSession = null;
+    safeSet(ACTIVE_GROUP_KEY, null);
+    renderGroupUI();
+  }
+
+  async function claimJuz(juz, openReaderAfter) {
+    if (!activeGroupData || !activeGroupCode) return;
+    const me = getMember();
+    if (!me.name) return showError("Enter your name first.");
+    const slot = activeGroupData.juz[juz] || { status: "available", assignedId: "", assignedName: "", currentPage: 0 };
+
+    if (slot.status !== "available" && slot.assignedId && slot.assignedId !== me.id) {
+      notify("Juz " + juz + " is already claimed by " + (slot.assignedName || "another member"));
+      return;
+    }
+
+    // Best-effort atomic check against Firebase before claiming
+    if (isCloudEnabled()) {
+      const fresh = await cloudGet(activeGroupCode);
+      if (fresh && fresh.juz[juz]) {
+        const fs = fresh.juz[juz];
+        if (fs.status !== "available" && fs.assignedId && fs.assignedId !== me.id) {
+          activeGroupData = fresh;
+          saveLocalGroup(activeGroupCode, fresh);
+          renderGroupUI();
+          notify("Juz " + juz + " was just claimed by " + (fs.assignedName || "another member"));
+          return;
+        }
+      }
+    }
+
+    const updated = {
+      status: slot.status === "completed" ? "completed" : "in_progress",
+      assignedId: me.id,
+      assignedName: me.name,
+      currentPage: slot.currentPage || getJuzRange(juz).start,
+      updatedAt: Date.now()
+    };
+    activeGroupData.juz[juz] = updated;
+    saveLocalGroup(activeGroupCode, activeGroupData);
+    if (isCloudEnabled()) await cloudPut("/juz/" + juz, updated);
+    renderGroupUI();
+
+    if (openReaderAfter && typeof openJuzInReader === "function") {
+      await openJuzInReader(juz);
+      try { if (typeof viewerReturnScreen !== "undefined") viewerReturnScreen = "ghatam"; } catch (_) {}
+    }
+  }
+
+  async function releaseJuz(juz) {
+    if (!activeGroupData || !activeGroupCode) return;
+    const me = getMember();
+    const slot = activeGroupData.juz[juz];
+    if (!slot || (slot.assignedId && slot.assignedId !== me.id)) return;
+    const updated = { status: "available", assignedId: "", assignedName: "", currentPage: 0, updatedAt: Date.now() };
+    activeGroupData.juz[juz] = updated;
+    saveLocalGroup(activeGroupCode, activeGroupData);
+    if (isCloudEnabled()) await cloudPut("/juz/" + juz, updated);
+    renderGroupUI();
+  }
+
+  async function toggleGroupJuzDone(juz) {
+    if (!activeGroupData || !activeGroupCode) return;
+    const me = getMember();
+    const slot = activeGroupData.juz[juz] || { status: "available" };
+    const becomingDone = slot.status !== "completed";
+    const updated = {
+      status: becomingDone ? "completed" : "in_progress",
+      assignedId: slot.assignedId || me.id,
+      assignedName: slot.assignedName || me.name || "Member",
+      currentPage: becomingDone ? getJuzRange(juz).end : (slot.currentPage || getJuzRange(juz).start),
+      updatedAt: Date.now()
+    };
+    activeGroupData.juz[juz] = updated;
+    saveLocalGroup(activeGroupCode, activeGroupData);
+    if (isCloudEnabled()) await cloudPut("/juz/" + juz, updated);
+    renderGroupUI();
+  }
+
+  function renderGroupUI() {
+    updateSyncBadge();
+    const setupCard = el("ggSetupCard");
+    const activeArea = el("ggActiveArea");
+    const m = getMember();
+    if (m.name) {
+      if (el("ggCreateName") && !el("ggCreateName").value) el("ggCreateName").value = m.name;
+      if (el("ggJoinName") && !el("ggJoinName").value) el("ggJoinName").value = m.name;
+    }
+
+    if (!activeGroupCode || !activeGroupData) {
+      if (setupCard) setupCard.hidden = false;
+      if (activeArea) activeArea.hidden = true;
+      return;
+    }
+
+    if (setupCard) setupCard.hidden = true;
+    if (activeArea) activeArea.hidden = false;
+
+    const g = activeGroupData;
+    const names = getJuzNames();
+    let doneCount = 0;
+    let claimedCount = 0;
+    const perMemberDone = {};
+
+    for (let j = 1; j <= TOTAL_JUZ; j++) {
+      const s = g.juz[j] || {};
+      if (s.status === "completed") {
+        doneCount++;
+        if (s.assignedName) perMemberDone[s.assignedName] = (perMemberDone[s.assignedName] || 0) + 1;
+      } else if (s.status === "in_progress") {
+        claimedCount++;
+      }
+    }
+
+    const pct = Math.round((doneCount / TOTAL_JUZ) * 100);
+    const pace = computePace(g.startDate, g.endDate);
+
+    if (el("ggActiveTitle")) el("ggActiveTitle").textContent = g.title;
+    if (el("ggProgressPct")) el("ggProgressPct").textContent = pct + "%";
+    if (el("ggProgressFill")) el("ggProgressFill").style.width = pct + "%";
+    if (el("ggProgressTrack")) el("ggProgressTrack").setAttribute("aria-valuenow", String(doneCount));
+    if (el("ggStatCompleted")) el("ggStatCompleted").textContent = doneCount + " / 30 Juz";
+    if (el("ggStatClaimed")) el("ggStatClaimed").textContent = claimedCount + " Juz";
+    if (el("ggStatPace")) el("ggStatPace").textContent = pace ? formatPace(pace.juzPerDay) : "1 Juz / day";
+    if (el("ggStatDates")) el("ggStatDates").textContent = formatCompactDate(g.startDate) + " → " + formatCompactDate(g.endDate);
+    if (el("ggInviteCodeDisplay")) el("ggInviteCodeDisplay").textContent = g.code;
+    if (el("ggCompleteBanner")) el("ggCompleteBanner").hidden = doneCount < TOTAL_JUZ;
+
+    // Members chips
+    const mList = el("ggMembersList");
+    if (mList) {
+      mList.innerHTML = "";
+      Object.values(g.members || {}).forEach(function (mem) {
+        if (!mem || !mem.name) return;
+        const chip = document.createElement("span");
+        chip.className = "gg-member-chip";
+        const c = perMemberDone[mem.name] || 0;
+        chip.textContent = mem.name + " ";
+        const sm = document.createElement("small");
+        sm.textContent = c + " done";
+        chip.appendChild(sm);
+        mList.appendChild(chip);
+      });
+    }
+
+    // 30-Juz board
+    const jList = el("ggJuzList");
+    if (jList) {
+      jList.innerHTML = "";
+      const me = getMember();
+      for (let j = 1; j <= TOTAL_JUZ; j++) {
+        const s = g.juz[j] || { status: "available" };
+        const isDone = s.status === "completed";
+        const isClaimed = s.status === "in_progress";
+        const isMine = Boolean(s.assignedId && s.assignedId === me.id);
+        const range = getJuzRange(j);
+
+        const row = document.createElement("div");
+        row.className = "ghatam-juz-row gg-juz-row" + (isDone ? " is-done" : (isClaimed ? " is-claimed" : ""));
+
+        const meta = document.createElement("div");
+        meta.className = "ghatam-juz-meta";
+        const title = document.createElement("div");
+        title.className = "ghatam-juz-title";
+        title.textContent = "Juz " + j + " · " + names[j - 1];
+        const sub = document.createElement("div");
+        sub.className = "ghatam-juz-sub";
+        if (isDone) sub.textContent = "Completed by " + (s.assignedName || "Member");
+        else if (isClaimed) sub.textContent = "In progress · " + (s.assignedName || "Member") + (s.currentPage ? " (p." + s.currentPage + ")" : "");
+        else sub.textContent = "Available · Pages " + range.start + "–" + range.end;
+        meta.appendChild(title);
+        meta.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "gg-juz-actions";
+
+        if (!isDone && !isClaimed) {
+          const claimBtn = document.createElement("button");
+          claimBtn.type = "button";
+          claimBtn.className = "gg-btn-sm gg-btn-claim";
+          claimBtn.textContent = "Claim & Read";
+          claimBtn.addEventListener("click", function () { claimJuz(j, true); });
+          actions.appendChild(claimBtn);
+        } else if (isMine || !s.assignedId) {
+          const readBtn = document.createElement("button");
+          readBtn.type = "button";
+          readBtn.className = "gg-btn-sm gg-btn-claim";
+          readBtn.textContent = "Read";
+          readBtn.addEventListener("click", function () { claimJuz(j, true); });
+          actions.appendChild(readBtn);
+
+          const doneBtn = document.createElement("button");
+          doneBtn.type = "button";
+          doneBtn.className = "gg-btn-sm" + (isDone ? " gg-btn-done" : "");
+          doneBtn.textContent = isDone ? "✓ Done" : "Finish";
+          doneBtn.addEventListener("click", function () { toggleGroupJuzDone(j); });
+          actions.appendChild(doneBtn);
+
+          if (!isDone) {
+            const relBtn = document.createElement("button");
+            relBtn.type = "button";
+            relBtn.className = "gg-btn-sm";
+            relBtn.textContent = "Release";
+            relBtn.addEventListener("click", function () { releaseJuz(j); });
+            actions.appendChild(relBtn);
+          }
+        } else {
+          const tag = document.createElement("span");
+          tag.className = "gg-btn-sm" + (isDone ? " gg-btn-done" : "");
+          tag.style.cursor = "default";
+          tag.textContent = isDone ? "✓ " + (s.assignedName || "Done") : (s.assignedName || "Claimed");
+          actions.appendChild(tag);
+        }
+
+        row.appendChild(meta);
+        row.appendChild(actions);
+        jList.appendChild(row);
+      }
+    }
+
+    // Sessions feed
+    const sList = el("ggSessionList");
+    const sCount = el("ggSessionsCount");
+    const sessions = Object.values(g.sessions || {}).filter(Boolean).sort((a, b) => (b.endedAt || 0) - (a.endedAt || 0));
+    if (sCount) sCount.textContent = sessions.length + (sessions.length === 1 ? " session" : " sessions");
+    if (sList) {
+      sList.innerHTML = "";
+      if (!sessions.length) {
+        const em = document.createElement("div");
+        em.className = "ghatam-session-empty";
+        em.textContent = "No group sessions recorded yet. Claim a Juz, read, and close the reader to log your progress for everyone.";
+        sList.appendChild(em);
+      } else {
+        sessions.slice(0, 15).forEach(function (sess) {
+          const row = document.createElement("div");
+          row.className = "ghatam-session-row";
+          const left = document.createElement("div");
+          const t = document.createElement("strong");
+          t.textContent = (sess.memberName || "Member") + " · Juz " + (sess.juz || 1) + " (p." + (sess.startPage || 1) + "–" + (sess.endPage || 1) + ")";
+          const sm = document.createElement("small");
+          sm.textContent = formatTime(sess.endedAt);
+          left.appendChild(t);
+          left.appendChild(sm);
+          row.appendChild(left);
+          sList.appendChild(row);
+        });
+      }
+    }
+  }
+
+  // Wrap existing Personal Ghatam reader hooks so Group Ghatam updates live in parallel
+  const prevRecord = window.__recordGhatamPage;
+  window.__recordGhatamPage = function (pageNum, pageObj) {
+    if (typeof prevRecord === "function") prevRecord(pageNum, pageObj);
+    if (!activeGroupCode || !activeGroupData) return;
+
+    const me = getMember();
+    const p = Math.max(1, Math.min(TOTAL_PAGES, Number(pageNum) || 1));
+    const juz = getJuzForPage(p, pageObj);
+    const slot = activeGroupData.juz[juz];
+
+    // Track only if assigned to this user or available
+    if (slot && (!slot.assignedId || slot.assignedId === me.id)) {
+      if (!groupSession) {
+        groupSession = { startedAt: Date.now(), juz, startPage: p, endPage: p };
+      } else {
+        groupSession.endPage = p;
+        groupSession.juz = juz;
+      }
+      slot.status = (p >= getJuzRange(juz).end) ? "completed" : "in_progress";
+      slot.assignedId = me.id;
+      slot.assignedName = me.name || "Member";
+      slot.currentPage = p;
+      slot.updatedAt = Date.now();
+      saveLocalGroup(activeGroupCode, activeGroupData);
+
+      // Throttle live cloud page pushes to avoid spam
+      if (isCloudEnabled()) {
+        pendingCloudPage = { juz, payload: slot };
+        if (!cloudWriteTimer) {
+          cloudWriteTimer = setTimeout(function () {
+            const job = pendingCloudPage;
+            pendingCloudPage = null;
+            cloudWriteTimer = null;
+            if (job) cloudPut("/juz/" + job.juz, job.payload);
+          }, 5000);
+        }
+      }
+    }
+  };
+
+  const prevClose = window.__onGhatamViewerClose;
+  window.__onGhatamViewerClose = function () {
+    if (typeof prevClose === "function") prevClose();
+    if (!activeGroupCode || !activeGroupData || !groupSession) {
+      groupSession = null;
+      return;
+    }
+    const me = getMember();
+    const sess = groupSession;
+    groupSession = null;
+
+    if (cloudWriteTimer) { clearTimeout(cloudWriteTimer); cloudWriteTimer = null; }
+    const slot = activeGroupData.juz[sess.juz];
+    if (slot && isCloudEnabled()) {
+      cloudPut("/juz/" + sess.juz, slot);
+    }
+
+    const sId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    const rec = {
+      memberId: me.id,
+      memberName: me.name || "Member",
+      juz: sess.juz,
+      startPage: sess.startPage,
+      endPage: sess.endPage,
+      endedAt: Date.now()
+    };
+    if (!activeGroupData.sessions) activeGroupData.sessions = {};
+    activeGroupData.sessions[sId] = rec;
+    saveLocalGroup(activeGroupCode, activeGroupData);
+    if (isCloudEnabled()) cloudPut("/sessions/" + sId, rec);
+    renderGroupUI();
+  };
+
+  // Multi-tab instant sync on the same device
+  if (bc) {
+    bc.addEventListener("message", function (ev) {
+      const msg = ev.data;
+      if (msg && msg.type === "group-updated" && msg.code === activeGroupCode && msg.data) {
+        activeGroupData = normalizeGroup(msg.code, msg.data);
+        renderGroupUI();
+      }
+    });
+  }
+
+  function copyText(txt, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => notify(label)).catch(() => notify(txt));
+    } else {
+      notify(label + ": " + txt);
+    }
+  }
+
+  function bindEvents() {
+    if (el("tabPersonalGhatam")) el("tabPersonalGhatam").addEventListener("click", () => setMode("personal"));
+    if (el("tabGroupGhatam")) el("tabGroupGhatam").addEventListener("click", () => setMode("group"));
+
+    if (el("ggStartDate") && el("ggEndDate")) {
+      el("ggStartDate").value = todayISO();
+      el("ggEndDate").value = addDaysISO(todayISO(), 29);
+      el("ggStartDate").addEventListener("change", updateCreatePacePreview);
+      el("ggEndDate").addEventListener("change", updateCreatePacePreview);
+      updateCreatePacePreview();
+    }
+
+    if (el("ggCreateBtn")) el("ggCreateBtn").addEventListener("click", createGroup);
+    if (el("ggJoinBtn")) el("ggJoinBtn").addEventListener("click", () => joinGroup());
+    if (el("ggLeaveBtn")) el("ggLeaveBtn").addEventListener("click", leaveGroup);
+
+    if (el("ggCopyCodeBtn")) {
+      el("ggCopyCodeBtn").addEventListener("click", () => {
+        if (activeGroupCode) copyText(activeGroupCode, "Code copied: " + activeGroupCode);
+      });
+    }
+    if (el("ggCopyLinkBtn")) {
+      el("ggCopyLinkBtn").addEventListener("click", () => {
+        if (!activeGroupCode) return;
+        const base = window.location.href.split("?")[0].split("#")[0];
+        copyText(base + "?ghatam=" + encodeURIComponent(activeGroupCode), "Invite link copied");
+      });
+    }
+
+    if (el("ggSaveCloudBtn")) {
+      el("ggSaveCloudBtn").addEventListener("click", function () {
+        const raw = (el("ggFirebaseUrl") && el("ggFirebaseUrl").value) || "";
+        const clean = normalizeCloudUrl(raw);
+        if (!clean) return notify("Please enter a valid https:// Firebase Realtime Database URL");
+        safeSet(CLOUD_URL_KEY, clean);
+        if (activeGroupCode) startCloudStream(activeGroupCode);
+        updateSyncBadge();
+        notify("☁️ Live Cloud Sync connected");
+      });
+    }
+    if (el("ggClearCloudBtn")) {
+      el("ggClearCloudBtn").addEventListener("click", function () {
+        closeStream();
+        safeSet(CLOUD_URL_KEY, null);
+        if (el("ggFirebaseUrl")) el("ggFirebaseUrl").value = "";
+        updateSyncBadge();
+        notify("Cloud Sync disconnected (local mode)");
+      });
+    }
+  }
+
+  // Restore saved group & mode, and pre-fill ?ghatam=CODE invite link
+  bindEvents();
+  const savedCode = safeGet(ACTIVE_GROUP_KEY);
+  if (savedCode) {
+    activeGroupCode = savedCode;
+    const local = loadLocalGroups()[savedCode];
+    if (local) activeGroupData = normalizeGroup(savedCode, local);
+    if (isCloudEnabled()) startCloudStream(savedCode);
+  }
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const invite = params.get("ghatam");
+    if (invite && el("ggJoinCode")) {
+      el("ggJoinCode").value = invite.toUpperCase();
+      setMode("group");
+      if (typeof showScreen === "function") showScreen("ghatam");
+    } else if (safeGet(MODE_KEY) === "group") {
+      setMode("group");
+    }
+  } catch (_) {}
+  renderGroupUI();
 })();
 </script>
 </body></html>
