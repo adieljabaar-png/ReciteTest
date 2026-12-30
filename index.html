@@ -4092,14 +4092,14 @@ body[data-theme-color] .rc-theme-item.active{
       </div>
       <div class="streak-badges" id="streakBadges"></div>
     </div>
-    <button class="feature-tab" id="tileReadArabic" type="button" onclick="window.location.href='read.html'">
+    <button class="feature-tab" id="tileReadArabic" type="button" onclick="window.location.replace('read.html')">
       <span class="ft-icon">📗</span>
       <div class="ft-text">
         <strong>Read Arabic</strong>
         <small>Letters &amp; reading</small>
       </div>
     </button>
-    <button class="feature-tab" id="tileSalaah" type="button" onclick="window.location.href='salaah.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')">
+    <button class="feature-tab" id="tileSalaah" type="button" onclick="window.location.replace('salaah.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')">
       <span class="ft-icon">🕌</span>
       <div class="ft-text">
         <strong>Salaah</strong>
@@ -4124,14 +4124,14 @@ body[data-theme-color] .rc-theme-item.active{
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileTasbih" type="button" onclick="window.location.href='reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#tasbih'">
+    <button class="feature-tab" id="tileTasbih" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#tasbih'">
       <span class="ft-icon">📿</span>
       <div class="ft-text">
         <strong>Tasbih</strong>
         <small>Swipe pearl counter</small>
       </div>
     </button>
-    <button class="feature-tab" id="tileHadith" type="button" onclick="window.location.href='reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#hadith'">
+    <button class="feature-tab" id="tileHadith" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#hadith'">
       <span class="ft-icon">📜</span>
       <div class="ft-text">
         <strong>Hadith</strong>
@@ -4140,14 +4140,14 @@ body[data-theme-color] .rc-theme-item.active{
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileAsmaa" type="button" onclick="window.location.href='reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#asmaa'">
+    <button class="feature-tab" id="tileAsmaa" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#asmaa'">
       <span class="ft-icon">✨</span>
       <div class="ft-text">
         <strong>Asmaa ul Husnaa</strong>
         <small>99 Names &amp; audio</small>
       </div>
     </button>
-    <button class="feature-tab" id="tileRamadan" type="button" onclick="window.location.href='reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#ramadan'">
+    <button class="feature-tab" id="tileRamadan" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#ramadan'">
       <span class="ft-icon">🌙</span>
       <div class="ft-text">
         <strong>Ramadan</strong>
@@ -4156,7 +4156,7 @@ body[data-theme-color] .rc-theme-item.active{
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileDailyDuahs" type="button" onclick="window.location.href='reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#duahs'">
+    <button class="feature-tab" id="tileDailyDuahs" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains()'light-mode')?'light':'dark')+'#duahs'">
       <span class="ft-icon">🤲</span>
       <div class="ft-text">
         <strong>Daily Duah’s</strong>
@@ -6665,6 +6665,85 @@ body.rc-tv .rc-bottom-nav button {
 
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", initTvEnable);
   else initTvEnable();
+})();
+</script>
+<script id="rc-history-swipe-guard">
+(function () {
+  "use strict";
+  var GUARD_FLAG = "__rcHistoryGuard";
+  var EDGE_PX = 24;
+
+  function ensureGuardState() {
+    try {
+      var st = history.state;
+      if (!st || typeof st !== "object" || !st[GUARD_FLAG]) {
+        var url = location.pathname + location.search + location.hash;
+        history.replaceState({ __rcBase: true }, "", url);
+        history.pushState({ __rcHistoryGuard: true }, "", url);
+      }
+    } catch (e) {}
+  }
+
+  function returnToHome() {
+    try {
+      var viewer = document.getElementById("quranViewer");
+      if (viewer && !viewer.hidden) {
+        var qvBack = document.getElementById("qvBack");
+        if (qvBack) { qvBack.click(); return; }
+      }
+      var home = document.getElementById("screenHome");
+      if (home && home.hidden && typeof showScreen === "function") {
+        showScreen("home");
+      }
+      // Close any visible modal/sheet overlay if present
+      var overlays = document.querySelectorAll('.modal-bg, .sheet, [role="dialog"], [aria-modal="true"]');
+      for (var i = 0; i < overlays.length; i++) {
+        var el = overlays[i];
+        if (el && !el.hidden && el.id !== "quranViewer") {
+          var cs = getComputedStyle(el);
+          if (cs.display !== "none" && cs.visibility !== "hidden") {
+            el.hidden = true;
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  // Push guard immediately and re-arm on bfcache restore
+  ensureGuardState();
+  window.addEventListener("pageshow", function () {
+    ensureGuardState();
+  });
+
+  // Never allow browser back/swipe-back to leave index.html for a previous read/salaah/reminders page
+  window.addEventListener("popstate", function () {
+    try {
+      var url = location.pathname + location.search + location.hash;
+      history.pushState({ __rcHistoryGuard: true }, "", url);
+    } catch (e) {}
+    returnToHome();
+  });
+
+  // Suppress native browser/iOS edge-swipe history gestures on left/right edges
+  document.addEventListener("touchstart", function (e) {
+    if (!e.touches || e.touches.length !== 1) return;
+    var x = e.touches[0].clientX;
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    if (x > EDGE_PX && x < w - EDGE_PX) return;
+    var target = e.target;
+    if (target && target.closest) {
+      if (target.closest('input, select, textarea, [contenteditable="true"], .volume-slider, .qv-vol-slider, .no-swipe-back')) return;
+      if (target.closest('#pageEl') && typeof window.__getCoachLayout === "function" && window.__getCoachLayout() === "page") return;
+      // Don't block edge touches inside scrollable horizontal carousels
+      for (var u = target; u && u !== document.body && u.nodeType === 1; u = u.parentElement) {
+        if (u.scrollWidth > u.clientWidth + 2) {
+          var ox = getComputedStyle(u).overflowX;
+          if (ox === "auto" || ox === "scroll") return;
+        }
+      }
+    }
+    try { e.preventDefault(); } catch (err) {}
+  }, { passive: false, capture: true });
 })();
 </script>
 </body></html>

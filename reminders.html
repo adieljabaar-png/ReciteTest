@@ -2197,7 +2197,7 @@ document.addEventListener("visibilitychange", () => {
 
   function goToDashboard(){
     const themeParam = document.body.classList.contains('light-mode') ? 'light' : 'dark';
-    window.location.href = 'index.html?theme=' + themeParam + '#dashboard';
+    window.location.replace('index.html?theme=' + themeParam + '#dashboard');
   }
   function hideAllScreens(){
     screenAsmaa.hidden = true;

@@ -3502,7 +3502,7 @@ document.addEventListener("visibilitychange", () => {
         }
         function wireHeader() {
             const back = document.getElementById('back-btn');
-            if (back) back.addEventListener('click', function () { window.location.href = 'index.html#dashboard'; });
+            if (back) back.addEventListener('click', function () { window.location.replace('index.html#dashboard'); });
             const tb = document.getElementById('theme-btn');
             if (tb) tb.addEventListener('click', flipTheme);
             const mb = document.getElementById('homeMenuBtn');
@@ -3663,11 +3663,11 @@ document.addEventListener("visibilitychange", () => {
     return !!target;
   };
   const route = key => {
-    if(key==='home') { const home=[...document.querySelectorAll('button')].find(b=>!nav.contains(b)&&/^home$/i.test(b.textContent.trim())); if(home)home.click(); else location.href='./index.html#home'; }
+    if(key==='home') { const home=[...document.querySelectorAll('button')].find(b=>!nav.contains(b)&&/^home$/i.test(b.textContent.trim())); if(home)home.click(); else window.location.replace('./index.html#home'); }
     else if(key==='more') { const panel=document.getElementById('rcMoreFallback'); if(panel)panel.hidden=!panel.hidden; }
-    else if(key==='today') location.href='./index.html#today';
-    else if(key==='bookmarks') location.href='./index.html#bookmarks';
-    else if(key==='settings') location.href='./index.html#settings';
+    else if(key==='today') window.location.replace('./index.html#today');
+    else if(key==='bookmarks') window.location.replace('./index.html#bookmarks');
+    else if(key==='settings') window.location.replace('./index.html#settings');
     window.setTimeout(sync,0);
   };
   nav.addEventListener('click', event => {
@@ -3781,7 +3781,7 @@ document.addEventListener("visibilitychange", () => {
     g = null;
     wg = null;
     if (isMouseOrPen) suppressClickUntil = Date.now() + 400;
-    window.location.href = 'index.html#dashboard';
+    window.location.replace('index.html#dashboard');
   }
 
   function checkSwipe(s, endX, endY, isMouseOrPen){
@@ -4364,5 +4364,19 @@ button:focus-visible,
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
+<script id="rc-replace-nav-links">
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (/^\.\/(?:index|read|salaah|reminders)\.html(?:#|\?|$)/i.test(href)) {
+      e.preventDefault();
+      window.location.replace(a.href);
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
