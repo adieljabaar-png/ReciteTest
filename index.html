@@ -4942,7 +4942,8 @@ body.light-mode .gg-btn-done{color:#15803d}
       </p>
       <p class="ghatam-advice-sub">
         Starting opens the Juz index Quran screen. Each reading session is recorded here and a bookmark
-        is saved automatically whenever you close the Quran reader.
+        is saved automatically whenever you close the Quran reader. Reciting from a physical Quran or
+        another app? You can still mark each Juz complete directly below as you advance.
       </p>
     </section>
 
@@ -5052,6 +5053,10 @@ body.light-mode .gg-btn-done{color:#15803d}
         <p>
           Recite one Quran together with family or your masjid. Each member claims Juz from the shared
           30-Juz board, and progress updates live across all connected devices as you read and close the reader.
+        </p>
+        <p class="ghatam-advice-sub">
+          Reciting from a physical Quran or another app? You can still update your progress on the board below
+          anytime using <strong>Page</strong> (to log where you stopped) and <strong>Finish</strong> (when the Juz is complete).
         </p>
       </section>
 
@@ -5194,6 +5199,20 @@ body.light-mode .gg-btn-done{color:#15803d}
       </section>
     </div>
 
+  <div class="ghatam-modal-backdrop" id="ggPageModal" hidden="" role="dialog" aria-modal="true" aria-labelledby="ggPageModalTitle">
+    <div class="ghatam-modal">
+      <h3 id="ggPageModalTitle">Update Current Page</h3>
+      <p id="ggPageModalSub">Enter the page you've reached so everyone in the group sees your live progress.</p>
+      <div class="ghatam-field" style="margin-bottom:14px">
+        <label for="ggPageModalInput">Mushaf Page</label>
+        <input class="gg-text-input" type="number" id="ggPageModalInput" min="1" max="604" inputmode="numeric">
+      </div>
+      <div class="ghatam-btn-row">
+        <button class="ghatam-btn" id="ggPageCancel" type="button">Cancel</button>
+        <button class="ghatam-btn ghatam-btn-primary" id="ggPageSave" type="button">Save Progress</button>
+      </div>
+    </div>
+  </div>
   <div class="ghatam-modal-backdrop" id="ggTerminateModal" hidden="" role="dialog" aria-modal="true" aria-labelledby="ggTerminateTitle">
     <div class="ghatam-modal">
       <h3 id="ggTerminateTitle">Terminate Group Ghatam?</h3>
@@ -8697,6 +8716,73 @@ body.rc-tv .rc-bottom-nav button {
     renderGroupUI();
   }
 
+  let editingPageJuz = null;
+
+  function openPageModal(juz) {
+    if (!activeGroupData || !activeGroupCode) return;
+    const modal = el("ggPageModal");
+    const input = el("ggPageModalInput");
+    const title = el("ggPageModalTitle");
+    const sub = el("ggPageModalSub");
+    if (!modal || !input) return;
+    const range = getJuzRange(juz);
+    const slot = activeGroupData.juz[juz] || {};
+    editingPageJuz = juz;
+    if (title) title.textContent = "Update Juz " + juz + " Page";
+    if (sub) sub.textContent = "Pages " + range.start + "–" + range.end + ". Log your progress from a physical Quran or another app.";
+    input.min = String(range.start);
+    input.max = String(range.end);
+    input.value = String(slot.currentPage && slot.currentPage >= range.start ? slot.currentPage : range.start);
+    modal.hidden = false;
+    try { input.focus(); input.select(); } catch (_) {}
+  }
+
+  async function saveManualPage() {
+    const modal = el("ggPageModal");
+    const input = el("ggPageModalInput");
+    if (!activeGroupData || !activeGroupCode || !editingPageJuz || !input) {
+      if (modal) modal.hidden = true;
+      return;
+    }
+    const juz = editingPageJuz;
+    editingPageJuz = null;
+    const range = getJuzRange(juz);
+    const pageNum = Math.max(range.start, Math.min(range.end, Math.round(Number(input.value) || range.start)));
+    const me = getMember();
+    const slot = activeGroupData.juz[juz] || {};
+    const prevPage = Number(slot.currentPage) || range.start;
+    const completed = pageNum >= range.end;
+    const updated = {
+      status: completed ? "completed" : "in_progress",
+      assignedId: slot.assignedId || me.id,
+      assignedName: slot.assignedName || me.name || "Member",
+      currentPage: pageNum,
+      updatedAt: Date.now()
+    };
+    activeGroupData.juz[juz] = updated;
+
+    const sId = "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+    const rec = {
+      memberId: me.id,
+      memberName: me.name || "Member",
+      juz,
+      startPage: Math.min(prevPage, pageNum),
+      endPage: pageNum,
+      endedAt: Date.now()
+    };
+    if (!activeGroupData.sessions) activeGroupData.sessions = {};
+    activeGroupData.sessions[sId] = rec;
+
+    saveLocalGroup(activeGroupCode, activeGroupData);
+    if (isCloudEnabled()) {
+      await cloudPut("/juz/" + juz, updated);
+      await cloudPut("/sessions/" + sId, rec);
+    }
+    if (modal) modal.hidden = true;
+    renderGroupUI();
+    notify(completed ? ("Juz " + juz + " marked complete!") : ("Updated Juz " + juz + " to page " + pageNum));
+  }
+
   async function toggleGroupJuzDone(juz) {
     if (!activeGroupData || !activeGroupCode) return;
     const me = getMember();
@@ -8831,6 +8917,16 @@ body.rc-tv .rc-bottom-nav button {
           readBtn.textContent = "Read";
           readBtn.addEventListener("click", function () { claimJuz(j, true); });
           actions.appendChild(readBtn);
+
+          if (!isDone) {
+            const pageBtn = document.createElement("button");
+            pageBtn.type = "button";
+            pageBtn.className = "gg-btn-sm";
+            pageBtn.textContent = "Page";
+            pageBtn.title = "Log current page from a physical Quran or another app";
+            pageBtn.addEventListener("click", function () { openPageModal(j); });
+            actions.appendChild(pageBtn);
+          }
 
           const doneBtn = document.createElement("button");
           doneBtn.type = "button";
@@ -9002,6 +9098,10 @@ body.rc-tv .rc-bottom-nav button {
     if (el("ggCreateBtn")) el("ggCreateBtn").addEventListener("click", createGroup);
     if (el("ggJoinBtn")) el("ggJoinBtn").addEventListener("click", () => joinGroup());
     if (el("ggLeaveBtn")) el("ggLeaveBtn").addEventListener("click", leaveGroup);
+    const pgModal = el("ggPageModal");
+    if (el("ggPageCancel") && pgModal) el("ggPageCancel").addEventListener("click", () => { pgModal.hidden = true; editingPageJuz = null; });
+    if (el("ggPageSave")) el("ggPageSave").addEventListener("click", saveManualPage);
+    if (pgModal) pgModal.addEventListener("click", (ev) => { if (ev.target === pgModal) { pgModal.hidden = true; editingPageJuz = null; } });
     const termBtn = el("ggTerminateBtn");
     const termModal = el("ggTerminateModal");
     const termCancel = el("ggTerminateCancel");
