@@ -2042,7 +2042,6 @@ body.light-mode .feature-tab{background:linear-gradient(180deg,#ffffff,#eef2f8)}
 #tileHadith:hover{border-color:rgba(245,158,11,.65)}
 #tileAsmaa .ft-icon{background:rgba(236,72,153,.16);border-color:rgba(236,72,153,.42)}
 #tileAsmaa:hover{border-color:rgba(236,72,153,.65)}
-#tileRamadan{grid-column:1 / -1}
 #tileRamadan .ft-icon{background:rgba(139,92,246,.16);border-color:rgba(139,92,246,.42)}
 #tileRamadan:hover{border-color:rgba(139,92,246,.65)}
 /* #tileDailyDuahs paired with #tileStartGhatam in 2-col grid */
@@ -3986,6 +3985,7 @@ html.boot-dashboard #screenDashboard[hidden] {
 <style id="ghatam-styles">
 /* Start / Continue Ghatam feature styles */
 .home-topbar-right{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex:0 0 auto;position:relative}
+#tileStartGhatam{grid-column:1 / -1}
 #tileStartGhatam .ft-icon{background:rgba(212,175,55,.16);border-color:rgba(212,175,55,.45)}
 #tileStartGhatam:hover{border-color:rgba(212,175,55,.72)}
 
@@ -4432,20 +4432,20 @@ body.light-mode .gg-btn-done{color:#15803d}
     </button>
   </div>
   <div class="home-feature-tabs">
-    <button class="feature-tab" id="tileRamadan" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#ramadan')">
-      <span class="ft-icon">🌙</span>
-      <div class="ft-text">
-        <strong>Ramadan</strong>
-        <small>Duahs &amp; reminders</small>
-      </div>
-    </button>
-  </div>
-  <div class="home-feature-tabs">
     <button class="feature-tab" id="tileStartGhatam" type="button">
       <span class="ft-icon" id="tileStartGhatamIcon">📖</span>
       <div class="ft-text">
         <strong id="tileStartGhatamTitle">Start Ghatam</strong>
         <small id="tileStartGhatamSub">Choose start &amp; end dates</small>
+      </div>
+    </button>
+  </div>
+  <div class="home-feature-tabs">
+    <button class="feature-tab" id="tileRamadan" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#ramadan')">
+      <span class="ft-icon">🌙</span>
+      <div class="ft-text">
+        <strong>Ramadan</strong>
+        <small>Duahs &amp; reminders</small>
       </div>
     </button>
     <button class="feature-tab" id="tileDailyDuahs" type="button" onclick="window.location.replace('reminders.html?theme='+(document.body.classList.contains('light-mode')?'light':'dark')+'#duahs')">
