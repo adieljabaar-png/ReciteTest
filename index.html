@@ -5176,26 +5176,15 @@ body.light-mode .gg-btn-done{color:#15803d}
         </section>
       </div>
 
-      <section class="ghatam-card" id="ggCloudCard" hidden="" style="margin-top:14px" aria-label="Firebase cloud sync settings">
-        <details class="gg-details" id="ggCloudDetails">
-          <summary>
-            <span>☁️ Live Cloud Sync Setup (Firebase Realtime Database)</span>
-            <span class="sub-note" id="ggCloudSummary">Not connected</span>
-          </summary>
-          <p class="gg-note">
-            Without a cloud URL, Group Ghatam syncs live across open tabs on this device only.
-            To sync live across <strong>multiple phones and devices</strong>, create a free Firebase Realtime Database
-            and paste its URL below (e.g. <code>https://your-project-default-rtdb.firebaseio.com</code>).
-          </p>
-          <div class="ghatam-field" style="margin-top:10px">
-            <label for="ggFirebaseUrl">Firebase Realtime Database URL</label>
-            <input class="gg-text-input" type="url" id="ggFirebaseUrl" placeholder="https://your-project-default-rtdb.firebaseio.com">
-          </div>
-          <div class="ghatam-btn-row">
-            <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggSaveCloudBtn">Connect Live Sync</button>
-            <button type="button" class="ghatam-btn ghatam-btn-danger" id="ggClearCloudBtn" hidden="">Disconnect</button>
-          </div>
-        </details>
+      <section class="ghatam-card" id="ggCloudCard" hidden="" style="margin-top:14px" aria-label="Live Cloud Sync controls">
+        <div class="ghatam-prog-head" style="margin-bottom:4px">
+          <span><strong>☁️ Live Cloud Sync</strong></span>
+          <span class="sub-note" id="ggCloudSummary">Connected</span>
+        </div>
+        <div class="ghatam-btn-row" style="margin-top:10px">
+          <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggSaveCloudBtn">Connect Live Sync</button>
+          <button type="button" class="ghatam-btn ghatam-btn-danger" id="ggClearCloudBtn">Disconnect</button>
+        </div>
       </section>
     </div>
 
@@ -8314,7 +8303,9 @@ body.rc-tv .rc-bottom-nav button {
     if (!/^https:\/\/[^\s]+$/i.test(s)) return "";
     return s;
   }
+  const CLOUD_OFF_KEY = "qc.ghatam.cloudOff.v1";
   function getCloudUrl() {
+    if (safeGet(CLOUD_OFF_KEY) === "1") return "";
     return normalizeCloudUrl(safeGet(CLOUD_URL_KEY) || DEFAULT_FIREBASE_URL);
   }
   function isCloudEnabled() {
@@ -8387,7 +8378,7 @@ body.rc-tv .rc-bottom-nav button {
     } else {
       if (badge) { badge.classList.remove("is-live"); badge.classList.add("is-local"); }
       if (text) text.textContent = "Local Live";
-      if (sum) sum.textContent = "Local tabs only";
+      if (sum) sum.textContent = "Disconnected";
       if (clearBtn) clearBtn.hidden = true;
     }
   }
@@ -9129,10 +9120,8 @@ body.rc-tv .rc-bottom-nav button {
 
     if (el("ggSaveCloudBtn")) {
       el("ggSaveCloudBtn").addEventListener("click", function () {
-        const raw = (el("ggFirebaseUrl") && el("ggFirebaseUrl").value) || "";
-        const clean = normalizeCloudUrl(raw);
-        if (!clean) return notify("Please enter a valid https:// Firebase Realtime Database URL");
-        safeSet(CLOUD_URL_KEY, clean);
+        safeSet(CLOUD_OFF_KEY, null);
+        if (DEFAULT_FIREBASE_URL) safeSet(CLOUD_URL_KEY, normalizeCloudUrl(DEFAULT_FIREBASE_URL));
         if (activeGroupCode) startCloudStream(activeGroupCode);
         updateSyncBadge();
         notify("☁️ Live Cloud Sync connected");
@@ -9141,8 +9130,7 @@ body.rc-tv .rc-bottom-nav button {
     if (el("ggClearCloudBtn")) {
       el("ggClearCloudBtn").addEventListener("click", function () {
         closeStream();
-        safeSet(CLOUD_URL_KEY, null);
-        if (el("ggFirebaseUrl")) el("ggFirebaseUrl").value = "";
+        safeSet(CLOUD_OFF_KEY, "1");
         updateSyncBadge();
         notify("Cloud Sync disconnected (local mode)");
       });
