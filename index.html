@@ -4193,6 +4193,22 @@ body.light-mode .ghatam-juz-title .gj-tag{color:#8a6206}
   color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.18);
 }
 .gg-panel[hidden]{display:none!important}
+.gg-quick-join-wrap{margin-top:2px}
+.gg-quick-join-wrap[hidden]{display:none!important}
+.gg-quick-join-toggle{
+  width:100%;appearance:none;border-radius:12px;padding:11px 14px;
+  border:1px solid rgba(212,175,55,.48);
+  background:rgba(212,175,55,.10);color:var(--text,#f8fafc);
+  font-size:.9rem;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:background .16s ease,border-color .16s ease;
+}
+.gg-quick-join-toggle:hover,.gg-quick-join-toggle.is-open{
+  background:rgba(212,175,55,.20);border-color:rgba(212,175,55,.85);
+}
+.gg-quick-join-card{margin-top:10px;border-color:rgba(212,175,55,.45)}
+.gg-quick-join-card[hidden]{display:none!important}
+.gg-quick-join-help{font-size:.82rem;color:var(--muted);margin:0 0 12px;line-height:1.45}
 .gg-open-app-banner{
   border-color:rgba(212,175,55,.65);
   background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.04));
@@ -4932,6 +4948,37 @@ body.light-mode .gg-btn-done{color:#15803d}
       <button type="button" role="tab" id="tabPersonalGhatam" class="ghatam-mode-tab is-active" aria-selected="true">Personal Ghatam</button>
       <button type="button" role="tab" id="tabGroupGhatam" class="ghatam-mode-tab" aria-selected="false">Group Ghatam</button>
     </div>
+
+    <div id="ggQuickJoinWrap" class="gg-quick-join-wrap">
+      <button type="button" id="ggQuickJoinToggle" class="gg-quick-join-toggle" aria-expanded="false" aria-controls="ggQuickJoinCard">
+        <span aria-hidden="true">🤝</span>
+        <span>Join Group Ghatam</span>
+        <span id="ggQuickJoinChevron" aria-hidden="true" style="font-size:.75rem;opacity:.85">▾</span>
+      </button>
+      <section class="ghatam-card gg-quick-join-card" id="ggQuickJoinCard" hidden="" aria-label="Join an existing Group Ghatam">
+        <div class="ghatam-prog-head" style="margin-bottom:6px">
+          <h3>Join a Group Ghatam</h3>
+          <span class="sub-note">2 quick steps</span>
+        </div>
+        <p class="gg-quick-join-help">1. Enter or paste the invite code you received. 2. Enter your name and tap <strong>Join Group</strong>.</p>
+        <div class="gg-form-grid">
+          <div class="ghatam-field">
+            <label for="ggJoinCode">Invite Code</label>
+            <input class="gg-text-input" type="text" id="ggJoinCode" placeholder="e.g. GH7K4M" maxlength="200" autocomplete="off" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase;letter-spacing:.08em">
+          </div>
+          <div class="ghatam-field">
+            <label for="ggJoinName">Your Name</label>
+            <input class="gg-text-input" type="text" id="ggJoinName" placeholder="e.g. Yusuf" maxlength="32">
+          </div>
+        </div>
+        <div class="ghatam-error" id="ggJoinError" hidden=""></div>
+        <div class="ghatam-btn-row">
+          <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggJoinBtn" style="flex:1">Join Group</button>
+          <button type="button" class="ghatam-btn" id="ggJoinCancelBtn">Cancel</button>
+        </div>
+      </section>
+    </div>
+
     <div id="personalGhatamPanel" class="gg-panel">
     <section class="ghatam-card ghatam-advice" aria-label="Ghatam advice">
       <div class="ghatam-advice-head">
@@ -5102,26 +5149,7 @@ body.light-mode .gg-btn-done{color:#15803d}
           <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggCreateBtn">Create Group &amp; Get Code</button>
         </div>
 
-        <div class="gg-divider"></div>
-
-        <div class="ghatam-prog-head">
-          <h3>Join an Existing Group</h3>
-          <span class="sub-note">Enter invite code</span>
-        </div>
-        <div class="gg-form-grid">
-          <div class="ghatam-field">
-            <label for="ggJoinCode">Invite Code</label>
-            <input class="gg-text-input" type="text" id="ggJoinCode" placeholder="e.g. GH7K4M" maxlength="12" style="text-transform:uppercase;letter-spacing:.08em">
-          </div>
-          <div class="ghatam-field">
-            <label for="ggJoinName">Your Name</label>
-            <input class="gg-text-input" type="text" id="ggJoinName" placeholder="e.g. Yusuf" maxlength="32">
-          </div>
-        </div>
-        <div class="ghatam-error" id="ggFormError" hidden=""></div>
-        <div class="ghatam-btn-row">
-          <button type="button" class="ghatam-btn" id="ggJoinBtn" style="flex:1">Join Group Ghatam</button>
-        </div>
+        <div class="ghatam-error" id="ggFormError" hidden="" style="margin-top:10px"></div>
       </section>
 
       <div id="ggActiveArea" hidden="">
@@ -5133,6 +5161,7 @@ body.light-mode .gg-btn-done{color:#15803d}
           <div class="ghatam-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0" id="ggProgressTrack">
             <div class="ghatam-bar-fill" id="ggProgressFill"></div>
           </div>
+          <div class="ghatam-error" id="ggCloudWarn" hidden="" style="margin-bottom:10px"></div>
           <div class="ghatam-stats">
             <div class="ghatam-stat">
               <div class="ghatam-stat-lbl">Completed</div>
@@ -8356,6 +8385,33 @@ body.rc-tv .rc-bottom-nav button {
     e.hidden = false;
   }
 
+  function showJoinError(msg) {
+    const e = el("ggJoinError");
+    if (!e) { showError(msg); return; }
+    if (!msg) { e.hidden = true; e.textContent = ""; return; }
+    e.textContent = msg;
+    e.hidden = false;
+  }
+
+  function setQuickJoinOpen(open, focusTarget) {
+    const card = el("ggQuickJoinCard");
+    const btn = el("ggQuickJoinToggle");
+    const chev = el("ggQuickJoinChevron");
+    if (!card || !btn) return;
+    const willOpen = Boolean(open);
+    card.hidden = !willOpen;
+    btn.classList.toggle("is-open", willOpen);
+    btn.setAttribute("aria-expanded", String(willOpen));
+    if (chev) chev.textContent = willOpen ? "▴" : "▾";
+    if (!willOpen) showJoinError("");
+    if (willOpen && focusTarget) {
+      try {
+        const target = el(focusTarget);
+        if (target) { target.focus(); }
+      } catch (_) {}
+    }
+  }
+
   function notify(msg) {
     if (typeof showToast === "function") showToast(msg);
   }
@@ -8386,9 +8442,16 @@ body.rc-tv .rc-bottom-nav button {
     if (urlInput && !urlInput.value && url) urlInput.value = url;
     if (url) {
       const liveConnected = sseSource && sseSource.readyState === 1;
-      if (badge) { badge.classList.add("is-live"); badge.classList.remove("is-local"); }
-      if (text) text.textContent = liveConnected ? "Cloud Live" : "Cloud Ready";
-      if (sum) sum.textContent = "Connected";
+      const unsynced = activeGroupData && activeGroupData._cloudSynced === false;
+      if (unsynced) {
+        if (badge) { badge.classList.remove("is-live"); badge.classList.add("is-local"); }
+        if (text) text.textContent = "Not Synced";
+        if (sum) sum.textContent = "Sync failed";
+      } else {
+        if (badge) { badge.classList.add("is-live"); badge.classList.remove("is-local"); }
+        if (text) text.textContent = liveConnected ? "Cloud Live" : "Cloud Ready";
+        if (sum) sum.textContent = "Connected";
+      }
       if (clearBtn) clearBtn.hidden = false;
     } else {
       if (badge) { badge.classList.remove("is-live"); badge.classList.add("is-local"); }
@@ -8425,6 +8488,8 @@ body.rc-tv .rc-bottom-nav button {
               activeGroupData = normalizeGroup(code, msg.data);
               saveLocalGroup(code, activeGroupData);
               renderGroupUI();
+            } else if (activeGroupData && activeGroupData._cloudSynced === false) {
+              ensureCloudSynced();
             } else {
               saveLocalGroup(code, null);
               leaveGroup();
@@ -8469,63 +8534,147 @@ body.rc-tv .rc-bottom-nav button {
     else cur[last] = value;
   }
 
-  async function cloudPut(subPath, payload) {
-    const url = getCloudUrl();
-    if (!url || !activeGroupCode) return false;
+  let lastCloudError = "";
+  let syncInFlight = false;
+
+  function sanitizeGroupForCloud(g) {
+    if (!g || typeof g !== "object") return g;
+    return {
+      code: g.code,
+      title: g.title,
+      startDate: g.startDate,
+      endDate: g.endDate,
+      createdBy: g.createdBy,
+      createdAt: g.createdAt,
+      members: g.members || {},
+      juz: g.juz || {},
+      sessions: g.sessions || {}
+    };
+  }
+
+  async function cloudRequest(method, fullUrl, bodyObj, timeoutMs) {
+    const controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => { try { controller.abort(); } catch (_) {} }, timeoutMs || 10000) : null;
     try {
-      const r = await fetch(url + "/ghatams/" + encodeURIComponent(activeGroupCode) + subPath + ".json", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return r.ok;
-    } catch (_) {
-      return false;
+      const opts = {
+        method: method || "GET",
+        cache: "no-store"
+      };
+      if (controller) opts.signal = controller.signal;
+      if (bodyObj !== undefined) {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = JSON.stringify(bodyObj);
+      }
+      const r = await fetch(fullUrl, opts);
+      let data = null;
+      try { data = await r.json(); } catch (_) {}
+      if (!r.ok) {
+        const fbMsg = (data && typeof data === "object" && data.error) ? String(data.error) : ("HTTP " + r.status);
+        lastCloudError = fbMsg;
+        return { ok: false, status: r.status, data: null, error: fbMsg };
+      }
+      lastCloudError = "";
+      return { ok: true, status: r.status, data, error: "" };
+    } catch (err) {
+      const isAbort = err && (err.name === "AbortError");
+      const msg = isAbort ? "Request timed out" : ((err && err.message) ? err.message : "Network error");
+      lastCloudError = msg;
+      return { ok: false, status: 0, data: null, error: msg };
+    } finally {
+      if (timer) clearTimeout(timer);
     }
+  }
+
+  function formatCloudErrorHint(res) {
+    if (!res) return "Cloud unreachable.";
+    if (res.status === 401 || res.status === 403) {
+      return "Cloud permission denied (" + (res.error || ("HTTP " + res.status)) + "). Check Firebase Realtime Database security rules.";
+    }
+    if (res.error === "Request timed out") {
+      return "Cloud request timed out. Check your internet connection and try again.";
+    }
+    return res.error || "Network error.";
+  }
+
+  async function ensureCloudSynced() {
+    if (!isCloudEnabled() || !activeGroupCode || !activeGroupData) return false;
+    if (activeGroupData._cloudSynced !== false) return true;
+    if (syncInFlight) return false;
+    syncInFlight = true;
+    try {
+      const url = getCloudUrl();
+      const res = await cloudRequest(
+        "PUT",
+        url + "/ghatams/" + encodeURIComponent(activeGroupCode) + ".json",
+        sanitizeGroupForCloud(activeGroupData)
+      );
+      if (res.ok) {
+        activeGroupData._cloudSynced = true;
+        activeGroupData._lastCloudError = "";
+        saveLocalGroup(activeGroupCode, activeGroupData);
+        renderGroupUI();
+        return true;
+      }
+      activeGroupData._lastCloudError = formatCloudErrorHint(res);
+      saveLocalGroup(activeGroupCode, activeGroupData);
+      renderGroupUI();
+      return false;
+    } finally {
+      syncInFlight = false;
+    }
+  }
+
+  async function cloudPutResult(subPath, payload) {
+    const url = getCloudUrl();
+    if (!url || !activeGroupCode) return { ok: false, status: 0, data: null, error: "Cloud disabled" };
+    // Never write a partial subpath (/juz/1, /sessions/...) before the full group record exists in Firebase
+    if (subPath && activeGroupData && activeGroupData._cloudSynced === false) {
+      const synced = await ensureCloudSynced();
+      if (!synced) return { ok: false, status: 0, data: null, error: activeGroupData._lastCloudError || lastCloudError || "Sync pending" };
+      return { ok: true, status: 200, data: payload, error: "" };
+    }
+    const cleanPayload = (subPath === "") ? sanitizeGroupForCloud(payload) : payload;
+    return cloudRequest("PUT", url + "/ghatams/" + encodeURIComponent(activeGroupCode) + subPath + ".json", cleanPayload);
+  }
+
+  async function cloudPut(subPath, payload) {
+    const res = await cloudPutResult(subPath, payload);
+    return res.ok;
   }
 
   async function cloudPatch(subPath, payload) {
     const url = getCloudUrl();
     if (!url || !activeGroupCode) return false;
-    try {
-      const r = await fetch(url + "/ghatams/" + encodeURIComponent(activeGroupCode) + subPath + ".json", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      return r.ok;
-    } catch (_) {
-      return false;
-    }
+    const res = await cloudRequest("PATCH", url + "/ghatams/" + encodeURIComponent(activeGroupCode) + subPath + ".json", payload);
+    return res.ok;
+  }
+
+  async function cloudGetResult(code) {
+    const url = getCloudUrl();
+    if (!url || !code) return { ok: false, status: 0, data: null, error: "Cloud disabled" };
+    const res = await cloudRequest("GET", url + "/ghatams/" + encodeURIComponent(code) + ".json");
+    if (!res.ok) return res;
+    return {
+      ok: true,
+      status: res.status,
+      data: res.data ? normalizeGroup(code, res.data, true) : null,
+      error: ""
+    };
   }
 
   async function cloudGet(code) {
-    const url = getCloudUrl();
-    if (!url || !code) return null;
-    try {
-      const r = await fetch(url + "/ghatams/" + encodeURIComponent(code) + ".json");
-      if (!r.ok) return null;
-      const data = await r.json();
-      return data ? normalizeGroup(code, data) : null;
-    } catch (_) {
-      return null;
-    }
+    const res = await cloudGetResult(code);
+    return res.ok ? res.data : null;
   }
 
   async function cloudDelete(subPath) {
     const url = getCloudUrl();
     if (!url || !activeGroupCode) return false;
-    try {
-      const r = await fetch(url + "/ghatams/" + encodeURIComponent(activeGroupCode) + (subPath || "") + ".json", {
-        method: "DELETE"
-      });
-      return r.ok;
-    } catch (_) {
-      return false;
-    }
+    const res = await cloudRequest("DELETE", url + "/ghatams/" + encodeURIComponent(activeGroupCode) + (subPath || "") + ".json");
+    return res.ok;
   }
 
-  function normalizeGroup(code, raw) {
+  function normalizeGroup(code, raw, forceSynced) {
     const g = raw && typeof raw === "object" ? raw : {};
     const juz = {};
     const rawJuz = g.juz && typeof g.juz === "object" ? g.juz : {};
@@ -8548,7 +8697,9 @@ body.rc-tv .rc-bottom-nav button {
       createdAt: g.createdAt || Date.now(),
       members: (g.members && typeof g.members === "object") ? g.members : {},
       juz,
-      sessions: (g.sessions && typeof g.sessions === "object") ? g.sessions : {}
+      sessions: (g.sessions && typeof g.sessions === "object") ? g.sessions : {},
+      _cloudSynced: (typeof forceSynced === "boolean") ? forceSynced : (g._cloudSynced !== false),
+      _lastCloudError: (typeof forceSynced === "boolean" && forceSynced) ? "" : (g._lastCloudError || "")
     };
   }
 
@@ -8587,11 +8738,21 @@ body.rc-tv .rc-bottom-nav button {
     saveLocalGroup(code, group);
 
     if (isCloudEnabled()) {
-      const ok = await cloudPut("", group);
-      if (ok) notify("☁️ Group created & synced live: " + code);
-      else notify("Group created locally (cloud unreachable)");
+      const res = await cloudPutResult("", group);
+      if (res.ok) {
+        group._cloudSynced = true;
+        group._lastCloudError = "";
+        notify("☁️ Group created & synced live: " + code);
+      } else {
+        group._cloudSynced = false;
+        group._lastCloudError = formatCloudErrorHint(res);
+        notify("Group saved locally only — could not sync to cloud");
+      }
+      saveLocalGroup(code, group);
       startCloudStream(code);
     } else {
+      group._cloudSynced = false;
+      group._lastCloudError = "";
       notify("Group created: " + code + " (local live mode)");
     }
     renderGroupUI();
@@ -8599,32 +8760,52 @@ body.rc-tv .rc-bottom-nav button {
 
   async function joinGroup(codeArg, nameArg) {
     showError("");
-    const code = String(codeArg != null ? codeArg : ((el("ggJoinCode") && el("ggJoinCode").value) || "")).trim().toUpperCase();
+    showJoinError("");
+    setQuickJoinOpen(true);
+    const rawCode = codeArg != null ? codeArg : ((el("ggJoinCode") && el("ggJoinCode").value) || "");
+    const code = parseInviteCode(rawCode);
     const name = String(nameArg != null ? nameArg : ((el("ggJoinName") && el("ggJoinName").value) || "")).trim();
 
-    if (!code) return showError("Please enter a group invite code.");
-    if (!name) return showError("Please enter your name to join.");
+    if (!code) return showJoinError("Please enter a group invite code.");
+    if (!name) return showJoinError("Please enter your name to join.");
+
+    const joinBtn = el("ggJoinBtn");
+    const prevText = joinBtn ? joinBtn.textContent : "";
+    if (joinBtn) { joinBtn.disabled = true; joinBtn.textContent = "Joining…"; }
+
+    let found = null;
+    let cloudRes = null;
+    try {
+      if (isCloudEnabled()) {
+        cloudRes = await cloudGetResult(code);
+        if (cloudRes.ok && cloudRes.data) found = cloudRes.data;
+      }
+      if (!found) {
+        const local = loadLocalGroups()[code];
+        if (local) found = normalizeGroup(code, local);
+      }
+    } finally {
+      if (joinBtn) { joinBtn.disabled = false; joinBtn.textContent = prevText || "Join Group"; }
+    }
+
+    if (!found) {
+      if (!isCloudEnabled()) {
+        return showJoinError("Group " + code + " not found on this device. Connect Firebase Cloud Sync to join from another device.");
+      }
+      if (cloudRes && !cloudRes.ok) {
+        return showJoinError("Could not verify code " + code + ": " + formatCloudErrorHint(cloudRes));
+      }
+      return showJoinError("No group found in the cloud with code " + code + ". Double-check the code or ask the creator to open their group while online so it syncs.");
+    }
 
     const me = setMemberName(name);
-    let found = null;
-    if (isCloudEnabled()) {
-      found = await cloudGet(code);
-    }
-    if (!found) {
-      const local = loadLocalGroups()[code];
-      if (local) found = normalizeGroup(code, local);
-    }
-    if (!found) {
-      return showError(isCloudEnabled()
-        ? "No group found with code " + code + ". Check the code and try again."
-        : "Group " + code + " not found on this device. Connect Firebase Cloud Sync to join from another device.");
-    }
-
     found.members[me.id] = { name: me.name, joinedAt: Date.now() };
     activeGroupCode = code;
     activeGroupData = found;
     safeSet(ACTIVE_GROUP_KEY, code);
     saveLocalGroup(code, found);
+    setQuickJoinOpen(false);
+    setMode("group");
 
     if (isCloudEnabled()) {
       await cloudPut("/members/" + encodeURIComponent(me.id), found.members[me.id]);
@@ -8822,12 +9003,16 @@ body.rc-tv .rc-bottom-nav button {
       if (el("ggJoinName") && !el("ggJoinName").value) el("ggJoinName").value = m.name;
     }
 
+    const qjWrap = el("ggQuickJoinWrap");
     if (!activeGroupCode || !activeGroupData) {
+      if (qjWrap) qjWrap.hidden = false;
       if (setupCard) setupCard.hidden = false;
       if (activeArea) activeArea.hidden = true;
       return;
     }
 
+    if (qjWrap) qjWrap.hidden = true;
+    setQuickJoinOpen(false);
     if (setupCard) setupCard.hidden = true;
     if (activeArea) activeArea.hidden = false;
 
@@ -8860,6 +9045,16 @@ body.rc-tv .rc-bottom-nav button {
     if (el("ggStatDates")) el("ggStatDates").textContent = formatCompactDate(g.startDate) + " → " + formatCompactDate(g.endDate);
     if (el("ggInviteCodeDisplay")) el("ggInviteCodeDisplay").textContent = g.code;
     if (el("ggCompleteBanner")) el("ggCompleteBanner").hidden = doneCount < TOTAL_JUZ;
+    const cloudWarn = el("ggCloudWarn");
+    if (cloudWarn) {
+      if (isCloudEnabled() && g._cloudSynced === false) {
+        cloudWarn.textContent = "This group is only saved on this device and cannot be joined by others yet. " + (g._lastCloudError || "Tap Retry Sync or check your connection.");
+        cloudWarn.hidden = false;
+      } else {
+        cloudWarn.hidden = true;
+        cloudWarn.textContent = "";
+      }
+    }
 
     // Members chips
     const mList = el("ggMembersList");
@@ -9102,6 +9297,38 @@ body.rc-tv .rc-bottom-nav button {
     }
 
     if (el("ggCreateBtn")) el("ggCreateBtn").addEventListener("click", createGroup);
+    if (el("ggQuickJoinToggle")) {
+      el("ggQuickJoinToggle").addEventListener("click", () => {
+        const card = el("ggQuickJoinCard");
+        const willOpen = card ? card.hidden : false;
+        const m = getMember();
+        if (willOpen && m.name && el("ggJoinName") && !el("ggJoinName").value) {
+          el("ggJoinName").value = m.name;
+        }
+        const focusId = (el("ggJoinCode") && el("ggJoinCode").value.trim()) ? "ggJoinName" : "ggJoinCode";
+        setQuickJoinOpen(willOpen, focusId);
+      });
+    }
+    if (el("ggJoinCancelBtn")) {
+      el("ggJoinCancelBtn").addEventListener("click", () => setQuickJoinOpen(false));
+    }
+    if (el("ggJoinCode")) {
+      el("ggJoinCode").addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          if (el("ggJoinName") && !el("ggJoinName").value.trim()) el("ggJoinName").focus();
+          else joinGroup();
+        }
+      });
+    }
+    if (el("ggJoinName")) {
+      el("ggJoinName").addEventListener("keydown", (ev) => {
+        if (ev.key === "Enter") {
+          ev.preventDefault();
+          joinGroup();
+        }
+      });
+    }
     if (el("ggJoinBtn")) el("ggJoinBtn").addEventListener("click", () => joinGroup());
     if (el("ggLeaveBtn")) el("ggLeaveBtn").addEventListener("click", leaveGroup);
     const pgModal = el("ggPageModal");
@@ -9121,26 +9348,43 @@ body.rc-tv .rc-bottom-nav button {
     });
 
     if (el("ggCopyCodeBtn")) {
-      el("ggCopyCodeBtn").addEventListener("click", () => {
-        if (activeGroupCode) copyText(activeGroupCode, "Code copied: " + activeGroupCode);
+      el("ggCopyCodeBtn").addEventListener("click", async () => {
+        if (!activeGroupCode) return;
+        if (isCloudEnabled() && activeGroupData && activeGroupData._cloudSynced === false) {
+          const synced = await ensureCloudSynced();
+          if (!synced) notify("Copied, but group is not synced to cloud yet");
+        }
+        copyText(activeGroupCode, "Code copied: " + activeGroupCode);
       });
     }
     if (el("ggCopyLinkBtn")) {
-      el("ggCopyLinkBtn").addEventListener("click", () => {
+      el("ggCopyLinkBtn").addEventListener("click", async () => {
         if (!activeGroupCode) return;
+        if (isCloudEnabled() && activeGroupData && activeGroupData._cloudSynced === false) {
+          const synced = await ensureCloudSynced();
+          if (!synced) notify("Copied, but group is not synced to cloud yet");
+        }
         copyText(buildWebInviteUrl(activeGroupCode), "Invite link copied (opens app if installed)");
       });
     }
 
     if (el("ggSaveCloudBtn")) {
-      el("ggSaveCloudBtn").addEventListener("click", function () {
+      el("ggSaveCloudBtn").addEventListener("click", async function () {
         safeSet(CLOUD_OFF_KEY, null);
         if (DEFAULT_FIREBASE_URL) safeSet(CLOUD_URL_KEY, normalizeCloudUrl(DEFAULT_FIREBASE_URL));
-        if (activeGroupCode) startCloudStream(activeGroupCode);
+        if (activeGroupCode) {
+          await ensureCloudSynced();
+          startCloudStream(activeGroupCode);
+        }
         updateSyncBadge();
         notify("☁️ Live Cloud Sync connected");
       });
     }
+    window.addEventListener("online", function () {
+      if (isCloudEnabled() && activeGroupCode && activeGroupData && activeGroupData._cloudSynced === false) {
+        ensureCloudSynced();
+      }
+    });
     if (el("ggClearCloudBtn")) {
       el("ggClearCloudBtn").addEventListener("click", function () {
         closeStream();
@@ -9183,15 +9427,15 @@ body.rc-tv .rc-bottom-nav button {
 
   function parseInviteCode(raw) {
     if (!raw) return "";
-    let s = String(raw).trim();
+    let s = String(raw).replace(/[\u200B-\u200D\uFEFF]/g, "").trim();
     try { s = decodeURIComponent(s); } catch (_) {}
-    if (/^web\+recite:\/\//i.test(s)) {
+    if (/^(?:web\+recite|https?):\/\//i.test(s) || /[?&](?:code|ghatam)=/i.test(s)) {
       try {
         const m = s.match(/[?&](?:code|ghatam)=([^&#]+)/i);
-        if (m && m[1]) return decodeURIComponent(m[1]).trim().toUpperCase();
+        if (m && m[1]) s = decodeURIComponent(m[1]).trim();
       } catch (_) {}
     }
-    return s.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+    return s.toUpperCase().replace(/[^A-Z0-9]/g, "");
   }
 
   function registerAppProtocol() {
@@ -9219,7 +9463,10 @@ body.rc-tv .rc-bottom-nav button {
   function openInviteInGroupView(code) {
     if (!code) return;
     if (el("ggJoinCode")) el("ggJoinCode").value = code;
+    const m = getMember();
+    if (m.name && el("ggJoinName") && !el("ggJoinName").value) el("ggJoinName").value = m.name;
     setMode("group");
+    setQuickJoinOpen(true, (el("ggJoinName") && el("ggJoinName").value.trim()) ? "ggJoinBtn" : "ggJoinName");
     if (typeof showScreen === "function") showScreen("ghatam");
   }
 
@@ -9359,7 +9606,9 @@ body.rc-tv .rc-bottom-nav button {
     activeGroupCode = savedCode;
     const local = loadLocalGroups()[savedCode];
     if (local) activeGroupData = normalizeGroup(savedCode, local);
-    if (isCloudEnabled()) startCloudStream(savedCode);
+    if (isCloudEnabled()) {
+      ensureCloudSynced().finally(() => startCloudStream(savedCode));
+    }
   }
   try {
     if ("launchQueue" in window && window.launchQueue.setConsumer) {

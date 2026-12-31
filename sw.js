@@ -1,5 +1,5 @@
 // Bump version whenever index.html, salaah.html, read.html, or manifest.json changes so browsers auto-update on open.
-const SW_VERSION='2026-12-31-v11';
+const SW_VERSION='2026-12-31-v13';
 
 // Public key only (safe to publish). It must match VAPID_PUBLIC_KEY in index.html and in Vercel.
 const VAPID_PUBLIC_KEY='BHpU2OJZjHoYab_-F8I369UTsJjx9ArleSiggsdQ2dcch4mTQFQLTEvanyto6J5f8xFh-tshGyGsJNiDj9xy1aE';
