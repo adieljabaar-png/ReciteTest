@@ -7657,11 +7657,16 @@ body.rc-tv .rc-bottom-nav button {
       const pace = computePace(state.startDate, state.endDate);
       const paceText = pace ? formatJuzPerDay(pace.juzPerDay) : "1 Juz / day";
 
-      if (homeBtn) {
-        homeBtn.hidden = false;
-        homeBtn.title = "Continue Ghatam: " + doneCount + "/30 Juz (" + paceText + ")";
+      window.__personalGhatamBadgeState = { active: true, doneCount, paceText };
+      if (typeof window.__refreshHomeGhatamBadge === "function") {
+        window.__refreshHomeGhatamBadge();
+      } else {
+        if (homeBtn) {
+          homeBtn.hidden = false;
+          homeBtn.title = "Continue Ghatam: " + doneCount + "/30 Juz (" + paceText + ")";
+        }
+        if (homeProg) homeProg.textContent = doneCount + "/30";
       }
-      if (homeProg) homeProg.textContent = doneCount + "/30";
       if (dashTitle) dashTitle.textContent = "Continue Ghatam";
       if (dashSub) dashSub.textContent = doneCount + "/30 Juz · " + paceText;
       if (homeDashLbl) homeDashLbl.textContent = "Continue Ghatam";
@@ -7669,7 +7674,12 @@ body.rc-tv .rc-bottom-nav button {
       if (headerNote) headerNote.textContent = doneCount + "/30 Juz";
       if (screenTitle) screenTitle.textContent = "Continue Ghatam";
     } else {
-      if (homeBtn) homeBtn.hidden = true;
+      window.__personalGhatamBadgeState = null;
+      if (typeof window.__refreshHomeGhatamBadge === "function") {
+        window.__refreshHomeGhatamBadge();
+      } else if (homeBtn) {
+        homeBtn.hidden = true;
+      }
       if (dashTitle) dashTitle.textContent = "Start Ghatam";
       if (dashSub) dashSub.textContent = "Choose start & end dates";
       if (homeDashLbl) homeDashLbl.textContent = "Start Ghatam";
@@ -8429,6 +8439,7 @@ body.rc-tv .rc-bottom-nav button {
     if (pPanel) pPanel.hidden = isGroup;
     if (gPanel) gPanel.hidden = !isGroup;
     if (isGroup) renderGroupUI();
+    refreshHomeGhatamBadge();
   }
 
   function updateSyncBadge() {
@@ -8460,6 +8471,47 @@ body.rc-tv .rc-bottom-nav button {
       if (clearBtn) clearBtn.hidden = true;
     }
   }
+
+  function countGroupDone(g) {
+    if (!g || !g.juz) return 0;
+    let c = 0;
+    for (let j = 1; j <= TOTAL_JUZ; j++) {
+      if (g.juz[j] && g.juz[j].status === "completed") c++;
+    }
+    return c;
+  }
+
+  function refreshHomeGhatamBadge() {
+    const homeBtn = el("homeGhatamBtn");
+    const homeProg = el("homeGhatamProg");
+    if (!homeBtn) return;
+    const ico = homeBtn.querySelector(".hgb-ico");
+    const personal = (window.__personalGhatamBadgeState && window.__personalGhatamBadgeState.active) ? window.__personalGhatamBadgeState : null;
+    const groupActive = Boolean(activeGroupCode && activeGroupData);
+    const groupDone = groupActive ? countGroupDone(activeGroupData) : 0;
+
+    if (!personal && !groupActive) {
+      homeBtn.hidden = true;
+      return;
+    }
+
+    homeBtn.hidden = false;
+    const showGroup = groupActive && (!personal || activeMode === "group");
+    if (showGroup) {
+      if (ico) ico.textContent = "🤝";
+      if (homeProg) homeProg.textContent = groupDone + "/30";
+      const label = "Active Group Ghatam: " + groupDone + "/30 Juz";
+      homeBtn.title = label + " (" + (activeGroupData.title || activeGroupCode) + ")";
+      homeBtn.setAttribute("aria-label", label);
+    } else {
+      if (ico) ico.textContent = "📖";
+      if (homeProg) homeProg.textContent = personal.doneCount + "/30";
+      const label = "Continue Ghatam: " + personal.doneCount + "/30 Juz (" + (personal.paceText || "1 Juz / day") + ")";
+      homeBtn.title = label;
+      homeBtn.setAttribute("aria-label", label);
+    }
+  }
+  window.__refreshHomeGhatamBadge = refreshHomeGhatamBadge;
 
   function closeStream() {
     if (sseSource) {
@@ -9008,6 +9060,7 @@ body.rc-tv .rc-bottom-nav button {
       if (qjWrap) qjWrap.hidden = false;
       if (setupCard) setupCard.hidden = false;
       if (activeArea) activeArea.hidden = true;
+      refreshHomeGhatamBadge();
       return;
     }
 
@@ -9037,6 +9090,7 @@ body.rc-tv .rc-bottom-nav button {
 
     if (el("ggActiveTitle")) el("ggActiveTitle").textContent = g.title;
     if (el("ggProgressPct")) el("ggProgressPct").textContent = pct + "%";
+    refreshHomeGhatamBadge();
     if (el("ggProgressFill")) el("ggProgressFill").style.width = pct + "%";
     if (el("ggProgressTrack")) el("ggProgressTrack").setAttribute("aria-valuenow", String(doneCount));
     if (el("ggStatCompleted")) el("ggStatCompleted").textContent = doneCount + " / 30 Juz";
@@ -9330,6 +9384,12 @@ body.rc-tv .rc-bottom-nav button {
       });
     }
     if (el("ggJoinBtn")) el("ggJoinBtn").addEventListener("click", () => joinGroup());
+    if (el("homeGhatamBtn")) {
+      el("homeGhatamBtn").addEventListener("click", () => {
+        const hasPersonal = Boolean(window.__personalGhatamBadgeState && window.__personalGhatamBadgeState.active);
+        if (activeGroupCode && activeGroupData && !hasPersonal) setMode("group");
+      });
+    }
     if (el("ggLeaveBtn")) el("ggLeaveBtn").addEventListener("click", leaveGroup);
     const pgModal = el("ggPageModal");
     if (el("ggPageCancel") && pgModal) el("ggPageCancel").addEventListener("click", () => { pgModal.hidden = true; editingPageJuz = null; });
