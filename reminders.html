@@ -1638,6 +1638,19 @@ body.light-mode .greet-cat-pill.active .gcp-cnt{
   font-size:clamp(1.02rem,3.1vw,1.42rem)!important;
   font-weight:700!important;
 }
+.greet-translit[hidden]{display:none!important}
+.greet-translit-toggle{
+  display:flex;align-items:center;gap:8px;margin-top:10px;
+  padding-top:9px;border-top:1px solid var(--card-border);
+  font-size:.78rem;font-weight:700;color:var(--text);
+  cursor:pointer;user-select:none;width:fit-content;
+}
+.greet-translit-toggle input[type="checkbox"]{
+  width:17px;height:17px;accent-color:var(--gold);
+  cursor:pointer;margin:0;flex:0 0 auto;
+}
+.greet-translit-toggle span{color:var(--muted)}
+.greet-translit-toggle input[type="checkbox"]:checked + span{color:var(--text)}
 
 
 /* === Umrah / Hajj Departure Personalisation === */
@@ -2371,6 +2384,7 @@ document.addEventListener("visibilitychange", () => {
     <div class="greet-card-scrim" id="greetCardScrim"></div>
     <div class="greet-card-body" id="greetCardBody">
       <img class="greet-callig-img" id="greetCardImg" alt="Arabic Thuluth calligraphy">
+      <div class="greet-translit" id="greetCardTranslit"></div>
       <div class="greet-personal-overlay" id="greetPersonalOverlay" hidden>
         <div class="gpo-names" id="gpoNames"></div>
         <div class="gpo-msg" id="gpoMsg"></div>
@@ -2448,6 +2462,10 @@ document.addEventListener("visibilitychange", () => {
       <span class="greet-size-val" id="greetSizeVal">100%</span>
       <button type="button" class="greet-size-reset" id="greetSizeReset" title="Reset size to 100%">Reset</button>
     </div>
+    <label class="greet-translit-toggle" for="greetTranslitToggle">
+      <input type="checkbox" id="greetTranslitToggle" checked>
+      <span>Show transliteration</span>
+    </label>
   </div>
 
   <div class="toolbar">
@@ -4426,6 +4444,8 @@ Source: ${d.source}`;
   let activeGreetFont = 'ruqaa';
   let activeCalligScale = 100;
   try { const savedSc = Number(localStorage.getItem('recite.greetScale')); if(savedSc >= 45 && savedSc <= 125) activeCalligScale = savedSc; } catch(e){}
+  let greetShowTranslit = true;
+  try { const savedTr = localStorage.getItem('recite.greetShowTranslit'); if(savedTr === '0') greetShowTranslit = false; } catch(e){}
 
   try {
     const savedBg = localStorage.getItem('recite.greetBgId');
@@ -4439,6 +4459,7 @@ Source: ${d.source}`;
   const greetCardCat = document.getElementById('greetCardCat');
   const greetCardAr = document.getElementById('greetCardAr');
   const greetCardTranslit = document.getElementById('greetCardTranslit');
+  const greetTranslitToggle = document.getElementById('greetTranslitToggle');
   const greetCardEn = document.getElementById('greetCardEn');
   const greetBrandWm = document.getElementById('greetBrandWm');
   const greetOccasion = document.getElementById('greetOccasion');
@@ -4482,16 +4503,20 @@ Source: ${d.source}`;
     greetCardImg.style.width = (_baseW * _sc).toFixed(1) + '%';
     greetCardImg.style.height = (_baseH * _sc).toFixed(1) + '%';
     greetCardImg.style.maxWidth = '92%';
-    greetCardImg.style.maxHeight = (_isMosque ? 64 : 72) + '%';
+    greetCardImg.style.maxHeight = (greetShowTranslit ? (_isMosque ? 54 : 62) : (_isMosque ? 64 : 72)) + '%';
     greetCardImg.style.transform = '';
     const _sl = document.getElementById('greetSizeSlider');
     const _sv = document.getElementById('greetSizeVal');
     if(_sl && Number(_sl.value) !== activeCalligScale) _sl.value = String(activeCalligScale);
     if(_sv) _sv.textContent = activeCalligScale + '%';
     if(greetCardTranslit){
+      greetCardTranslit.hidden = !greetShowTranslit;
       greetCardTranslit.textContent = _disp.translit;
       greetCardTranslit.style.color = bg.textColor;
       greetCardTranslit.classList.toggle('light-bg', bg.isLight);
+    }
+    if(greetTranslitToggle && greetTranslitToggle.checked !== greetShowTranslit){
+      greetTranslitToggle.checked = greetShowTranslit;
     }
     greetCardScrim.classList.toggle('light-bg', bg.isLight);
     greetCardBody.classList.toggle('mosque-pos', _isMosque);
@@ -4667,7 +4692,19 @@ Source: ${d.source}`;
           ctx.drawImage(cImg, cx, cy, dw, dh);
           ctx.restore();
         }
-        // Transliteration omitted below Thuluth script for extra message space
+        // Transliteration below Thuluth calligraphy when enabled
+        const _expDispForText = typeof resolveGreetingDisplay === 'function' ? resolveGreetingDisplay(g) : { img: g.img, translit: g.translit };
+        if(greetShowTranslit && _expDispForText && _expDispForText.translit){
+          ctx.save();
+          ctx.font = '700 42px Amiri, Georgia, "Times New Roman", serif';
+          ctx.fillStyle = bg.textColor || (bg.isLight ? '#1f2937' : '#ffffff');
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          if(!bg.isLight){ ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 12; }
+          const trY = Math.min(cy + dh + 22, H - 110);
+          ctx.fillText(_expDispForText.translit, W / 2, trY, W * 0.88);
+          ctx.restore();
+        }
         if(dragNote && dragNote.text.trim()){
           ctx.save();
           ctx.font = '700 30px Amiri, Georgia, serif';
@@ -4729,6 +4766,14 @@ Source: ${d.source}`;
     greetSizeReset.addEventListener('click', () => {
       activeCalligScale = 100;
       try { localStorage.setItem('recite.greetScale', '100'); } catch(e){}
+      renderGreetCard();
+    });
+  }
+  if(greetTranslitToggle){
+    greetTranslitToggle.checked = greetShowTranslit;
+    greetTranslitToggle.addEventListener('change', () => {
+      greetShowTranslit = !!greetTranslitToggle.checked;
+      try { localStorage.setItem('recite.greetShowTranslit', greetShowTranslit ? '1' : '0'); } catch(e){}
       renderGreetCard();
     });
   }
