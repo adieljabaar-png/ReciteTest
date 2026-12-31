@@ -41,5 +41,25 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "protocol_handlers": [
+    {
+      "protocol": "web+recite",
+      "url": "./?ghatam=%s"
+    }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://recite-hazel.vercel.app/manifest.json?v=3"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "navigate-existing",
+      "auto"
+    ]
+  }
 }

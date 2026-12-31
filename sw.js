@@ -1,5 +1,5 @@
-// Bump version whenever index.html, salaah.html, read.html, reminders.html, or manifest.json changes so browsers auto-update on open.
-const SW_VERSION='2026-12-30-v3';
+// Bump version whenever index.html, salaah.html, read.html, or manifest.json changes so browsers auto-update on open.
+const SW_VERSION='2026-12-31-v10';
 
 // Public key only (safe to publish). It must match VAPID_PUBLIC_KEY in index.html and in Vercel.
 const VAPID_PUBLIC_KEY='BHpU2OJZjHoYab_-F8I369UTsJjx9ArleSiggsdQ2dcch4mTQFQLTEvanyto6J5f8xFh-tshGyGsJNiDj9xy1aE';
@@ -18,8 +18,7 @@ const SHELL_CACHE=SHELL_CACHE_PREFIX+SW_VERSION;
 const CORE_HTML_PAGES=[
  './index.html',
  './salaah.html',
- './read.html',
- './reminders.html'
+ './read.html'
 ];
 
 // Core app shell files required for full offline launch.
@@ -128,7 +127,7 @@ async function cacheAppShell({notifyOnChange=false}={}){
  if(!('caches' in self))return false;
  const cache=await caches.open(SHELL_CACHE);
 
- // Snapshot previous HTML bodies so we announce updates when index.html, salaah.html, read.html, or reminders.html changes.
+ // Snapshot previous HTML bodies so we announce updates when index.html, salaah.html, or read.html changes.
  const prevHtmlByPage=new Map();
  if(notifyOnChange){
   await Promise.all(CORE_HTML_PAGES.map(async rawPage=>{
@@ -209,7 +208,10 @@ async function handleNavigationRequest(req,url){
   const res=await fetchWithTimeout(req.url,{cache:'no-store',credentials:'same-origin'},NAV_TIMEOUT_MS);
   if(res&&res.ok){
    const cache=await caches.open(SHELL_CACHE);
-   await cache.put(req,res.clone());
+   const isGhatamInvite=url.searchParams.has('ghatam')||url.searchParams.has('code');
+   if(!isGhatamInvite){
+    await cache.put(req,res.clone());
+   }
    if(url.search){
     await cache.put(url.origin+url.pathname,res.clone());
    }

@@ -4193,6 +4193,11 @@ body.light-mode .ghatam-juz-title .gj-tag{color:#8a6206}
   color:#111827;box-shadow:0 2px 8px rgba(0,0,0,.18);
 }
 .gg-panel[hidden]{display:none!important}
+.gg-open-app-banner{
+  border-color:rgba(212,175,55,.65);
+  background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.04));
+}
+.gg-open-app-banner[hidden]{display:none!important}
 .gg-sync-pill{
   display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;
   font-size:.7rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;
@@ -5040,6 +5045,18 @@ body.light-mode .gg-btn-done{color:#15803d}
     </div>
 
     <div id="groupGhatamPanel" class="gg-panel" hidden="">
+      <section class="ghatam-card gg-open-app-banner" id="ggOpenAppCard" hidden="" aria-label="Open in installed Recite app">
+        <div class="ghatam-bookmark-box" style="margin:0;border:0;background:transparent;padding:0;flex-wrap:wrap">
+          <div class="ghatam-bookmark-meta">
+            <strong id="ggOpenAppTitle">Open Ghatam in Recite App</strong>
+            <small id="ggOpenAppSub">Checking if the installed Recite app is available on this device…</small>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="ghatam-btn ghatam-btn-primary" id="ggOpenAppBtn">Open App</button>
+            <button type="button" class="ghatam-open-btn" id="ggOpenAppDismiss" aria-label="Continue in browser">Use Web</button>
+          </div>
+        </div>
+      </section>
       <section class="ghatam-card ghatam-advice" aria-label="Group Ghatam overview">
         <div class="ghatam-prog-head" style="margin-bottom:6px">
           <div class="ghatam-advice-head" style="margin-bottom:0">
@@ -9111,8 +9128,7 @@ body.rc-tv .rc-bottom-nav button {
     if (el("ggCopyLinkBtn")) {
       el("ggCopyLinkBtn").addEventListener("click", () => {
         if (!activeGroupCode) return;
-        const base = window.location.href.split("?")[0].split("#")[0];
-        copyText(base + "?ghatam=" + encodeURIComponent(activeGroupCode), "Invite link copied");
+        copyText(buildWebInviteUrl(activeGroupCode), "Invite link copied (opens app if installed)");
       });
     }
 
@@ -9135,8 +9151,178 @@ body.rc-tv .rc-bottom-nav button {
     }
   }
 
+  // --- App-first Ghatam link detection & deep-link routing ---
+  const APP_SCHEME = "web+recite";
+
+  function isRunningStandalone() {
+    try {
+      if (window.navigator && window.navigator.standalone === true) return true;
+      if (window.matchMedia) {
+        return (
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches ||
+          window.matchMedia("(display-mode: minimal-ui)").matches ||
+          window.matchMedia("(display-mode: window-controls-overlay)").matches
+        );
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function getBasePageUrl() {
+    return window.location.href.split("?")[0].split("#")[0];
+  }
+
+  function buildWebInviteUrl(code) {
+    return getBasePageUrl() + "?ghatam=" + encodeURIComponent(code);
+  }
+
+  function buildAppDeepLink(code) {
+    return APP_SCHEME + "://ghatam?code=" + encodeURIComponent(code);
+  }
+
+  function parseInviteCode(raw) {
+    if (!raw) return "";
+    let s = String(raw).trim();
+    try { s = decodeURIComponent(s); } catch (_) {}
+    if (/^web\+recite:\/\//i.test(s)) {
+      try {
+        const m = s.match(/[?&](?:code|ghatam)=([^&#]+)/i);
+        if (m && m[1]) return decodeURIComponent(m[1]).trim().toUpperCase();
+      } catch (_) {}
+    }
+    return s.toUpperCase().replace(/[^A-Z0-9_-]/g, "");
+  }
+
+  function registerAppProtocol() {
+    try {
+      if (navigator.registerProtocolHandler && window.isSecureContext) {
+        navigator.registerProtocolHandler(
+          APP_SCHEME,
+          getBasePageUrl() + "?ghatam=%s",
+          "Recite"
+        );
+      }
+    } catch (_) {}
+  }
+
+  async function detectInstalledRelatedApp() {
+    try {
+      if (typeof navigator.getInstalledRelatedApps === "function") {
+        const apps = await navigator.getInstalledRelatedApps();
+        return Array.isArray(apps) && apps.length > 0;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function openInviteInGroupView(code) {
+    if (!code) return;
+    if (el("ggJoinCode")) el("ggJoinCode").value = code;
+    setMode("group");
+    if (typeof showScreen === "function") showScreen("ghatam");
+  }
+
+  function tryOpenInstalledApp(code, manualClick) {
+    const subEl = el("ggOpenAppSub");
+    const appUrl = buildAppDeepLink(code);
+    let appOpened = false;
+    let timer = null;
+
+    const cleanup = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onHide);
+      window.removeEventListener("blur", onBlur);
+    };
+    const onHide = () => {
+      if (document.hidden || document.visibilityState === "hidden") {
+        appOpened = true;
+        cleanup();
+      }
+    };
+    const onBlur = () => {
+      appOpened = true;
+      cleanup();
+    };
+
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onHide);
+    window.addEventListener("blur", onBlur);
+
+    if (subEl) {
+      subEl.textContent = manualClick
+        ? "Opening the installed Recite app…"
+        : "Detecting installed Recite app…";
+    }
+
+    try {
+      const a = document.createElement("a");
+      a.href = appUrl;
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (_) {
+      try { window.location.href = appUrl; } catch (__) {}
+    }
+
+    timer = setTimeout(() => {
+      cleanup();
+      if (!appOpened && subEl) {
+        subEl.textContent = "Recite app wasn't detected on this device. You can continue using this web link below.";
+      }
+    }, 1300);
+  }
+
+  async function handleIncomingInvite(code) {
+    openInviteInGroupView(code);
+    const card = el("ggOpenAppCard");
+    const btn = el("ggOpenAppBtn");
+    const dismiss = el("ggOpenAppDismiss");
+    const subEl = el("ggOpenAppSub");
+
+    if (isRunningStandalone()) {
+      if (card) card.hidden = true;
+      return;
+    }
+
+    if (card) card.hidden = false;
+    if (btn) {
+      btn.onclick = () => tryOpenInstalledApp(code, true);
+    }
+    if (dismiss && card) {
+      dismiss.onclick = () => { card.hidden = true; };
+    }
+
+    const attemptKey = "qc.ghatam.appAttempt." + code;
+    let alreadyTried = false;
+    try { alreadyTried = sessionStorage.getItem(attemptKey) === "1"; } catch (_) {}
+
+    const relatedInstalled = await detectInstalledRelatedApp();
+    if (relatedInstalled) {
+      if (subEl) subEl.textContent = "Recite app detected — opening in the installed app…";
+      if (!alreadyTried) {
+        try { sessionStorage.setItem(attemptKey, "1"); } catch (_) {}
+        tryOpenInstalledApp(code, false);
+      }
+      return;
+    }
+
+    if (!alreadyTried) {
+      try { sessionStorage.setItem(attemptKey, "1"); } catch (_) {}
+      tryOpenInstalledApp(code, false);
+    } else if (subEl) {
+      subEl.textContent = "Recite app wasn't detected — continue here in the browser or tap Open App.";
+    }
+  }
+
+  // Expose helper in case external links/buttons want to trigger app-first Ghatam opening
+  window.__openGhatamInvite = handleIncomingInvite;
+
   // Restore saved group & mode, and pre-fill ?ghatam=CODE invite link
   bindEvents();
+  if (isRunningStandalone()) registerAppProtocol();
   const savedCode = safeGet(ACTIVE_GROUP_KEY);
   if (savedCode) {
     activeGroupCode = savedCode;
@@ -9145,12 +9331,22 @@ body.rc-tv .rc-bottom-nav button {
     if (isCloudEnabled()) startCloudStream(savedCode);
   }
   try {
+    if ("launchQueue" in window && window.launchQueue.setConsumer) {
+      window.launchQueue.setConsumer((launchParams) => {
+        if (!launchParams || !launchParams.targetURL) return;
+        try {
+          const u = new URL(launchParams.targetURL);
+          const lCode = parseInviteCode(u.searchParams.get("ghatam") || u.searchParams.get("code"));
+          if (lCode) openInviteInGroupView(lCode);
+        } catch (_) {}
+      });
+    }
+  } catch (_) {}
+  try {
     const params = new URLSearchParams(window.location.search);
-    const invite = params.get("ghatam");
-    if (invite && el("ggJoinCode")) {
-      el("ggJoinCode").value = invite.toUpperCase();
-      setMode("group");
-      if (typeof showScreen === "function") showScreen("ghatam");
+    const invite = parseInviteCode(params.get("ghatam") || params.get("code"));
+    if (invite) {
+      handleIncomingInvite(invite);
     } else if (safeGet(MODE_KEY) === "group") {
       setMode("group");
     }
