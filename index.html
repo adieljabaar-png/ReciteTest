@@ -4176,6 +4176,15 @@ body.light-mode .ghatam-juz-title .gj-tag{color:#8a6206}
 }
 .ghatam-modal h3{margin:0 0 8px;font-size:1.05rem;color:var(--text)}
 .ghatam-modal p{margin:0 0 14px;font-size:.88rem;line-height:1.5;color:var(--muted)}
+.gg-share-modal{max-width:440px;max-height:90vh;overflow-y:auto}
+.gg-share-link-box{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(148,163,184,.12);border:1px solid var(--border);margin-bottom:12px}
+.gg-share-link-input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.84rem;font-family:inherit}
+.gg-share-code-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.35);margin-bottom:12px}
+.gg-share-code-val{font-size:1.25rem;font-weight:800;letter-spacing:.12em;color:var(--accent,#d4af37)}
+.gg-share-steps{margin:0 0 12px;padding:12px 14px 12px 30px;border-radius:12px;background:rgba(148,163,184,.08);border:1px solid var(--border);font-size:.86rem;line-height:1.55;color:var(--text)}
+.gg-share-steps li{margin:4px 0}
+.gg-share-install-note{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:rgba(16,185,129,.09);border:1px solid rgba(16,185,129,.28);font-size:.81rem;line-height:1.45;color:var(--text)}
+.gg-share-status{font-size:.8rem;color:var(--accent,#10b981);min-height:1.1em;margin:0 0 10px;font-weight:600}
 
 /* Group Ghatam mode styles */
 .ghatam-mode-tabs{
@@ -4365,7 +4374,7 @@ body.light-mode .gg-btn-done{color:#15803d}
           <span class="tile-list-item">Hadith</span>
           <span class="tile-list-item">Daily Duah’s</span>
           <span class="tile-list-item">Greetings</span>
-          <span class="tile-list-item" id="homeDashGhatamLabel">Start Ghatam</span>
+          <span class="tile-list-item" id="homeDashGhatamLabel">Ghatam</span>
         </span>
       </span>
     </button>
@@ -4454,7 +4463,7 @@ body.light-mode .gg-btn-done{color:#15803d}
     <button class="feature-tab" id="tileStartGhatam" type="button">
       <span class="ft-icon" id="tileStartGhatamIcon">📖</span>
       <div class="ft-text">
-        <strong id="tileStartGhatamTitle">Start Ghatam</strong>
+        <strong id="tileStartGhatamTitle">Ghatam</strong>
         <small id="tileStartGhatamSub">Choose start &amp; end dates</small>
       </div>
     </button>
@@ -5256,6 +5265,40 @@ body.light-mode .gg-btn-done{color:#15803d}
       </div>
     </div>
   </div>
+  <div class="ghatam-modal-backdrop" id="ggCopyLinkModal" hidden="" role="dialog" aria-modal="true" aria-labelledby="ggCopyLinkModalTitle">
+    <div class="ghatam-modal gg-share-modal">
+      <h3 id="ggCopyLinkModalTitle">Share Group Ghatam Invite</h3>
+      <p>Share this app link and steps so others can open or install <strong>Recite</strong> and join your group.</p>
+      <div class="gg-share-link-box">
+        <label class="ghatam-stat-lbl" for="ggCopyLinkUrlInput">App Link</label>
+        <input class="gg-share-link-input" id="ggCopyLinkUrlInput" type="text" readonly="" value="">
+        <a id="ggCopyLinkOpenAnchor" href="#" target="_blank" rel="noopener" style="font-size:.8rem;color:var(--accent,#d4af37);text-decoration:underline;align-self:flex-start">Open app link</a>
+      </div>
+      <div class="gg-share-code-row">
+        <div>
+          <div class="ghatam-stat-lbl">Invite Code</div>
+          <div class="gg-share-code-val" id="ggCopyLinkCodeDisplay">—</div>
+        </div>
+        <button class="ghatam-open-btn" id="ggCopyModalCodeBtn" type="button">Copy Code</button>
+      </div>
+      <div class="gg-share-install-note">
+        <strong>Open or install the app:</strong> Open the link above in the <strong>Recite</strong> app. If you don’t have it installed yet, install it in your browser (iPhone/Safari: <em>Share → Add to Home Screen</em>; Android/Chrome: <em>Menu → Install app</em>).
+      </div>
+      <div class="ghatam-stat-lbl" style="margin-bottom:6px">How to join inside the app</div>
+      <ol class="gg-share-steps">
+        <li>Tap <strong>Dashboard</strong></li>
+        <li>Tap <strong>Ghatam</strong></li>
+        <li>Tap <strong>Join group</strong></li>
+        <li>Enter the code: <strong id="ggCopyLinkCodeStep">—</strong></li>
+      </ol>
+      <div class="gg-share-status" id="ggCopyLinkStatus" role="status" aria-live="polite"></div>
+      <div class="ghatam-btn-row" style="flex-wrap:wrap">
+        <button class="ghatam-btn ghatam-btn-primary" id="ggCopyFullInviteBtn" type="button" style="flex:1">Copy Link &amp; Instructions</button>
+        <button class="ghatam-btn" id="ggCopyUrlOnlyBtn" type="button">Copy Link Only</button>
+        <button class="ghatam-btn" id="ggCopyLinkCloseBtn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
   <div class="ghatam-modal-backdrop" id="ghatamResetModal" hidden="" role="dialog" aria-modal="true" aria-labelledby="ghatamResetTitle">
     <div class="ghatam-modal">
       <h3 id="ghatamResetTitle">Reset Ghatam Progress?</h3>
@@ -5382,7 +5425,7 @@ body .index-tab-grid .index-tab.active{border-color:#c9a227;background:rgba(201,
 
 <div id="rcTodaySheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Today calendar and Salaah times"><h2>Today · Calendar &amp; Salaah</h2><div id="rcTodayDate" class="rc-today-date"></div><div class="rc-today-prayers" id="rcTodayPrayerRows"></div><div class="rc-sheet-actions"><button data-rc-today="calendar"><span class="rc-sheet-icon">▦</span>Open Calendar</button><button data-rc-today="prayer"><span class="rc-sheet-icon">🕌</span>Prayer time adjustments</button></div></div>
 <div id="rcMoreSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="More app tabs"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><img decoding="async" src="assets/img-2-807f1577.png" alt="Gold mosque" style="width:74px;height:58px;object-fit:contain;filter:drop-shadow(0 3px 5px #0008)"><div><h2 style="margin:0">More</h2><div style="font-size:.78rem;color:#cbd5e1">Explore Recite</div></div></div><div class="rc-sheet-actions">
-<button data-rc-dest="tileSurahIndex"><span class="rc-sheet-icon">📖</span>Surah index</button><button data-rc-dest="tileJuzIndex"><span class="rc-sheet-icon">📚</span>Juz index</button><button data-rc-dest="tilePlayAudio"><span class="rc-sheet-icon">🎧</span>Play audio</button><button data-rc-dest="tileBookmarks"><span class="rc-sheet-icon">🔖</span>Bookmarks</button><button data-rc-dest="tilePrayerTimes"><span class="rc-sheet-icon">🕌</span>Prayer Times</button><button data-rc-dest="tileDashboard"><span class="rc-sheet-icon">▥</span>Dashboard</button><button data-rc-dest="openCoachBtn" class="rc-sheet-wide"><span class="rc-sheet-icon">🎙</span>Quran Recitation Coach</button><button data-rc-dest="tileReadArabic"><span class="rc-sheet-icon">📗</span>Read Arabic</button><button data-rc-dest="tileSalaah"><span class="rc-sheet-icon">☪</span>Salaah</button><button data-rc-dest="tileHifz"><span class="rc-sheet-icon">🧠</span>Hifz Test</button><button data-rc-dest="tileTajweed"><span class="rc-sheet-icon">✦</span>Tajweed Colors</button><button data-rc-dest="tileTasbih"><span class="rc-sheet-icon">📿</span>Tasbih</button><button data-rc-dest="tileHadith"><span class="rc-sheet-icon">📜</span>Hadith</button><button data-rc-dest="tileStartGhatam"><span class="rc-sheet-icon">📖</span><span id="rcMoreGhatamLabel">Start Ghatam</span></button><button data-rc-dest="tileDailyDuahs"><span class="rc-sheet-icon">🤲</span>Daily Duah’s</button><button data-rc-dest="tileGreetings"><span class="rc-sheet-icon">💌</span>Greetings</button><button data-rc-action="backupRestore" class="rc-sheet-wide"><span class="rc-sheet-icon">💾</span>Backup &amp; Restore</button><button data-rc-action="locateMasjid" class="rc-sheet-wide"><span class="rc-sheet-icon">📍</span>Locate nearest Mosque</button><button data-rc-dest="homeMenuAbout" class="rc-sheet-wide"><span class="rc-sheet-icon">ℹ</span>About app</button></div></div>
+<button data-rc-dest="tileSurahIndex"><span class="rc-sheet-icon">📖</span>Surah index</button><button data-rc-dest="tileJuzIndex"><span class="rc-sheet-icon">📚</span>Juz index</button><button data-rc-dest="tilePlayAudio"><span class="rc-sheet-icon">🎧</span>Play audio</button><button data-rc-dest="tileBookmarks"><span class="rc-sheet-icon">🔖</span>Bookmarks</button><button data-rc-dest="tilePrayerTimes"><span class="rc-sheet-icon">🕌</span>Prayer Times</button><button data-rc-dest="tileDashboard"><span class="rc-sheet-icon">▥</span>Dashboard</button><button data-rc-dest="openCoachBtn" class="rc-sheet-wide"><span class="rc-sheet-icon">🎙</span>Quran Recitation Coach</button><button data-rc-dest="tileReadArabic"><span class="rc-sheet-icon">📗</span>Read Arabic</button><button data-rc-dest="tileSalaah"><span class="rc-sheet-icon">☪</span>Salaah</button><button data-rc-dest="tileHifz"><span class="rc-sheet-icon">🧠</span>Hifz Test</button><button data-rc-dest="tileTajweed"><span class="rc-sheet-icon">✦</span>Tajweed Colors</button><button data-rc-dest="tileTasbih"><span class="rc-sheet-icon">📿</span>Tasbih</button><button data-rc-dest="tileHadith"><span class="rc-sheet-icon">📜</span>Hadith</button><button data-rc-dest="tileStartGhatam"><span class="rc-sheet-icon">📖</span><span id="rcMoreGhatamLabel">Ghatam</span></button><button data-rc-dest="tileDailyDuahs"><span class="rc-sheet-icon">🤲</span>Daily Duah’s</button><button data-rc-dest="tileGreetings"><span class="rc-sheet-icon">💌</span>Greetings</button><button data-rc-action="backupRestore" class="rc-sheet-wide"><span class="rc-sheet-icon">💾</span>Backup &amp; Restore</button><button data-rc-action="locateMasjid" class="rc-sheet-wide"><span class="rc-sheet-icon">📍</span>Locate nearest Mosque</button><button data-rc-dest="homeMenuAbout" class="rc-sheet-wide"><span class="rc-sheet-icon">ℹ</span>About app</button></div></div>
 <div id="rcSettingsSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Settings"><h2>Settings</h2><div class="rc-sheet-actions"><button data-rc-setting="theme"><span class="rc-sheet-icon">🎨</span>Theme Color</button><button data-rc-setting="notifications"><span class="rc-sheet-icon">♢</span>Notifications</button><button data-rc-setting="prayer"><span class="rc-sheet-icon">🕌</span>Prayer settings</button><button data-rc-setting="qurantext"><span class="rc-sheet-icon">ع</span>Quran Reader Text</button><button data-rc-setting="coachqurantext"><span class="rc-sheet-icon">۞</span>Quran Coach Text</button><button data-rc-setting="coachlayout"><span class="rc-sheet-icon">▤</span>Coach Layout</button></div></div>
 <div id="rcThemeColorSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Theme Color"><h2>Theme Color</h2><div class="rc-theme-list" id="rcThemeColorList" role="radiogroup" aria-label="Theme color combinations"></div></div>
 <div id="rcCoachLayoutSheet" class="rc-tab-sheet" hidden role="dialog" aria-modal="true" aria-label="Coach Layout"><h2>Coach Layout</h2><div class="rc-qtext-list" id="rcCoachLayoutList" role="radiogroup" aria-label="Coach Quran layout mode"></div></div>
@@ -7705,12 +7748,12 @@ body.rc-tv .rc-bottom-nav button {
       } else if (homeBtn) {
         homeBtn.hidden = true;
       }
-      if (dashTitle) dashTitle.textContent = "Start Ghatam";
+      if (dashTitle) dashTitle.textContent = "Ghatam";
       if (dashSub) dashSub.textContent = "Choose start & end dates";
-      if (homeDashLbl) homeDashLbl.textContent = "Start Ghatam";
-      if (rcMoreLbl) rcMoreLbl.textContent = "Start Ghatam";
+      if (homeDashLbl) homeDashLbl.textContent = "Ghatam";
+      if (rcMoreLbl) rcMoreLbl.textContent = "Ghatam";
       if (headerNote) headerNote.textContent = "Personal Plan";
-      if (screenTitle) screenTitle.textContent = "Start Ghatam";
+      if (screenTitle) screenTitle.textContent = "Ghatam";
     }
   }
 
@@ -9567,14 +9610,94 @@ body.rc-tv .rc-bottom-nav button {
         copyText(activeGroupCode, "Code copied: " + activeGroupCode);
       });
     }
+    const copyLinkModal = el("ggCopyLinkModal");
+    const copyLinkStatus = el("ggCopyLinkStatus");
+    const setCopyLinkStatus = (msg) => {
+      if (copyLinkStatus) copyLinkStatus.textContent = msg || "";
+    };
+    const buildInviteInstructionsText = (code) => {
+      const url = buildWebInviteUrl(code);
+      return [
+        "Join our Group Ghatam on the Recite app!",
+        "",
+        "App link: " + url,
+        "",
+        "Open or install the app:",
+        "• Open the link in the Recite app.",
+        "• To install: iPhone/Safari (Share → Add to Home Screen) or Android/Chrome (Menu → Install app).",
+        "",
+        "How to join:",
+        "1. Tap Dashboard",
+        "2. Tap Ghatam",
+        "3. Tap Join group",
+        "4. Enter the code: " + code
+      ].join("\n");
+    };
+    const openCopyLinkModal = (code) => {
+      const url = buildWebInviteUrl(code);
+      const urlInput = el("ggCopyLinkUrlInput");
+      const openAnchor = el("ggCopyLinkOpenAnchor");
+      const codeDisp = el("ggCopyLinkCodeDisplay");
+      const codeStep = el("ggCopyLinkCodeStep");
+      if (urlInput) urlInput.value = url;
+      if (openAnchor) openAnchor.href = url;
+      if (codeDisp) codeDisp.textContent = code;
+      if (codeStep) codeStep.textContent = code;
+      if (copyLinkModal) copyLinkModal.hidden = false;
+      const shareText = buildInviteInstructionsText(code);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareText)
+          .then(() => {
+            setCopyLinkStatus("✓ Link and join instructions copied.");
+            notify("Invite link & instructions copied");
+          })
+          .catch(() => {
+            setCopyLinkStatus("Tap Copy Link & Instructions to copy.");
+            notify("Invite details ready to copy");
+          });
+      } else {
+        setCopyLinkStatus("Tap Copy Link & Instructions to copy.");
+        notify("Invite details ready to copy");
+      }
+    };
+    if (el("ggCopyLinkCloseBtn") && copyLinkModal) {
+      el("ggCopyLinkCloseBtn").addEventListener("click", () => { copyLinkModal.hidden = true; });
+    }
+    if (copyLinkModal) {
+      copyLinkModal.addEventListener("click", (ev) => {
+        if (ev.target === copyLinkModal) copyLinkModal.hidden = true;
+      });
+    }
+    if (el("ggCopyFullInviteBtn")) {
+      el("ggCopyFullInviteBtn").addEventListener("click", () => {
+        if (!activeGroupCode) return;
+        const txt = buildInviteInstructionsText(activeGroupCode);
+        copyText(txt, "Invite link & instructions copied");
+        setCopyLinkStatus("✓ Link and join instructions copied.");
+      });
+    }
+    if (el("ggCopyUrlOnlyBtn")) {
+      el("ggCopyUrlOnlyBtn").addEventListener("click", () => {
+        if (!activeGroupCode) return;
+        copyText(buildWebInviteUrl(activeGroupCode), "Invite link copied");
+        setCopyLinkStatus("✓ App link copied.");
+      });
+    }
+    if (el("ggCopyModalCodeBtn")) {
+      el("ggCopyModalCodeBtn").addEventListener("click", () => {
+        if (!activeGroupCode) return;
+        copyText(activeGroupCode, "Code copied: " + activeGroupCode);
+        setCopyLinkStatus("✓ Invite code copied: " + activeGroupCode);
+      });
+    }
     if (el("ggCopyLinkBtn")) {
       el("ggCopyLinkBtn").addEventListener("click", async () => {
         if (!activeGroupCode) return;
         if (isCloudEnabled() && activeGroupData && activeGroupData._cloudSynced === false) {
           const synced = await ensureCloudSynced();
-          if (!synced) notify("Copied, but group is not synced to cloud yet");
+          if (!synced) notify("Note: group is not synced to cloud yet");
         }
-        copyText(buildWebInviteUrl(activeGroupCode), "Invite link copied (opens app if installed)");
+        openCopyLinkModal(activeGroupCode);
       });
     }
 
