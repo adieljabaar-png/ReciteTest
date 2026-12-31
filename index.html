@@ -5626,7 +5626,393 @@ new MutationObserver(() => {
 
 if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
 else init();
-})();</script><script id="swipe-back-home">!function(){"use strict";var e=[["screenSurahIndex","backFromIndex"],["screenJuzIndex","backFromJuz"],["screenAudio","backFromAudio"],["screenPrayer","backFromPrayer"],["screenDashboard","backFromDashboard"],["screenGhatam","backFromGhatam"],["screenCoach","btnBackHome"],["screenBookmarks","backFromBookmarks"],["screenHifz","backFromHifz"],["screenTajweed","backFromTajweed"]],t=45,n=40,a=.55,i=1e3,o='input,select,textarea,[contenteditable="true"],.volume-slider,.qv-vol-slider,.no-swipe-back',r='.modal-bg,.modal,.sheet,.dialog,.rc-tab-sheet,[role="dialog"],[aria-modal="true"]',c=null,d=null,u=0,l=0,s=0;function v(){var t=document.getElementById("quranViewer");if(t&&!t.hidden)return document.body.classList.contains("viewer-audio-mode")?{el:t,backId:"qvBack"}:null;for(var n=0;n<e.length;n++){var a=document.getElementById(e[n][0]);if(a&&!a.hidden)return{el:a,backId:e[n][1]}}return null}function p(e){if(!e||e.hidden)return!1;var t=getComputedStyle(e);return"none"!==t.display&&"hidden"!==t.visibility&&e.getClientRects().length>0}function f(e,t){if(t&&"screenCoach"===t.id&&"function"==typeof window.__getCoachLayout&&"page"===window.__getCoachLayout()&&e&&e.closest&&e.closest("#pageEl"))return!0;var n=document.getElementById("quranViewer");if(n&&!n.hidden&&t!==n)return!0;if(document.body.classList.contains("tj-fs-open"))return!0;for(var a=document.querySelectorAll(r),i=0;i<a.length;i++)if(p(a[i]))return!0;for(var c=t.querySelectorAll(".reciter-menu"),d=0;d<c.length;d++)if(p(c[d]))return!0;if(e&&e.closest){if(e.closest(o))return!0;for(var u=e;u&&u!==t&&1===u.nodeType;u=u.parentElement)if(u.scrollWidth>u.clientWidth+2){var l=getComputedStyle(u).overflowX;if("auto"===l||"scroll"===l)return!0}}return!1}function m(){var e=window.getSelection&&window.getSelection();return!!(e&&String(e).length>0)}function h(e,t){var n=v();if(!n||n.backId!==e)return!1;var a,i=document.getElementById(e);return!(!i||i.disabled)&&(t&&((a=window.getSelection&&window.getSelection())&&a.removeAllRanges&&a.removeAllRanges()),s=0,i.click(),t&&(s=Date.now()+400),!0)}function b(e,o,r,c){if(!e)return!1;var d=o-e.x,u=r-e.y,l=Math.abs(d);return!(l<t)&&(!(Math.abs(u)>n||Math.abs(u)>l*a)&&(!(Date.now()-e.t>i)&&!(!c&&m())))}document.addEventListener("click",(function(e){Date.now()<s&&(e.preventDefault(),e.stopPropagation(),e.stopImmediatePropagation())}),!0),document.addEventListener("touchstart",(function(e){if(l=Date.now(),c=null,1===e.touches.length){var t=v();if(t&&!f(e.target,t.el)&&!m()){var n=e.touches[0];c={kind:"touch",x:n.clientX,y:n.clientY,t:Date.now(),backId:t.backId}}}}),{passive:!0,capture:!0}),document.addEventListener("touchmove",(function(e){if(l=Date.now(),c&&"touch"===c.kind)if(1===e.touches.length){var t=e.touches[0];Math.abs(t.clientY-c.y)>2*n&&(c=null)}else c=null}),{passive:!0,capture:!0}),document.addEventListener("touchend",(function(e){if(l=Date.now(),c&&"touch"===c.kind){var t=c;if(c=null,e.changedTouches.length){var n=e.changedTouches[0];b(t,n.clientX,n.clientY,!1)&&h(t.backId,!1)}}}),{passive:!0,capture:!0}),document.addEventListener("touchcancel",(function(){c&&"touch"===c.kind&&(c=null)}),{passive:!0,capture:!0}),window.PointerEvent?(document.addEventListener("pointerdown",(function(e){if(!("touch"===e.pointerType&&Date.now()-l<600||"touch"!==e.pointerType&&0!==e.button&&-1!==e.button)){var t=v();c=t?f(e.target,t.el)||m()?null:{kind:"pointer",id:e.pointerId,pType:e.pointerType||"mouse",x:e.clientX,y:e.clientY,t:Date.now(),backId:t.backId}:null}}),{passive:!0,capture:!0}),document.addEventListener("pointermove",(function(e){c&&"pointer"===c.kind&&e.pointerId===c.id&&Math.abs(e.clientY-c.y)>2*n&&(c=null)}),{passive:!0,capture:!0}),document.addEventListener("pointerup",(function(e){if(c&&"pointer"===c.kind&&e.pointerId===c.id){var t=c;c=null;var n="touch"!==t.pType;b(t,e.clientX,e.clientY,n)&&h(t.backId,n)}}),{passive:!0,capture:!0}),document.addEventListener("pointercancel",(function(e){c&&"pointer"===c.kind&&e.pointerId===c.id&&(c=null)}),{passive:!0,capture:!0})):(document.addEventListener("mousedown",(function(e){if(0===e.button&&!(Date.now()-l<600)){var t=v();c=t?f(e.target,t.el)||m()?null:{kind:"mouse",x:e.clientX,y:e.clientY,t:Date.now(),backId:t.backId}:null}}),{passive:!0,capture:!0}),document.addEventListener("mousemove",(function(e){c&&"mouse"===c.kind&&Math.abs(e.clientY-c.y)>2*n&&(c=null)}),{passive:!0,capture:!0}),document.addEventListener("mouseup",(function(e){if(c&&"mouse"===c.kind){var t=c;c=null,b(t,e.clientX,e.clientY,!0)&&h(t.backId,!0)}}),{passive:!0,capture:!0})),document.addEventListener("wheel",(function(e){if(!e.ctrlKey){var t=Date.now();if(t<u)d=null;else{var i=v();if(i)if(f(e.target,i.el))d=null;else{var o=1===e.deltaMode?16:2===e.deltaMode?400:1,r=e.deltaX*o,c=e.deltaY*o;if(0!==r||0!==c){(!d||d.backId!==i.backId||t-d.t>240)&&(d={x:0,y:0,t:t,backId:i.backId}),d.x+=r,d.y+=c,d.t=t;var l=Math.abs(d.x),s=Math.abs(d.y);if(s>2*n||s>15&&s>1.2*l)d=null;else if(l>=50&&s<=n&&s<=l*a){var p=d.backId;d=null,u=t+700,h(p,!1)}}}else d=null}}}),{passive:!0,capture:!0})}();</script>
+})();</script><script id="swipe-back-home">(function () {
+  "use strict";
+  var SCREENS = [
+    ["screenSurahIndex", "backFromIndex"],
+    ["screenJuzIndex", "backFromJuz"],
+    ["screenAudio", "backFromAudio"],
+    ["screenPrayer", "backFromPrayer"],
+    ["screenDashboard", "backFromDashboard"],
+    ["screenGhatam", "backFromGhatam"],
+    ["screenCoach", "btnBackHome"],
+    ["screenBookmarks", "backFromBookmarks"],
+    ["screenHifz", "backFromHifz"],
+    ["screenTajweed", "backFromTajweed"]
+  ];
+
+  var MIN_DX = 45;
+  var MAX_Y_TOUCH = 40;
+  var MAX_Y_POINTER = 65;
+  var MAX_SLOPE_TOUCH = 0.55;
+  var MAX_SLOPE_POINTER = 0.65;
+  var MAX_MS_TOUCH = 1000;
+  var MAX_MS_POINTER = 3000;
+  var BLOCKED_TARGETS = 'input,select,textarea,[contenteditable="true"],.volume-slider,.qv-vol-slider,.no-swipe-back';
+  var BLOCKED_OVERLAYS = '.modal-bg,.modal,.sheet,.dialog,.rc-tab-sheet,[role="dialog"],[aria-modal="true"]';
+
+  var active = null;
+  var wheelAccum = null;
+  var wheelCooldownUntil = 0;
+  var lastTouchAt = 0;
+  var lastPointerDownAt = 0;
+  var lastBackAt = 0;
+  var suppressClickUntil = 0;
+
+  function getActiveScreen() {
+    var viewer = document.getElementById("quranViewer");
+    if (viewer && !viewer.hidden) {
+      return document.body.classList.contains("viewer-audio-mode")
+        ? { el: viewer, backId: "qvBack" }
+        : null;
+    }
+    for (var i = 0; i < SCREENS.length; i++) {
+      var el = document.getElementById(SCREENS[i][0]);
+      if (el && !el.hidden) return { el: el, backId: SCREENS[i][1] };
+    }
+    return null;
+  }
+
+  function isVisible(el) {
+    if (!el || el.hidden) return false;
+    var cs = getComputedStyle(el);
+    return cs.display !== "none" && cs.visibility !== "hidden" && el.getClientRects().length > 0;
+  }
+
+  function isBlocked(target, screenEl) {
+    if (
+      screenEl &&
+      screenEl.id === "screenCoach" &&
+      typeof window.__getCoachLayout === "function" &&
+      window.__getCoachLayout() === "page" &&
+      target &&
+      target.closest &&
+      target.closest("#pageEl")
+    ) {
+      return true;
+    }
+    var viewer = document.getElementById("quranViewer");
+    if (viewer && !viewer.hidden && screenEl !== viewer) return true;
+    if (document.body.classList.contains("tj-fs-open")) return true;
+
+    var overlays = document.querySelectorAll(BLOCKED_OVERLAYS);
+    for (var i = 0; i < overlays.length; i++) {
+      if (isVisible(overlays[i])) return true;
+    }
+
+    if (screenEl && screenEl.querySelectorAll) {
+      var menus = screenEl.querySelectorAll(".reciter-menu");
+      for (var j = 0; j < menus.length; j++) {
+        if (isVisible(menus[j])) return true;
+      }
+    }
+
+    if (target && target.closest) {
+      if (target.closest(BLOCKED_TARGETS)) return true;
+      for (var u = target; u && u !== screenEl && u.nodeType === 1; u = u.parentElement) {
+        if (u.scrollWidth > u.clientWidth + 2) {
+          var ox = getComputedStyle(u).overflowX;
+          if (ox === "auto" || ox === "scroll") return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function hasSelection() {
+    var sel = window.getSelection && window.getSelection();
+    return !!(sel && String(sel).length > 0);
+  }
+
+  function clearSelection() {
+    try {
+      var sel = window.getSelection && window.getSelection();
+      if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    } catch (_) {}
+  }
+
+  function triggerBack(backId, isNonTouch) {
+    var now = Date.now();
+    if (now - lastBackAt < 450) return false;
+    var current = getActiveScreen();
+    if (!current || current.backId !== backId) return false;
+    var btn = document.getElementById(backId);
+    if (!btn || btn.disabled) return false;
+    lastBackAt = now;
+    if (isNonTouch) clearSelection();
+    suppressClickUntil = 0;
+    btn.click();
+    if (isNonTouch) suppressClickUntil = Date.now() + 400;
+    return true;
+  }
+
+  function isValidSwipe(gesture, endX, endY, isNonTouch) {
+    if (!gesture) return false;
+    var dx = endX - gesture.x;
+    var dy = endY - gesture.y;
+    var absX = Math.abs(dx);
+    var absY = Math.abs(dy);
+    if (absX < MIN_DX) return false;
+    var maxSlope = isNonTouch ? MAX_SLOPE_POINTER : MAX_SLOPE_TOUCH;
+    var maxY = isNonTouch ? Math.max(MAX_Y_POINTER, absX * 0.65) : MAX_Y_TOUCH;
+    if (absY > maxY || absY > absX * maxSlope) return false;
+    var maxMs = isNonTouch ? MAX_MS_POINTER : MAX_MS_TOUCH;
+    if (Date.now() - gesture.t > maxMs) return false;
+    if (!isNonTouch && hasSelection()) return false;
+    return true;
+  }
+
+  function isPrimaryPointerButton(btn) {
+    // Allow left mouse button (0) and pen/touch contact (-1)
+    return btn === 0 || btn === -1 || typeof btn === "undefined";
+  }
+
+  function handleMoveCancel(gesture, x, y, isNonTouch) {
+    var absX = Math.abs(x - gesture.x);
+    var absY = Math.abs(y - gesture.y);
+    var cancelY = isNonTouch ? Math.max(2 * MAX_Y_POINTER, absX * 0.85) : 2 * MAX_Y_TOUCH;
+    if (absY > cancelY) return true;
+    if (isNonTouch && absX >= 14 && absX > absY * 1.4) {
+      gesture.draggingHorizontal = true;
+    }
+    return false;
+  }
+
+  // Prevent trailing click right after a mouse/pen swipe triggers navigation
+  document.addEventListener("click", function (e) {
+    if (Date.now() < suppressClickUntil) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+    }
+  }, true);
+
+  // Prevent native drag-and-drop ghost images from canceling an active mouse/pen swipe
+  document.addEventListener("dragstart", function (e) {
+    if (active && active.isNonTouch) {
+      e.preventDefault();
+    }
+  }, true);
+
+  // Hardware mouse Back side button (button 3) on PC USB / Wi-Fi mice
+  function onMouseBackButton(e) {
+    if (e.button !== 3) return;
+    var current = getActiveScreen();
+    if (!current || isBlocked(e.target, current.el)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    triggerBack(current.backId, true);
+  }
+  document.addEventListener("mouseup", onMouseBackButton, true);
+  document.addEventListener("auxclick", onMouseBackButton, true);
+
+  // Touch events (phones, tablets, touch monitors)
+  document.addEventListener("touchstart", function (e) {
+    lastTouchAt = Date.now();
+    active = null;
+    if (e.touches.length !== 1) return;
+    var current = getActiveScreen();
+    if (!current || isBlocked(e.target, current.el) || hasSelection()) return;
+    var t = e.touches[0];
+    active = {
+      kind: "touch",
+      isNonTouch: false,
+      x: t.clientX,
+      y: t.clientY,
+      t: Date.now(),
+      backId: current.backId,
+      draggingHorizontal: false
+    };
+  }, { passive: true, capture: true });
+
+  document.addEventListener("touchmove", function (e) {
+    lastTouchAt = Date.now();
+    if (!active || active.kind !== "touch") return;
+    if (e.touches.length !== 1) {
+      active = null;
+      return;
+    }
+    var t = e.touches[0];
+    if (handleMoveCancel(active, t.clientX, t.clientY, false)) {
+      active = null;
+    }
+  }, { passive: true, capture: true });
+
+  document.addEventListener("touchend", function (e) {
+    lastTouchAt = Date.now();
+    if (!active || active.kind !== "touch") return;
+    var g = active;
+    active = null;
+    if (e.changedTouches.length) {
+      var t = e.changedTouches[0];
+      if (isValidSwipe(g, t.clientX, t.clientY, false)) {
+        triggerBack(g.backId, false);
+      }
+    }
+  }, { passive: true, capture: true });
+
+  document.addEventListener("touchcancel", function () {
+    if (active && active.kind === "touch") active = null;
+  }, { passive: true, capture: true });
+
+  // Pointer events (USB mouse, Wi-Fi/Bluetooth mouse, trackpad, stylus, pen, hybrid touch)
+  if (window.PointerEvent) {
+    document.addEventListener("pointerdown", function (e) {
+      var pType = e.pointerType || "mouse";
+      var isNonTouch = pType !== "touch";
+      if (!isNonTouch && Date.now() - lastTouchAt < 600) return;
+      if (isNonTouch && !isPrimaryPointerButton(e.button)) return;
+      var current = getActiveScreen();
+      if (!current || isBlocked(e.target, current.el)) {
+        active = null;
+        return;
+      }
+      if (!isNonTouch && hasSelection()) {
+        active = null;
+        return;
+      }
+      lastPointerDownAt = Date.now();
+      active = {
+        kind: "pointer",
+        id: e.pointerId,
+        pType: pType,
+        isNonTouch: isNonTouch,
+        x: e.clientX,
+        y: e.clientY,
+        t: Date.now(),
+        backId: current.backId,
+        draggingHorizontal: false
+      };
+    }, { passive: true, capture: true });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!active || active.kind !== "pointer" || e.pointerId !== active.id) return;
+      if (active.isNonTouch && e.buttons === 0 && typeof e.buttons === "number") {
+        // Button released outside window
+        var g = active;
+        active = null;
+        if (isValidSwipe(g, e.clientX, e.clientY, true)) {
+          triggerBack(g.backId, true);
+        }
+        return;
+      }
+      if (handleMoveCancel(active, e.clientX, e.clientY, active.isNonTouch)) {
+        active = null;
+      }
+    }, { passive: true, capture: true });
+
+    window.addEventListener("pointerup", function (e) {
+      if (!active || active.kind !== "pointer" || e.pointerId !== active.id) return;
+      var g = active;
+      active = null;
+      if (isValidSwipe(g, e.clientX, e.clientY, g.isNonTouch)) {
+        triggerBack(g.backId, g.isNonTouch);
+      }
+    }, { passive: true, capture: true });
+
+    window.addEventListener("pointercancel", function (e) {
+      if (!active || active.kind !== "pointer" || e.pointerId !== active.id) return;
+      // Ignore spurious pointercancel if we already tracked a clean horizontal mouse/pen drag
+      var g = active;
+      active = null;
+      if (g.isNonTouch && g.draggingHorizontal && isValidSwipe(g, e.clientX, e.clientY, true)) {
+        triggerBack(g.backId, true);
+      }
+    }, { passive: true, capture: true });
+  }
+
+  // Mouse fallback events (always attached for legacy browsers, USB/Wi-Fi mouse drivers, or
+  // synthetic mouse events that do not emit a paired pointerdown)
+  document.addEventListener("mousedown", function (e) {
+    if (e.button !== 0) return;
+    if (Date.now() - lastTouchAt < 600) return;
+    if (active && active.kind === "pointer" && Date.now() - lastPointerDownAt < 100) return;
+    var current = getActiveScreen();
+    if (!current || isBlocked(e.target, current.el)) {
+      active = null;
+      return;
+    }
+    active = {
+      kind: "mouse",
+      isNonTouch: true,
+      x: e.clientX,
+      y: e.clientY,
+      t: Date.now(),
+      backId: current.backId,
+      draggingHorizontal: false
+    };
+  }, { passive: true, capture: true });
+
+  window.addEventListener("mousemove", function (e) {
+    if (!active || active.kind !== "mouse") return;
+    if (typeof e.buttons === "number" && e.buttons === 0) {
+      var g = active;
+      active = null;
+      if (isValidSwipe(g, e.clientX, e.clientY, true)) {
+        triggerBack(g.backId, true);
+      }
+      return;
+    }
+    if (handleMoveCancel(active, e.clientX, e.clientY, true)) {
+      active = null;
+    }
+  }, { passive: true, capture: true });
+
+  window.addEventListener("mouseup", function (e) {
+    if (!active || active.kind !== "mouse") return;
+    var g = active;
+    active = null;
+    if (isValidSwipe(g, e.clientX, e.clientY, true)) {
+      triggerBack(g.backId, true);
+    }
+  }, { passive: true, capture: true });
+
+  // Horizontal wheel / tilt-wheel / trackpad two-finger swipe
+  document.addEventListener("wheel", function (e) {
+    if (e.ctrlKey) return;
+    var now = Date.now();
+    if (now < wheelCooldownUntil) {
+      wheelAccum = null;
+      return;
+    }
+    var current = getActiveScreen();
+    if (!current) {
+      wheelAccum = null;
+      return;
+    }
+    if (isBlocked(e.target, current.el)) {
+      wheelAccum = null;
+      return;
+    }
+    var scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    var dx = e.deltaX * scale;
+    var dy = e.deltaY * scale;
+    if (dx === 0 && dy === 0) return;
+    if (!wheelAccum || wheelAccum.backId !== current.backId || now - wheelAccum.t > 240) {
+      wheelAccum = { x: 0, y: 0, t: now, backId: current.backId };
+    }
+    wheelAccum.x += dx;
+    wheelAccum.y += dy;
+    wheelAccum.t = now;
+    var absX = Math.abs(wheelAccum.x);
+    var absY = Math.abs(wheelAccum.y);
+    if (absY > 2 * MAX_Y_POINTER || (absY > 15 && absY > 1.2 * absX)) {
+      wheelAccum = null;
+      return;
+    }
+    if (absX >= 50 && absY <= MAX_Y_POINTER && absY <= absX * MAX_SLOPE_POINTER) {
+      var backId = wheelAccum.backId;
+      wheelAccum = null;
+      wheelCooldownUntil = now + 700;
+      triggerBack(backId, false);
+    }
+  }, { passive: true, capture: true });
+
+  window.addEventListener("blur", function () { active = null; wheelAccum = null; });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { active = null; wheelAccum = null; }
+  });
+})();</script>
 <style id="drag-scroll-tabs-style">
 .ps-tabs{
   cursor:grab;
