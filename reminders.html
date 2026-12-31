@@ -4108,7 +4108,21 @@ Source: ${d.source}`;
 
   function shouldIgnoreSwipeTarget(el){
     if(!el || !el.closest) return false;
-    return !!el.closest('input, textarea, select, .chip-row, .seek-slider, #tasbihStage');
+    return !!el.closest('input, textarea, select, .chip-row, .seek-slider, #tasbihStage, .greet-bg-section, .greet-callig-picker, #greetBgStrip, #greetSizeSlider, #greetCatRow, #screenGreetings .toolbar, #greetCardShell, .greet-actions');
+  }
+
+  function isInGreetingsNoSwipeZone(clientY){
+    if(typeof clientY !== 'number' || !Number.isFinite(clientY)) return false;
+    const gScreen = document.getElementById('screenGreetings');
+    if(!gScreen || gScreen.hidden) return false;
+    const actionsEl = gScreen.querySelector('.greet-actions');
+    const saveBtn = document.getElementById('greetSaveBtn');
+    const gridEl = document.getElementById('greetGrid');
+    const topEl = actionsEl || saveBtn;
+    if(!topEl || !gridEl) return false;
+    const topBound = topEl.getBoundingClientRect().bottom;
+    const bottomBound = gridEl.getBoundingClientRect().top;
+    return clientY >= topBound && clientY <= bottomBound;
   }
 
   function handleSwipeBack(){
@@ -4129,12 +4143,13 @@ Source: ${d.source}`;
       return;
     }
     const startX = e.touches[0].clientX;
+    const startY = e.touches[0].clientY;
     // Block swipe-back starting on the right half of the Tasbih screen to prevent accidental exits
     if(screenTasbih && !screenTasbih.hidden && startX >= window.innerWidth * 0.5){
       swipeIgnored = true;
       return;
     }
-    if(shouldIgnoreSwipeTarget(e.target)){
+    if(isInGreetingsNoSwipeZone(startY) || shouldIgnoreSwipeTarget(e.target)){
       swipeIgnored = true;
       return;
     }
@@ -4169,8 +4184,9 @@ Source: ${d.source}`;
   function isTasbihVisible(){
     return !!(screenTasbih && !screenTasbih.hidden);
   }
-  function isBlockedAtStart(target, startX){
+  function isBlockedAtStart(target, startX, startY){
     if(isTasbihVisible() && startX >= window.innerWidth * 0.5) return true;
+    if(isInGreetingsNoSwipeZone(startY)) return true;
     return shouldIgnoreSwipeTarget(target);
   }
   function hasTextSelection(){
@@ -4200,7 +4216,7 @@ Source: ${d.source}`;
     document.addEventListener('pointerdown', (e) => {
       if(e.pointerType === 'touch' && Date.now() - lastTouchTs < 600) return;
       if(e.pointerType !== 'touch' && e.button !== 0 && e.button !== -1) return;
-      if(isBlockedAtStart(e.target, e.clientX) || hasTextSelection()){
+      if(isBlockedAtStart(e.target, e.clientX, e.clientY) || hasTextSelection()){
         ptrSwipe = null;
         return;
       }
@@ -4242,7 +4258,7 @@ Source: ${d.source}`;
   } else {
     document.addEventListener('mousedown', (e) => {
       if(e.button !== 0 || Date.now() - lastTouchTs < 600) return;
-      if(isBlockedAtStart(e.target, e.clientX) || hasTextSelection()){
+      if(isBlockedAtStart(e.target, e.clientX, e.clientY) || hasTextSelection()){
         ptrSwipe = null;
         return;
       }
@@ -4275,7 +4291,7 @@ Source: ${d.source}`;
     if(e.ctrlKey) return;
     const now = Date.now();
     if(now < wheelCooldownUntil){ wheelSwipe = null; return; }
-    if(isBlockedAtStart(e.target, e.clientX)){ wheelSwipe = null; return; }
+    if(isBlockedAtStart(e.target, e.clientX, e.clientY)){ wheelSwipe = null; return; }
     const mult = e.deltaMode === 1 ? 16 : (e.deltaMode === 2 ? 400 : 1);
     const dx = e.deltaX * mult;
     const dy = e.deltaY * mult;
@@ -4773,6 +4789,208 @@ Source: ${d.source}`;
         activeBgId = btn.dataset.bgid;
         try { localStorage.setItem('recite.greetBgId', activeBgId); } catch(e){}
       
+        renderGreetBgStrip();
+        renderGreetCard();
+      });
+    });
+    const upTile = document.getElementById('greetUploadTile');
+    if(upTile && greetBgUpload) upTile.addEventListener('click', () => greetBgUpload.click());
+  }
+
+  if(greetBgUpload){
+    greetBgUpload.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customBgDataUrl = reader.result;
+        renderGreetBgStrip();
+        renderGreetCard();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.querySelectorAll('.greet-font-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      activeGreetFont = pill.dataset.gfont;
+      try { localStorage.setItem('recite.greetFont', activeGreetFont); } catch(e){}
+      renderGreetCard();
+    });
+  });
+
+  const GREET_CAT_ICONS = {
+    'All': '✨',
+    'Daily & Peace': '🕊️',
+    'Phrases & Dhikr': '📿',
+    'Ramadan & Eid': '🌙',
+    'Friday & New Year': '🕌',
+    'Weddings & Family': '💍',
+    'Hajj & Travel': '🕋',
+    'Wishes & Condolences': '🤲'
+  };
+
+  function renderGreetCategories(){
+    if(!greetCatRow) return;
+    greetCatRow.innerHTML = GREET_CATS.map(cat => {
+      const isAct = cat === activeGreetCat;
+      const ico = GREET_CAT_ICONS[cat] || '';
+      const count = cat === 'All' ? ISLAMIC_GREETINGS.length : ISLAMIC_GREETINGS.filter(g => g.cat === cat).length;
+      return '<button type="button" class="cat-chip greet-cat-pill' + (isAct ? ' active' : '') + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" data-gcat="' + cat + '">' +
+        '<span class="gcp-ico">' + ico + '</span>' +
+        '<span>' + cat + '</span>' +
+        '<span class="gcp-cnt">' + count + '</span>' +
+      '</button>';
+    }).join('');
+    greetCatRow.querySelectorAll('[data-gcat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeGreetCat = btn.dataset.gcat;
+        renderGreetCategories();
+        renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+        const act = greetCatRow.querySelector('.greet-cat-pill.active');
+        if(act && act.scrollIntoView) act.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    });
+  }
+
+  function renderGreetGrid(q){
+    if(!greetGrid) return;
+    const term = (q || '').trim().toLowerCase();
+    const list = ISLAMIC_GREETINGS.map((g, i) => ({ ...g, _idx: i })).filter(g => {
+      if(activeGreetCat !== 'All' && g.cat !== activeGreetCat) return false;
+      if(!term) return true;
+      return g.arabic.includes(term) || g.translit.toLowerCase().includes(term) || g.english.toLowerCase().includes(term) || g.occasion.toLowerCase().includes(term) || g.cat.toLowerCase().includes(term);
+    });
+    if(greetCountChip) greetCountChip.textContent = list.length + (list.length === 1 ? ' Greeting' : ' Greetings');
+    greetGrid.innerHTML = list.map(g => (
+      '<button type="button" class="greet-tile' + (g._idx === activeGreetIdx ? ' active' : '') + '" data-gidx="' + g._idx + '">' +
+        '<img class="greet-tile-img" loading="lazy" src="' + g.img + '" alt="' + g.translit + '">' +
+        '<div class="greet-tile-en">' + (g.cardLabel ? '<span class="greet-badge-pilgrim">' + g.cardLabel + '</span><br>' : '') + g.translit + '</div>' +
+      '</button>'
+    )).join('');
+    greetGrid.querySelectorAll('[data-gidx]').forEach(tile => {
+      tile.addEventListener('click', () => {
+        activeGreetIdx = Number(tile.dataset.gidx);
+        const _picked = ISLAMIC_GREETINGS[activeGreetIdx];
+        if(_picked && _picked.isPilgrimCard){ pilgrimCalligKey = 'bismillah'; }
+        if(_picked && _picked.defaultBg && GREETING_BGS.some(b => b.id === _picked.defaultBg)){
+          customBgDataUrl = null;
+          activeBgId = _picked.defaultBg;
+          try { localStorage.setItem('recite.greetBgId', activeBgId); } catch(e){}
+          renderGreetBgStrip();
+        }
+        renderGreetCard();
+        renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  }
+
+  if(greetSearchInput) greetSearchInput.addEventListener('input', () => renderGreetGrid(greetSearchInput.value));
+  if(greetPrevBtn) greetPrevBtn.addEventListener('click', () => {
+    activeGreetIdx = (activeGreetIdx - 1 + ISLAMIC_GREETINGS.length) % ISLAMIC_GREETINGS.length;
+    renderGreetCard();
+    renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+  });
+  if(greetNextBtn) greetNextBtn.addEventListener('click', () => {
+    activeGreetIdx = (activeGreetIdx + 1) % ISLAMIC_GREETINGS.length;
+    renderGreetCard();
+    renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
+  });
+  if(greetCopyBtn) greetCopyBtn.addEventListener('click', () => {
+    const g = ISLAMIC_GREETINGS[activeGreetIdx];
+    const text = g.arabic + '\n' + g.translit + '\n' + g.english + '\n— Recite';
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(() => {
+        greetCopyBtn.textContent = 'Copied ✓';
+        setTimeout(() => { greetCopyBtn.textContent = 'Copy Text'; }, 1600);
+      }).catch(() => {});
+    }
+  });
+  if(greetSaveBtn) greetSaveBtn.addEventListener('click', () => {
+    const g = ISLAMIC_GREETINGS[activeGreetIdx];
+    const bg = getActiveBg();
+    const bgImg = new Image();
+    bgImg.crossOrigin = 'anonymous';
+    bgImg.onload = () => {
+      const cImg = new Image();
+      cImg.onload = () => {
+        const W = 1200, H = 900;
+        const canvas = document.createElement('canvas');
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        // Cover-fit background
+        const ir = bgImg.width / bgImg.height, cr = W / H;
+        let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
+        if(ir > cr){ sw = bgImg.height * cr; sx = (bgImg.width - sw) / 2; }
+        else { sh = bgImg.width / cr; sy = (bgImg.height - sh) / 2; }
+        ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, W, H);
+        ctx.fillStyle = bg.isLight ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.14)';
+        ctx.fillRect(0, 0, W, H);
+        // Position higher on mosque scenes so domes stay clear
+        const isMosque = (bg.id === 'mosque-emerald' || bg.id === 'mosque-midnight' || bg.id === 'makkah' || bg.id === 'madinah');
+        const _expSc = activeCalligScale / 100;
+        const maxCW = 860 * _expSc, maxCH = (isMosque ? 340 : 410) * _expSc;
+        const scale = Math.min(maxCW / cImg.width, maxCH / cImg.height);
+        const dw = cImg.width * scale, dh = cImg.height * scale;
+        const cx = (W - dw) / 2;
+        const cy = (isMosque ? 305 : 370) - dh / 2;
+        if(bg.isLight){
+          const off = document.createElement('canvas');
+          off.width = dw; off.height = dh;
+          const octx = off.getContext('2d');
+          octx.drawImage(cImg, 0, 0, dw, dh);
+          octx.globalCompositeOperation = 'source-in';
+          octx.fillStyle = bg.textColor;
+          octx.fillRect(0, 0, dw, dh);
+          ctx.drawImage(off, cx, cy);
+        } else {
+          ctx.save();
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 18;
+          ctx.drawImage(cImg, cx, cy, dw, dh);
+          ctx.restore();
+        }
+        // Only transliteration underneath in classic serif
+        ctx.font = '700 44px Amiri, Georgia, serif';
+        ctx.fillStyle = bg.textColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(_expDisp.translit, W / 2, cy + dh + 26);
+        if(dragNote && dragNote.text.trim()){
+          const lines = dragNote.text.trim().split(/\r?\n/);
+          const tx = (dragNote.xPct / 100) * W;
+          const ty = (dragNote.yPct / 100) * H;
+          const lh = 42;
+          const sy = ty - ((lines.length - 1) * lh) / 2;
+          ctx.save();
+          ctx.font = '700 32px Amiri, Georgia, serif';
+          ctx.fillStyle = bg.isLight ? '#1f2937' : '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if(!bg.isLight){ ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; }
+          lines.forEach((ln, idx) => ctx.fillText(ln, tx, sy + idx * lh, W * 0.84));
+          ctx.restore();
+        }
+        // App name Recite in bottom-left corner
+        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = bg.brandColor;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('Recite', 48, H - 36);
+        try {
+          const a = document.createElement('a');
+          a.download = 'recite-' + g.translit.toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.png';
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+        } catch(e){}
+      };
+      const _expDisp = typeof resolveGreetingDisplay === 'function' ? resolveGreetingDisplay(g) : { img: g.img, translit: g.translit };
+      cImg.src = _expDisp.img;
+    };
+    bgImg.src = bg.url;
+  });
+
   const greetSizeSlider = document.getElementById('greetSizeSlider');
   const greetSizeReset = document.getElementById('greetSizeReset');
   if(greetSizeSlider){
@@ -5064,207 +5282,6 @@ Source: ${d.source}`;
     });
   });
 
-  renderGreetBgStrip();
-        renderGreetCard();
-      });
-    });
-    const upTile = document.getElementById('greetUploadTile');
-    if(upTile && greetBgUpload) upTile.addEventListener('click', () => greetBgUpload.click());
-  }
-
-  if(greetBgUpload){
-    greetBgUpload.addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if(!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        customBgDataUrl = reader.result;
-        renderGreetBgStrip();
-        renderGreetCard();
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  document.querySelectorAll('.greet-font-pill').forEach(pill => {
-    pill.addEventListener('click', () => {
-      activeGreetFont = pill.dataset.gfont;
-      try { localStorage.setItem('recite.greetFont', activeGreetFont); } catch(e){}
-      renderGreetCard();
-    });
-  });
-
-  const GREET_CAT_ICONS = {
-    'All': '✨',
-    'Daily & Peace': '🕊️',
-    'Phrases & Dhikr': '📿',
-    'Ramadan & Eid': '🌙',
-    'Friday & New Year': '🕌',
-    'Weddings & Family': '💍',
-    'Hajj & Travel': '🕋',
-    'Wishes & Condolences': '🤲'
-  };
-
-  function renderGreetCategories(){
-    if(!greetCatRow) return;
-    greetCatRow.innerHTML = GREET_CATS.map(cat => {
-      const isAct = cat === activeGreetCat;
-      const ico = GREET_CAT_ICONS[cat] || '';
-      const count = cat === 'All' ? ISLAMIC_GREETINGS.length : ISLAMIC_GREETINGS.filter(g => g.cat === cat).length;
-      return '<button type="button" class="cat-chip greet-cat-pill' + (isAct ? ' active' : '') + '" role="tab" aria-selected="' + (isAct ? 'true' : 'false') + '" data-gcat="' + cat + '">' +
-        '<span class="gcp-ico">' + ico + '</span>' +
-        '<span>' + cat + '</span>' +
-        '<span class="gcp-cnt">' + count + '</span>' +
-      '</button>';
-    }).join('');
-    greetCatRow.querySelectorAll('[data-gcat]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        activeGreetCat = btn.dataset.gcat;
-        renderGreetCategories();
-        renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
-        const act = greetCatRow.querySelector('.greet-cat-pill.active');
-        if(act && act.scrollIntoView) act.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-      });
-    });
-  }
-
-  function renderGreetGrid(q){
-    if(!greetGrid) return;
-    const term = (q || '').trim().toLowerCase();
-    const list = ISLAMIC_GREETINGS.map((g, i) => ({ ...g, _idx: i })).filter(g => {
-      if(activeGreetCat !== 'All' && g.cat !== activeGreetCat) return false;
-      if(!term) return true;
-      return g.arabic.includes(term) || g.translit.toLowerCase().includes(term) || g.english.toLowerCase().includes(term) || g.occasion.toLowerCase().includes(term) || g.cat.toLowerCase().includes(term);
-    });
-    if(greetCountChip) greetCountChip.textContent = list.length + (list.length === 1 ? ' Greeting' : ' Greetings');
-    greetGrid.innerHTML = list.map(g => (
-      '<button type="button" class="greet-tile' + (g._idx === activeGreetIdx ? ' active' : '') + '" data-gidx="' + g._idx + '">' +
-        '<img class="greet-tile-img" loading="lazy" src="' + g.img + '" alt="' + g.translit + '">' +
-        '<div class="greet-tile-en">' + (g.cardLabel ? '<span class="greet-badge-pilgrim">' + g.cardLabel + '</span><br>' : '') + g.translit + '</div>' +
-      '</button>'
-    )).join('');
-    greetGrid.querySelectorAll('[data-gidx]').forEach(tile => {
-      tile.addEventListener('click', () => {
-        activeGreetIdx = Number(tile.dataset.gidx);
-        const _picked = ISLAMIC_GREETINGS[activeGreetIdx];
-        if(_picked && _picked.isPilgrimCard){ pilgrimCalligKey = 'bismillah'; }
-        if(_picked && _picked.defaultBg && GREETING_BGS.some(b => b.id === _picked.defaultBg)){
-          customBgDataUrl = null;
-          activeBgId = _picked.defaultBg;
-          try { localStorage.setItem('recite.greetBgId', activeBgId); } catch(e){}
-          renderGreetBgStrip();
-        }
-        renderGreetCard();
-        renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    });
-  }
-
-  if(greetSearchInput) greetSearchInput.addEventListener('input', () => renderGreetGrid(greetSearchInput.value));
-  if(greetPrevBtn) greetPrevBtn.addEventListener('click', () => {
-    activeGreetIdx = (activeGreetIdx - 1 + ISLAMIC_GREETINGS.length) % ISLAMIC_GREETINGS.length;
-    renderGreetCard();
-    renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
-  });
-  if(greetNextBtn) greetNextBtn.addEventListener('click', () => {
-    activeGreetIdx = (activeGreetIdx + 1) % ISLAMIC_GREETINGS.length;
-    renderGreetCard();
-    renderGreetGrid(greetSearchInput ? greetSearchInput.value : '');
-  });
-  if(greetCopyBtn) greetCopyBtn.addEventListener('click', () => {
-    const g = ISLAMIC_GREETINGS[activeGreetIdx];
-    const text = g.arabic + '\n' + g.translit + '\n' + g.english + '\n— Recite';
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(() => {
-        greetCopyBtn.textContent = 'Copied ✓';
-        setTimeout(() => { greetCopyBtn.textContent = 'Copy Text'; }, 1600);
-      }).catch(() => {});
-    }
-  });
-  if(greetSaveBtn) greetSaveBtn.addEventListener('click', () => {
-    const g = ISLAMIC_GREETINGS[activeGreetIdx];
-    const bg = getActiveBg();
-    const bgImg = new Image();
-    bgImg.crossOrigin = 'anonymous';
-    bgImg.onload = () => {
-      const cImg = new Image();
-      cImg.onload = () => {
-        const W = 1200, H = 900;
-        const canvas = document.createElement('canvas');
-        canvas.width = W; canvas.height = H;
-        const ctx = canvas.getContext('2d');
-        // Cover-fit background
-        const ir = bgImg.width / bgImg.height, cr = W / H;
-        let sx = 0, sy = 0, sw = bgImg.width, sh = bgImg.height;
-        if(ir > cr){ sw = bgImg.height * cr; sx = (bgImg.width - sw) / 2; }
-        else { sh = bgImg.width / cr; sy = (bgImg.height - sh) / 2; }
-        ctx.drawImage(bgImg, sx, sy, sw, sh, 0, 0, W, H);
-        ctx.fillStyle = bg.isLight ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.14)';
-        ctx.fillRect(0, 0, W, H);
-        // Position higher on mosque scenes so domes stay clear
-        const isMosque = (bg.id === 'mosque-emerald' || bg.id === 'mosque-midnight' || bg.id === 'makkah' || bg.id === 'madinah');
-        const _expSc = activeCalligScale / 100;
-        const maxCW = 860 * _expSc, maxCH = (isMosque ? 340 : 410) * _expSc;
-        const scale = Math.min(maxCW / cImg.width, maxCH / cImg.height);
-        const dw = cImg.width * scale, dh = cImg.height * scale;
-        const cx = (W - dw) / 2;
-        const cy = (isMosque ? 305 : 370) - dh / 2;
-        if(bg.isLight){
-          const off = document.createElement('canvas');
-          off.width = dw; off.height = dh;
-          const octx = off.getContext('2d');
-          octx.drawImage(cImg, 0, 0, dw, dh);
-          octx.globalCompositeOperation = 'source-in';
-          octx.fillStyle = bg.textColor;
-          octx.fillRect(0, 0, dw, dh);
-          ctx.drawImage(off, cx, cy);
-        } else {
-          ctx.save();
-          ctx.shadowColor = 'rgba(0,0,0,0.35)';
-          ctx.shadowBlur = 18;
-          ctx.drawImage(cImg, cx, cy, dw, dh);
-          ctx.restore();
-        }
-        // Only transliteration underneath in classic serif
-        ctx.font = '700 44px Amiri, Georgia, serif';
-        ctx.fillStyle = bg.textColor;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'top';
-        ctx.fillText(_expDisp.translit, W / 2, cy + dh + 26);
-        if(dragNote && dragNote.text.trim()){
-          const lines = dragNote.text.trim().split(/\r?\n/);
-          const tx = (dragNote.xPct / 100) * W;
-          const ty = (dragNote.yPct / 100) * H;
-          const lh = 42;
-          const sy = ty - ((lines.length - 1) * lh) / 2;
-          ctx.save();
-          ctx.font = '700 32px Amiri, Georgia, serif';
-          ctx.fillStyle = bg.isLight ? '#1f2937' : '#ffffff';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          if(!bg.isLight){ ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; }
-          lines.forEach((ln, idx) => ctx.fillText(ln, tx, sy + idx * lh, W * 0.84));
-          ctx.restore();
-        }
-        // App name Recite in bottom-left corner
-        ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
-        ctx.fillStyle = bg.brandColor;
-        ctx.textAlign = 'left';
-        ctx.textBaseline = 'bottom';
-        ctx.fillText('Recite', 48, H - 36);
-        try {
-          const a = document.createElement('a');
-          a.download = 'recite-' + g.translit.toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.png';
-          a.href = canvas.toDataURL('image/png');
-          a.click();
-        } catch(e){}
-      };
-      const _expDisp = typeof resolveGreetingDisplay === 'function' ? resolveGreetingDisplay(g) : { img: g.img, translit: g.translit };
-      cImg.src = _expDisp.img;
-    };
-    bgImg.src = bg.url;
-  });
 
   renderGreetBgStrip();
   renderGreetCategories();
