@@ -7555,6 +7555,31 @@ body.rc-tv .rc-bottom-nav button {
     } catch (_) {}
   }
 
+  function saveGhatamLastPageLocal(juz, pageNum) {
+    try {
+      const p = Math.max(1, Math.min(TOTAL_PAGES, Number(pageNum) || 1));
+      const j = Math.max(1, Math.min(TOTAL_JUZ, Number(juz) || 1));
+      const raw = localStorage.getItem("qc.ghatam.lastPages.v1");
+      const map = raw ? JSON.parse(raw) : {};
+      if (map && typeof map === "object") {
+        map[String(j)] = p;
+        map._last = { juz: j, page: p, ts: Date.now() };
+        localStorage.setItem("qc.ghatam.lastPages.v1", JSON.stringify(map));
+      }
+    } catch (_) {}
+  }
+
+  function getGhatamLastPageLocal(juz, range) {
+    try {
+      const raw = localStorage.getItem("qc.ghatam.lastPages.v1");
+      const map = raw ? JSON.parse(raw) : null;
+      if (!map || typeof map !== "object") return 0;
+      const p = Number(map[String(juz)]) || 0;
+      if (p >= range.start && p <= range.end) return p;
+    } catch (_) {}
+    return 0;
+  }
+
   function saveNativeBookmark(pageNum, pageObj, juz) {
     try {
       if (typeof bookmarks === "undefined" || !Array.isArray(bookmarks)) return;
@@ -7813,7 +7838,7 @@ body.rc-tv .rc-bottom-nav button {
       const openBtn = document.createElement("button");
       openBtn.type = "button";
       openBtn.className = "ghatam-open-btn";
-      openBtn.textContent = "Read";
+      openBtn.textContent = "Continue";
       openBtn.addEventListener("click", function () {
         openGhatamJuz(juz, baseStart, baseEnd);
       });
@@ -7953,7 +7978,26 @@ body.rc-tv .rc-bottom-nav button {
     editingDates = false;
     refreshUI();
 
-    if (typeof openJuzInReader === "function") {
+    const range = getJuzRange(targetJuz);
+    let resumePage = 0;
+    if (state.juzLastPage && state.juzLastPage[targetJuz]) {
+      const lp = Number(state.juzLastPage[targetJuz]) || 0;
+      if (lp >= range.start && lp <= range.end) resumePage = lp;
+    }
+    if (!resumePage) {
+      resumePage = getGhatamLastPageLocal(targetJuz, range);
+    }
+    if (!resumePage && state.lastBookmark && state.lastBookmark.page) {
+      const bp = Number(state.lastBookmark.page) || 0;
+      if (bp >= range.start && bp <= range.end) resumePage = bp;
+    }
+    if (!resumePage && state.lastPage) {
+      const gp = Number(state.lastPage) || 0;
+      if (gp >= range.start && gp <= range.end) resumePage = gp;
+    }
+    if (resumePage > 0 && typeof openViewer === "function" && typeof loadReaderPage === "function") {
+      await resumeAtPage(resumePage, targetJuz);
+    } else if (typeof openJuzInReader === "function") {
       await openJuzInReader(targetJuz);
       try {
         if (typeof viewerReturnScreen !== "undefined") {
@@ -7981,6 +8025,8 @@ body.rc-tv .rc-bottom-nav button {
       await openGhatamJuz(juz || 1, state.startDate, state.endDate);
     }
   }
+
+  window.__saveGhatamNativeBookmark = saveNativeBookmark;
 
   // Called automatically from renderReaderPage whenever a Mushaf page renders
   window.__recordGhatamPage = function (pageNum, pageObj) {
@@ -8015,6 +8061,12 @@ body.rc-tv .rc-bottom-nav button {
 
     state.lastPage = p;
     state.currentJuz = juz;
+    if (!state.juzLastPage || typeof state.juzLastPage !== "object") state.juzLastPage = {};
+    state.juzLastPage[juz] = p;
+    const bmLabel = (firstAyah && firstAyah.surah) ? ("Surah " + firstAyah.surah + ", Ayah " + (firstAyah.numberInSurah || 1)) : ("Page " + p);
+    state.lastBookmark = { juz, page: p, label: bmLabel, ts: Date.now() };
+    saveGhatamLastPageLocal(juz, p);
+    saveNativeBookmark(p, pageObj, juz);
     if (!state.juzPages || typeof state.juzPages !== "object") state.juzPages = {};
     const existing = Array.isArray(state.juzPages[juz]) ? state.juzPages[juz] : [];
     if (!existing.includes(p)) {
@@ -8081,6 +8133,29 @@ body.rc-tv .rc-bottom-nav button {
     }
     refreshUI();
   };
+
+  function flushPersonalGhatamOnExit() {
+    try {
+      const state = loadState();
+      if (!state || !state.active) return;
+      if (!currentSession) return;
+      const p = currentSession.endPage;
+      const j = currentSession.endJuz;
+      if (!p) return;
+      state.lastPage = p;
+      state.currentJuz = j;
+      if (!state.juzLastPage || typeof state.juzLastPage !== "object") state.juzLastPage = {};
+      state.juzLastPage[j] = p;
+      state.lastBookmark = { juz: j, page: p, label: currentSession.lastLabel || ("Page " + p), ts: Date.now() };
+      saveState(state);
+      saveGhatamLastPageLocal(j, p);
+      saveNativeBookmark(p, currentSession.lastPageObj, j);
+    } catch (_) {}
+  }
+  window.addEventListener("pagehide", flushPersonalGhatamOnExit);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flushPersonalGhatamOnExit();
+  });
 
   window.__refreshGhatamUI = refreshUI;
 
@@ -8283,6 +8358,44 @@ body.rc-tv .rc-bottom-nav button {
     let j = 1;
     for (let i = 0; i < starts.length; i++) if (p >= starts[i]) j = i + 1;
     return j;
+  }
+
+  const LAST_PAGES_KEY = "qc.ghatam.lastPages.v1";
+  function saveLastPageLocal(juz, pageNum) {
+    try {
+      const p = Math.max(1, Math.min(TOTAL_PAGES, Number(pageNum) || 1));
+      const j = Math.max(1, Math.min(TOTAL_JUZ, Number(juz) || 1));
+      const map = safeJSON(LAST_PAGES_KEY, {});
+      if (map && typeof map === "object") {
+        map[String(j)] = p;
+        map._last = { juz: j, page: p, ts: Date.now() };
+        safeSet(LAST_PAGES_KEY, JSON.stringify(map));
+      }
+    } catch (_) {}
+  }
+  function getResumePageForJuz(juz, slot) {
+    const range = getJuzRange(juz);
+    const map = safeJSON(LAST_PAGES_KEY, {});
+    const localP = (map && typeof map === "object") ? (Number(map[String(juz)]) || 0) : 0;
+    if (localP >= range.start && localP <= range.end) return localP;
+    const slotP = (slot && slot.currentPage) ? (Number(slot.currentPage) || 0) : 0;
+    if (slotP >= range.start && slotP <= range.end) return slotP;
+    return range.start;
+  }
+  async function openGroupPageInReader(pageNum, juz) {
+    const p = Math.max(1, Math.min(TOTAL_PAGES, Number(pageNum) || 1));
+    if (typeof openViewer === "function" && typeof loadReaderPage === "function") {
+      if (!navigator.onLine && typeof askForInternet === "function") {
+        if (!await askForInternet("Juz " + juz)) return;
+      }
+      if (typeof qvTitle !== "undefined" && qvTitle) qvTitle.textContent = "Loading…";
+      openViewer("read", { hideFullscreen: true });
+      try { if (typeof viewerReturnScreen !== "undefined") viewerReturnScreen = "ghatam"; } catch (_) {}
+      await loadReaderPage(p);
+    } else if (typeof openJuzInReader === "function") {
+      await openJuzInReader(juz);
+      try { if (typeof viewerReturnScreen !== "undefined") viewerReturnScreen = "ghatam"; } catch (_) {}
+    }
   }
 
   function todayISO() {
@@ -8929,7 +9042,7 @@ body.rc-tv .rc-bottom-nav button {
       status: slot.status === "completed" ? "completed" : "in_progress",
       assignedId: me.id,
       assignedName: me.name,
-      currentPage: slot.currentPage || getJuzRange(juz).start,
+      currentPage: getResumePageForJuz(juz, slot),
       updatedAt: Date.now()
     };
     activeGroupData.juz[juz] = updated;
@@ -8937,9 +9050,9 @@ body.rc-tv .rc-bottom-nav button {
     if (isCloudEnabled()) await cloudPut("/juz/" + juz, updated);
     renderGroupUI();
 
-    if (openReaderAfter && typeof openJuzInReader === "function") {
-      await openJuzInReader(juz);
-      try { if (typeof viewerReturnScreen !== "undefined") viewerReturnScreen = "ghatam"; } catch (_) {}
+    if (openReaderAfter) {
+      const resumePage = getResumePageForJuz(juz, updated);
+      await openGroupPageInReader(resumePage, juz);
     }
   }
 
@@ -9012,6 +9125,7 @@ body.rc-tv .rc-bottom-nav button {
     if (!activeGroupData.sessions) activeGroupData.sessions = {};
     activeGroupData.sessions[sId] = rec;
 
+    saveLastPageLocal(juz, pageNum);
     saveLocalGroup(activeGroupCode, activeGroupData);
     if (isCloudEnabled()) {
       await cloudPut("/juz/" + juz, updated);
@@ -9169,7 +9283,7 @@ body.rc-tv .rc-bottom-nav button {
           const readBtn = document.createElement("button");
           readBtn.type = "button";
           readBtn.className = "gg-btn-sm gg-btn-claim";
-          readBtn.textContent = "Read";
+          readBtn.textContent = "Continue";
           readBtn.addEventListener("click", function () { claimJuz(j, true); });
           actions.appendChild(readBtn);
 
@@ -9266,6 +9380,11 @@ body.rc-tv .rc-bottom-nav button {
       slot.assignedName = me.name || "Member";
       slot.currentPage = p;
       slot.updatedAt = Date.now();
+      saveLastPageLocal(juz, p);
+      if (typeof window.__saveGhatamNativeBookmark === "function") {
+        window.__saveGhatamNativeBookmark(p, pageObj, juz);
+      }
+      if (groupSession) groupSession.lastPageObj = pageObj || groupSession.lastPageObj;
       saveLocalGroup(activeGroupCode, activeGroupData);
 
       // Throttle live cloud page pushes to avoid spam
@@ -9315,6 +9434,37 @@ body.rc-tv .rc-bottom-nav button {
     if (isCloudEnabled()) cloudPut("/sessions/" + sId, rec);
     renderGroupUI();
   };
+
+  function flushGroupGhatamOnExit() {
+    try {
+      if (!activeGroupCode || !activeGroupData || !groupSession) return;
+      const juz = groupSession.juz;
+      const p = groupSession.endPage;
+      const slot = activeGroupData.juz[juz];
+      if (!slot || !p) return;
+      slot.currentPage = p;
+      slot.updatedAt = Date.now();
+      saveLastPageLocal(juz, p);
+      saveLocalGroup(activeGroupCode, activeGroupData);
+      if (typeof window.__saveGhatamNativeBookmark === "function") {
+        window.__saveGhatamNativeBookmark(p, groupSession.lastPageObj, juz);
+      }
+      if (cloudWriteTimer) { clearTimeout(cloudWriteTimer); cloudWriteTimer = null; }
+      const url = getCloudUrl();
+      if (url && activeGroupData._cloudSynced !== false) {
+        fetch(url + "/ghatams/" + encodeURIComponent(activeGroupCode) + "/juz/" + juz + ".json", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(slot),
+          keepalive: true
+        }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+  window.addEventListener("pagehide", flushGroupGhatamOnExit);
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") flushGroupGhatamOnExit();
+  });
 
   // Multi-tab instant sync on the same device
   if (bc) {
