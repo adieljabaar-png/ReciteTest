@@ -1689,6 +1689,41 @@ body.light-mode .greet-cat-pill.active .gcp-cnt{
   background:rgba(255,255,255,.24);color:#ffffff;border-color:transparent;
 }
 
+
+/* === Calligraphy Size Slider === */
+.greet-size-row{
+  display:flex;align-items:center;gap:10px;
+  margin-top:10px;padding-top:10px;
+  border-top:1px solid var(--card-border);
+}
+.greet-size-label{
+  font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);white-space:nowrap;
+}
+.greet-size-slider{
+  flex:1;height:5px;-webkit-appearance:none;appearance:none;
+  border-radius:999px;background:var(--surface-hover);outline:none;cursor:pointer;
+}
+.greet-size-slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,#c9a227,#f4d378);
+  border:2px solid #1a1305;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;
+}
+.greet-size-slider::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:linear-gradient(135deg,#c9a227,#f4d378);
+  border:2px solid #1a1305;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;
+}
+.greet-size-val{
+  min-width:38px;text-align:right;font-size:.76rem;font-weight:800;color:var(--gold-light);
+}
+.greet-size-reset{
+  padding:3px 8px;border-radius:999px;font-size:.66rem;font-weight:700;
+  border:1px solid var(--card-border);background:var(--surface);color:var(--muted);cursor:pointer;
+}
+.greet-size-reset:hover{border-color:var(--gold);color:var(--text)}
+
 </style>
 
 <style id="rc-theme-color-styles">
@@ -2295,6 +2330,12 @@ document.addEventListener("visibilitychange", () => {
     </div>
     <div class="greet-bg-strip" id="greetBgStrip"></div>
     <input type="file" id="greetBgUpload" accept="image/*" hidden>
+    <div class="greet-size-row">
+      <span class="greet-size-label">Calligraphy Size</span>
+      <input type="range" class="greet-size-slider" id="greetSizeSlider" min="45" max="125" step="5" value="100" aria-label="Adjust Arabic Thuluth calligraphy size">
+      <span class="greet-size-val" id="greetSizeVal">100%</span>
+      <button type="button" class="greet-size-reset" id="greetSizeReset" title="Reset size to 100%">Reset</button>
+    </div>
   </div>
 
   <div class="toolbar">
@@ -4391,6 +4432,8 @@ Source: ${d.source}`;
   let activeBgId = GREETING_BGS[0].id;
   let customBgDataUrl = null;
   let activeGreetFont = 'ruqaa';
+  let activeCalligScale = 100;
+  try { const savedSc = Number(localStorage.getItem('recite.greetScale')); if(savedSc >= 45 && savedSc <= 125) activeCalligScale = savedSc; } catch(e){}
 
   try {
     const savedBg = localStorage.getItem('recite.greetBgId');
@@ -4439,6 +4482,15 @@ Source: ${d.source}`;
     greetCardImg.src = item.img;
     greetCardImg.alt = item.translit + ' Arabic Thuluth calligraphy';
     greetCardImg.classList.toggle('light-bg', bg.isLight);
+    const _sc = activeCalligScale / 100;
+    greetCardImg.style.maxWidth = Math.min(94, Math.round(86 * _sc)) + '%';
+    greetCardImg.style.maxHeight = Math.min(68, Math.round(54 * _sc)) + '%';
+    greetCardImg.style.transform = '';
+    if(_sc > 1.0){ greetCardImg.style.maxHeight = Math.min(70, Math.round(54 * _sc)) + '%'; }
+    const _sl = document.getElementById('greetSizeSlider');
+    const _sv = document.getElementById('greetSizeVal');
+    if(_sl && Number(_sl.value) !== activeCalligScale) _sl.value = String(activeCalligScale);
+    if(_sv) _sv.textContent = activeCalligScale + '%';
     greetCardTranslit.textContent = item.translit;
     greetCardTranslit.style.color = bg.textColor;
     greetCardTranslit.classList.toggle('light-bg', bg.isLight);
@@ -4468,7 +4520,25 @@ Source: ${d.source}`;
         customBgDataUrl = null;
         activeBgId = btn.dataset.bgid;
         try { localStorage.setItem('recite.greetBgId', activeBgId); } catch(e){}
-        renderGreetBgStrip();
+      
+  const greetSizeSlider = document.getElementById('greetSizeSlider');
+  const greetSizeReset = document.getElementById('greetSizeReset');
+  if(greetSizeSlider){
+    greetSizeSlider.addEventListener('input', () => {
+      activeCalligScale = Number(greetSizeSlider.value) || 100;
+      try { localStorage.setItem('recite.greetScale', String(activeCalligScale)); } catch(e){}
+      renderGreetCard();
+    });
+  }
+  if(greetSizeReset){
+    greetSizeReset.addEventListener('click', () => {
+      activeCalligScale = 100;
+      try { localStorage.setItem('recite.greetScale', '100'); } catch(e){}
+      renderGreetCard();
+    });
+  }
+
+  renderGreetBgStrip();
         renderGreetCard();
       });
     });
@@ -4600,7 +4670,8 @@ Source: ${d.source}`;
         ctx.fillRect(0, 0, W, H);
         // Position higher on mosque scenes so domes stay clear
         const isMosque = (bg.id === 'mosque-emerald' || bg.id === 'mosque-midnight');
-        const maxCW = 860, maxCH = isMosque ? 340 : 410;
+        const _expSc = activeCalligScale / 100;
+        const maxCW = 860 * _expSc, maxCH = (isMosque ? 340 : 410) * _expSc;
         const scale = Math.min(maxCW / cImg.width, maxCH / cImg.height);
         const dw = cImg.width * scale, dh = cImg.height * scale;
         const cx = (W - dw) / 2;
