@@ -9223,8 +9223,26 @@ body.rc-tv .rc-bottom-nav button {
     if (typeof showScreen === "function") showScreen("ghatam");
   }
 
+  function isIosDevice() {
+    try {
+      const ua = navigator.userAgent || "";
+      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    } catch (_) {
+      return false;
+    }
+  }
+
   function tryOpenInstalledApp(code, manualClick) {
     const subEl = el("ggOpenAppSub");
+    // iOS Home Screen PWAs cannot be launched via custom URL schemes (web+recite://);
+    // firing one on iOS only triggers "repeatedly trying to open another application."
+    if (isIosDevice()) {
+      if (subEl) {
+        subEl.textContent = "iPhone can't auto-open Home Screen apps from links. Tap Copy Code, open your installed Recite app, and paste code " + code + " — or continue right below.";
+      }
+      return;
+    }
+
     const appUrl = buildAppDeepLink(code);
     let appOpened = false;
     let timer = null;
@@ -9253,7 +9271,7 @@ body.rc-tv .rc-bottom-nav button {
     if (subEl) {
       subEl.textContent = manualClick
         ? "Opening the installed Recite app…"
-        : "Detecting installed Recite app…";
+        : "Recite app detected — opening in the installed app…";
     }
 
     try {
@@ -9270,7 +9288,7 @@ body.rc-tv .rc-bottom-nav button {
     timer = setTimeout(() => {
       cleanup();
       if (!appOpened && subEl) {
-        subEl.textContent = "Recite app wasn't detected on this device. You can continue using this web link below.";
+        subEl.textContent = "Couldn't open the installed app automatically. Tap Copy Code to paste into the Recite app, or continue using this web page below.";
       }
     }, 1300);
   }
@@ -9278,6 +9296,7 @@ body.rc-tv .rc-bottom-nav button {
   async function handleIncomingInvite(code) {
     openInviteInGroupView(code);
     const card = el("ggOpenAppCard");
+    const titleEl = el("ggOpenAppTitle");
     const btn = el("ggOpenAppBtn");
     const dismiss = el("ggOpenAppDismiss");
     const subEl = el("ggOpenAppSub");
@@ -9288,32 +9307,44 @@ body.rc-tv .rc-bottom-nav button {
     }
 
     if (card) card.hidden = false;
-    if (btn) {
-      btn.onclick = () => tryOpenInstalledApp(code, true);
-    }
     if (dismiss && card) {
       dismiss.onclick = () => { card.hidden = true; };
     }
 
-    const attemptKey = "qc.ghatam.appAttempt." + code;
-    let alreadyTried = false;
-    try { alreadyTried = sessionStorage.getItem(attemptKey) === "1"; } catch (_) {}
-
-    const relatedInstalled = await detectInstalledRelatedApp();
-    if (relatedInstalled) {
-      if (subEl) subEl.textContent = "Recite app detected — opening in the installed app…";
-      if (!alreadyTried) {
-        try { sessionStorage.setItem(attemptKey, "1"); } catch (_) {}
-        tryOpenInstalledApp(code, false);
+    // On iOS, never attempt web+recite:// (prevents the iOS popup loop).
+    // Give the user a 1-tap Copy Code button to paste into their installed Home Screen app.
+    if (isIosDevice()) {
+      if (titleEl) titleEl.textContent = "Open in Installed Recite App";
+      if (subEl) {
+        subEl.textContent = "iPhone doesn't let browsers auto-open Home Screen apps from links. Tap Copy Code, open Recite from your Home Screen, and paste " + code + " — or join right here below.";
+      }
+      if (btn) {
+        btn.textContent = "Copy Code (" + code + ")";
+        btn.onclick = () => copyText(code, "Code copied: " + code + " — paste it in your Recite app");
       }
       return;
     }
 
-    if (!alreadyTried) {
-      try { sessionStorage.setItem(attemptKey, "1"); } catch (_) {}
-      tryOpenInstalledApp(code, false);
+    // On Android / Desktop Chromium, only auto-launch if getInstalledRelatedApps()
+    // confirms the app is actually installed (prevents blind protocol popups).
+    if (btn) {
+      btn.textContent = "Open App";
+      btn.onclick = () => tryOpenInstalledApp(code, true);
+    }
+
+    const relatedInstalled = await detectInstalledRelatedApp();
+    if (relatedInstalled) {
+      const attemptKey = "qc.ghatam.appAttempt." + code;
+      let alreadyTried = false;
+      try { alreadyTried = sessionStorage.getItem(attemptKey) === "1"; } catch (_) {}
+      if (!alreadyTried) {
+        try { sessionStorage.setItem(attemptKey, "1"); } catch (_) {}
+        tryOpenInstalledApp(code, false);
+      } else if (subEl) {
+        subEl.textContent = "Recite app is installed on this device. Tap Open App to launch it.";
+      }
     } else if (subEl) {
-      subEl.textContent = "Recite app wasn't detected — continue here in the browser or tap Open App.";
+      subEl.textContent = "Open in the installed Recite app if you have it, or continue joining right here in the browser.";
     }
   }
 
@@ -9322,7 +9353,7 @@ body.rc-tv .rc-bottom-nav button {
 
   // Restore saved group & mode, and pre-fill ?ghatam=CODE invite link
   bindEvents();
-  if (isRunningStandalone()) registerAppProtocol();
+  if (isRunningStandalone() && !isIosDevice()) registerAppProtocol();
   const savedCode = safeGet(ACTIVE_GROUP_KEY);
   if (savedCode) {
     activeGroupCode = savedCode;
