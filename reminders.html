@@ -1817,6 +1817,109 @@ body.light-mode .greet-cat-pill.active .gcp-cnt{
   padding:14px 20px 30%!important;gap:6px!important;
 }
 
+
+/* === On-Card Draggable Editable Message Box (No Overlap on Calligraphy) === */
+.greet-drag-box{
+  position:absolute;z-index:5;
+  min-width:130px;max-width:86%;width:66%;
+  left:50%;top:72%;transform:translate(-50%,-50%);
+  box-sizing:border-box;
+  border-radius:12px;
+  padding:4px 8px 6px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;
+  touch-action:none;
+}
+.greet-drag-box[hidden]{display:none!important}
+.greet-drag-box.editing{
+  background:rgba(10,16,28,.52);
+  backdrop-filter:blur(6px);
+  border:1.5px dashed rgba(244,211,120,.85);
+  box-shadow:0 8px 24px rgba(0,0,0,.38);
+}
+.greet-drag-box.light-bg.editing{
+  background:rgba(255,255,255,.78);
+  border-color:rgba(166,124,0,.78);
+}
+.greet-drag-box.dragging{
+  border-style:solid!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.5)!important;
+  cursor:grabbing!important;
+}
+.greet-drag-box.blocked{
+  border-color:#f87171!important;
+  box-shadow:0 0 0 2px rgba(248,113,113,.38)!important;
+}
+.gdb-handle-row{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  cursor:grab;user-select:none;-webkit-user-select:none;
+}
+.gdb-handle-row:active{cursor:grabbing}
+.greet-drag-box:not(.editing) .gdb-handle-row{display:none!important}
+.gdb-handle{
+  font-size:.62rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:#f4d378;display:inline-flex;align-items:center;gap:4px;padding:1px 4px;
+}
+.greet-drag-box.light-bg .gdb-handle{color:#7a5600}
+.gdb-mini-actions{display:inline-flex;gap:4px}
+.gdb-mini-btn{
+  padding:2px 7px;border-radius:999px;font-size:.6rem;font-weight:800;
+  border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.35);color:#fff;cursor:pointer;
+}
+.gdb-mini-btn.done{background:#e7b548;color:#1a1305;border-color:#e7b548}
+.greet-drag-box.light-bg .gdb-mini-btn:not(.done){
+  background:rgba(255,255,255,.8);color:#1f2937;border-color:rgba(0,0,0,.18);
+}
+.gdb-textarea{
+  width:100%;box-sizing:border-box;min-height:42px;max-height:140px;
+  resize:none;overflow:hidden;border:none;outline:none;background:transparent;
+  text-align:center;font-family:'Amiri',Georgia,serif;
+  font-size:clamp(.82rem,2.4vw,1.08rem);font-weight:700;line-height:1.32;
+  color:#ffffff;padding:2px 4px;
+  text-shadow:0 2px 10px rgba(0,0,0,.55);
+}
+.gdb-textarea::placeholder{color:rgba(255,255,255,.68);font-weight:500}
+.greet-drag-box.light-bg .gdb-textarea{color:#1f2937;text-shadow:none}
+.greet-drag-box.light-bg .gdb-textarea::placeholder{color:rgba(31,41,55,.55)}
+.gdb-readonly{
+  width:100%;text-align:center;white-space:pre-wrap;word-break:break-word;
+  font-family:'Amiri',Georgia,serif;
+  font-size:clamp(.82rem,2.4vw,1.08rem);font-weight:700;line-height:1.32;
+  color:#ffffff;padding:2px 4px;cursor:grab;
+  text-shadow:0 2px 10px rgba(0,0,0,.55);
+}
+.gdb-readonly:active{cursor:grabbing}
+.greet-drag-box.light-bg .gdb-readonly{color:#1f2937;text-shadow:none}
+.gdb-hint{
+  font-size:.58rem;color:rgba(255,255,255,.72);letter-spacing:.02em;text-align:center;
+}
+.greet-drag-box:not(.editing) .gdb-hint{display:none!important}
+.greet-drag-box.light-bg .gdb-hint{color:rgba(31,41,55,.62)}
+.greet-personal-card{display:none!important}
+.greet-personal-overlay{display:none!important}
+
+
+/* === Umrah / Hajj Card Calligraphy Switcher === */
+.greet-callig-picker{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 12px;margin-bottom:12px;border-radius:14px;
+  background:var(--card);border:1px solid var(--card-border);
+}
+.greet-callig-picker[hidden]{display:none!important}
+.gcpk-label{
+  font-size:.68rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--muted);margin-right:2px;white-space:nowrap;
+}
+.gcpk-pill{
+  padding:6px 11px;border-radius:999px;font-size:.76rem;font-weight:700;
+  border:1px solid var(--card-border);background:var(--panel);color:var(--text);
+  cursor:pointer;transition:border-color .16s ease,background .16s ease,color .16s ease;
+}
+.gcpk-pill:hover{border-color:var(--gold)}
+.gcpk-pill.active{
+  background:linear-gradient(135deg,#c9a227,#e7b548);
+  border-color:#e7b548;color:#1a1305;
+}
+
 </style>
 
 <style id="rc-theme-color-styles">
@@ -2402,6 +2505,18 @@ document.addEventListener("visibilitychange", () => {
         <div class="gpo-dates" id="gpoDates"></div>
       </div>
     </div>
+    <div class="greet-drag-box" id="greetDragBox" hidden>
+      <div class="gdb-handle-row" id="gdbHandleRow">
+        <span class="gdb-handle">⠿ Move</span>
+        <div class="gdb-mini-actions">
+          <button type="button" class="gdb-mini-btn" id="gdbClearBtn">Clear</button>
+          <button type="button" class="gdb-mini-btn done" id="gdbDoneBtn">Done</button>
+        </div>
+      </div>
+      <textarea class="gdb-textarea" id="gdbTextarea" rows="2" maxlength="220" placeholder="Enter message &amp; departing details of the Hujaj…"></textarea>
+      <div class="gdb-readonly" id="gdbReadonly" hidden></div>
+      <div class="gdb-hint">Drag anywhere except over the calligraphy</div>
+    </div>
     <div class="greet-brand-wm" id="greetBrandWm">Recite</div>
   </div>
 
@@ -2437,6 +2552,12 @@ document.addEventListener("visibilitychange", () => {
         <input class="gpc-input" id="gpMessage" type="text" maxlength="120" placeholder="e.g. May Allah accept your pilgrimage &amp; keep you safe.">
       </div>
     </div>
+  </div>
+  <div class="greet-callig-picker" id="greetCalligPicker" hidden>
+    <span class="gcpk-label">Calligraphy:</span>
+    <button type="button" class="gcpk-pill active" data-pcallig="bismillah">Bismillah</button>
+    <button type="button" class="gcpk-pill" data-pcallig="salam">As-salamu alaykum</button>
+    <button type="button" class="gcpk-pill" data-pcallig="farewell">Zawwadakumullah</button>
   </div>
   <div class="greet-bg-section">
     <div class="greet-bg-head">
@@ -4598,8 +4719,13 @@ Source: ${d.source}`;
     const item = ISLAMIC_GREETINGS[activeGreetIdx] || ISLAMIC_GREETINGS[0];
     const bg = getActiveBg();
     greetCardBg.src = bg.url;
-    greetCardImg.src = item.img;
-    greetCardImg.alt = item.translit + ' Arabic Thuluth calligraphy';
+    const _disp = typeof resolveGreetingDisplay === 'function' ? resolveGreetingDisplay(item) : { img: item.img, translit: item.translit };
+    greetCardImg.src = _disp.img;
+    greetCardImg.alt = _disp.translit + ' Arabic Thuluth calligraphy';
+    if(greetCalligPicker){
+      greetCalligPicker.hidden = !item.isPilgrimCard;
+      greetCalligPicker.querySelectorAll('[data-pcallig]').forEach(p => p.classList.toggle('active', p.dataset.pcallig === pilgrimCalligKey));
+    }
     greetCardImg.classList.toggle('light-bg', bg.isLight);
     const _sc = Math.max(0.4, Math.min(1.25, activeCalligScale / 100));
     const _isMosque = (bg.id === 'mosque-emerald' || bg.id === 'mosque-midnight' || bg.id === 'makkah' || bg.id === 'madinah');
@@ -4614,7 +4740,7 @@ Source: ${d.source}`;
     const _sv = document.getElementById('greetSizeVal');
     if(_sl && Number(_sl.value) !== activeCalligScale) _sl.value = String(activeCalligScale);
     if(_sv) _sv.textContent = activeCalligScale + '%';
-    greetCardTranslit.textContent = item.translit;
+    greetCardTranslit.textContent = _disp.translit;
     greetCardTranslit.style.color = bg.textColor;
     greetCardTranslit.classList.toggle('light-bg', bg.isLight);
     greetCardScrim.classList.toggle('light-bg', bg.isLight);
@@ -4622,7 +4748,8 @@ Source: ${d.source}`;
     greetBrandWm.style.color = bg.brandColor;
     greetBrandWm.classList.toggle('light-bg', bg.isLight);
     if(typeof updatePersonalOverlay === 'function') updatePersonalOverlay(bg);
-    if(greetPersonalCard && item.isPilgrimCard){ greetPersonalOpen = true; greetPersonalCard.hidden = false; }
+    if(item.isPilgrimCard && !dragNote.text.trim()){ dragNoteEditing = true; }
+    if(typeof syncDragBox === 'function') syncDragBox(bg);
     greetOccasion.textContent = item.occasion;
     if(item.reply){
       greetReplyWrap.hidden = false;
@@ -4724,10 +4851,218 @@ Source: ${d.source}`;
   }
   if(greetPersToggleBtn){
     greetPersToggleBtn.addEventListener('click', () => {
-      greetPersonalOpen = !greetPersonalOpen;
-      if(greetPersonalCard) greetPersonalCard.hidden = !greetPersonalOpen;
+      dragNoteEditing = !dragNoteEditing;
+      syncDragBox(getActiveBg());
+      if(dragNoteEditing && gdbTextarea) setTimeout(() => gdbTextarea.focus(), 60);
     });
   }
+
+
+  // --- On-Card Draggable Editable Message Box (collision-blocked from Calligraphy) ---
+  const greetCardShell = document.getElementById('greetCardShell');
+  const greetDragBox = document.getElementById('greetDragBox');
+  const gdbHandleRow = document.getElementById('gdbHandleRow');
+  const gdbTextarea = document.getElementById('gdbTextarea');
+  const gdbReadonly = document.getElementById('gdbReadonly');
+  const gdbClearBtn = document.getElementById('gdbClearBtn');
+  const gdbDoneBtn = document.getElementById('gdbDoneBtn');
+
+  let dragNote = { text: '', xPct: 50, yPct: 76 };
+  let dragNoteEditing = false;
+  try {
+    const _sd = JSON.parse(localStorage.getItem('recite.greetDragNote.v1') || 'null');
+    if(_sd && typeof _sd === 'object'){
+      dragNote.text = typeof _sd.text === 'string' ? _sd.text : '';
+      if(Number.isFinite(_sd.xPct)) dragNote.xPct = _sd.xPct;
+      if(Number.isFinite(_sd.yPct)) dragNote.yPct = _sd.yPct;
+    } else if(greetPersonal && (greetPersonal.names || greetPersonal.message || greetPersonal.dates)){
+      dragNote.text = [greetPersonal.names, greetPersonal.message, greetPersonal.dates].filter(Boolean).join('\n');
+    }
+  } catch(e){}
+
+  function saveDragNote(){
+    try { localStorage.setItem('recite.greetDragNote.v1', JSON.stringify(dragNote)); } catch(e){}
+  }
+
+  function autoSizeGdb(){
+    if(!gdbTextarea) return;
+    gdbTextarea.style.height = 'auto';
+    gdbTextarea.style.height = Math.min(140, Math.max(40, gdbTextarea.scrollHeight)) + 'px';
+  }
+
+  function rectsOverlap(a, b, pad){
+    return !(a.right + pad <= b.left || a.left - pad >= b.right || a.bottom + pad <= b.top || a.top - pad >= b.bottom);
+  }
+
+  function clampOutOfCalligraphy(cxPx, cyPx, boxW, boxH){
+    if(!greetCardShell || !greetCardImg) return { x: cxPx, y: cyPx, blocked: false };
+    const sr = greetCardShell.getBoundingClientRect();
+    const ir = greetCardImg.getBoundingClientRect();
+    const margin = 8;
+    // Clamp inside card shell
+    let x = Math.max(boxW / 2 + margin, Math.min(sr.width - boxW / 2 - margin, cxPx));
+    let y = Math.max(boxH / 2 + margin, Math.min(sr.height - boxH / 2 - margin, cyPx));
+    if(ir.width < 10 || ir.height < 10) return { x, y, blocked: false };
+
+    const cRel = {
+      left: ir.left - sr.left,
+      right: ir.right - sr.left,
+      top: ir.top - sr.top,
+      bottom: ir.bottom - sr.top
+    };
+    const pad = 6;
+    const bRect = { left: x - boxW/2, right: x + boxW/2, top: y - boxH/2, bottom: y + boxH/2 };
+    if(!rectsOverlap(bRect, cRel, pad)) return { x, y, blocked: false };
+
+    // Push to nearest non-overlapping side that fits inside card
+    const cands = [
+      { x, y: cRel.bottom + pad + boxH / 2 }, // below calligraphy
+      { x, y: cRel.top - pad - boxH / 2 },    // above calligraphy
+      { x: cRel.left - pad - boxW / 2, y },   // left of calligraphy
+      { x: cRel.right + pad + boxW / 2, y },  // right of calligraphy
+    ].filter(c =>
+      c.x - boxW/2 >= margin && c.x + boxW/2 <= sr.width - margin &&
+      c.y - boxH/2 >= margin && c.y + boxH/2 <= sr.height - margin
+    );
+    if(!cands.length) return { x: dragNote.xPct / 100 * sr.width, y: dragNote.yPct / 100 * sr.height, blocked: true };
+    cands.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+    return { x: cands[0].x, y: cands[0].y, blocked: true };
+  }
+
+  function applyDragBoxPos(xPct, yPct){
+    if(!greetDragBox) return;
+    greetDragBox.style.left = xPct.toFixed(2) + '%';
+    greetDragBox.style.top = yPct.toFixed(2) + '%';
+  }
+
+  function syncDragBox(bg){
+    if(!greetDragBox) return;
+    const hasText = !!dragNote.text.trim();
+    const show = dragNoteEditing || hasText;
+    greetDragBox.hidden = !show;
+    greetDragBox.classList.toggle('editing', dragNoteEditing);
+    greetDragBox.classList.toggle('light-bg', !!(bg && bg.isLight));
+    if(gdbTextarea){
+      gdbTextarea.hidden = !dragNoteEditing;
+      if(gdbTextarea.value !== dragNote.text) gdbTextarea.value = dragNote.text;
+      if(dragNoteEditing) autoSizeGdb();
+    }
+    if(gdbReadonly){
+      gdbReadonly.hidden = dragNoteEditing || !hasText;
+      gdbReadonly.textContent = dragNote.text;
+    }
+    applyDragBoxPos(dragNote.xPct, dragNote.yPct);
+    if(show && greetCardShell && greetCardImg){
+      requestAnimationFrame(() => {
+        const sr = greetCardShell.getBoundingClientRect();
+        const br = greetDragBox.getBoundingClientRect();
+        if(sr.width > 20 && br.width > 10){
+          const res = clampOutOfCalligraphy((dragNote.xPct/100)*sr.width, (dragNote.yPct/100)*sr.height, br.width, br.height);
+          dragNote.xPct = (res.x / sr.width) * 100;
+          dragNote.yPct = (res.y / sr.height) * 100;
+          applyDragBoxPos(dragNote.xPct, dragNote.yPct);
+        }
+      });
+    }
+  }
+
+  // Dragging via handle row (or readonly text when not editing)
+  if(greetDragBox && greetCardShell){
+    let dragging = false, startX = 0, startY = 0, origXPx = 0, origYPx = 0;
+
+    function onDragStart(e){
+      if(e.target.closest('button') || e.target === gdbTextarea) return;
+      dragging = true;
+      greetDragBox.classList.add('dragging');
+      const sr = greetCardShell.getBoundingClientRect();
+      startX = e.clientX;
+      startY = e.clientY;
+      origXPx = (dragNote.xPct / 100) * sr.width;
+      origYPx = (dragNote.yPct / 100) * sr.height;
+      e.preventDefault();
+      if(e.target.setPointerCapture) try { e.target.setPointerCapture(e.pointerId); } catch(_){}
+    }
+    function onDragMove(e){
+      if(!dragging) return;
+      const sr = greetCardShell.getBoundingClientRect();
+      const br = greetDragBox.getBoundingClientRect();
+      const rawX = origXPx + (e.clientX - startX);
+      const rawY = origYPx + (e.clientY - startY);
+      const res = clampOutOfCalligraphy(rawX, rawY, br.width, br.height);
+      dragNote.xPct = (res.x / sr.width) * 100;
+      dragNote.yPct = (res.y / sr.height) * 100;
+      greetDragBox.classList.toggle('blocked', !!res.blocked);
+      applyDragBoxPos(dragNote.xPct, dragNote.yPct);
+    }
+    function onDragEnd(){
+      if(!dragging) return;
+      dragging = false;
+      greetDragBox.classList.remove('dragging', 'blocked');
+      saveDragNote();
+    }
+    if(gdbHandleRow) gdbHandleRow.addEventListener('pointerdown', onDragStart);
+    if(gdbReadonly) gdbReadonly.addEventListener('pointerdown', onDragStart);
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragEnd);
+    window.addEventListener('pointercancel', onDragEnd);
+  }
+
+  if(gdbTextarea){
+    gdbTextarea.addEventListener('input', () => {
+      dragNote.text = gdbTextarea.value;
+      autoSizeGdb();
+      saveDragNote();
+    });
+  }
+  if(gdbClearBtn){
+    gdbClearBtn.addEventListener('click', () => {
+      dragNote.text = '';
+      if(gdbTextarea) gdbTextarea.value = '';
+      autoSizeGdb();
+      saveDragNote();
+      syncDragBox(getActiveBg());
+    });
+  }
+  if(gdbDoneBtn){
+    gdbDoneBtn.addEventListener('click', () => {
+      dragNoteEditing = false;
+      saveDragNote();
+      syncDragBox(getActiveBg());
+    });
+  }
+  // Clicking the readonly note re-opens editing if user taps without dragging
+  if(gdbReadonly){
+    gdbReadonly.addEventListener('dblclick', () => {
+      dragNoteEditing = true;
+      syncDragBox(getActiveBg());
+      if(gdbTextarea) gdbTextarea.focus();
+    });
+  }
+
+
+  // --- Umrah / Hajj Calligraphy Choice (Bismillah & As-salamu alaykum first) ---
+  let pilgrimCalligKey = 'bismillah';
+  const greetCalligPicker = document.getElementById('greetCalligPicker');
+
+  function resolveGreetingDisplay(item){
+    if(!item || !item.isPilgrimCard) return { img: item.img, translit: item.translit };
+    if(pilgrimCalligKey === 'bismillah'){
+      const g = ISLAMIC_GREETINGS.find(x => x.translit === 'Bismillahir-Rahmanir-Rahim');
+      if(g) return { img: g.img, translit: 'Bismillahir-Rahmanir-Rahim' };
+    }
+    if(pilgrimCalligKey === 'salam'){
+      const g = ISLAMIC_GREETINGS.find(x => x.translit === 'As-salamu alaykum');
+      if(g) return { img: g.img, translit: 'As-salamu alaykum' };
+    }
+    return { img: item.img, translit: item.translit };
+  }
+
+  document.querySelectorAll('[data-pcallig]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      pilgrimCalligKey = btn.dataset.pcallig;
+      renderGreetCard();
+    });
+  });
 
   renderGreetBgStrip();
         renderGreetCard();
@@ -4812,6 +5147,7 @@ Source: ${d.source}`;
       tile.addEventListener('click', () => {
         activeGreetIdx = Number(tile.dataset.gidx);
         const _picked = ISLAMIC_GREETINGS[activeGreetIdx];
+        if(_picked && _picked.isPilgrimCard){ pilgrimCalligKey = 'bismillah'; }
         if(_picked && _picked.defaultBg && GREETING_BGS.some(b => b.id === _picked.defaultBg)){
           customBgDataUrl = null;
           activeBgId = _picked.defaultBg;
@@ -4895,24 +5231,21 @@ Source: ${d.source}`;
         ctx.fillStyle = bg.textColor;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(g.translit, W / 2, cy + dh + 26);
-        let _py = cy + dh + 82;
-        if(greetPersonal && greetPersonal.names.trim()){
-          ctx.font = '700 34px Amiri, Georgia, serif';
-          ctx.fillStyle = bg.brandColor;
-          ctx.fillText(greetPersonal.names.trim(), W / 2, _py);
-          _py += 44;
-        }
-        if(greetPersonal && greetPersonal.message.trim()){
-          ctx.font = '500 24px "Plus Jakarta Sans", sans-serif';
-          ctx.fillStyle = bg.textColor;
-          ctx.fillText(greetPersonal.message.trim(), W / 2, _py, 960);
-          _py += 36;
-        }
-        if(greetPersonal && greetPersonal.dates.trim()){
-          ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
-          ctx.fillStyle = bg.subColor;
-          ctx.fillText(greetPersonal.dates.trim().toUpperCase(), W / 2, _py);
+        ctx.fillText(_expDisp.translit, W / 2, cy + dh + 26);
+        if(dragNote && dragNote.text.trim()){
+          const lines = dragNote.text.trim().split(/\r?\n/);
+          const tx = (dragNote.xPct / 100) * W;
+          const ty = (dragNote.yPct / 100) * H;
+          const lh = 42;
+          const sy = ty - ((lines.length - 1) * lh) / 2;
+          ctx.save();
+          ctx.font = '700 32px Amiri, Georgia, serif';
+          ctx.fillStyle = bg.isLight ? '#1f2937' : '#ffffff';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          if(!bg.isLight){ ctx.shadowColor = 'rgba(0,0,0,0.55)'; ctx.shadowBlur = 12; }
+          lines.forEach((ln, idx) => ctx.fillText(ln, tx, sy + idx * lh, W * 0.84));
+          ctx.restore();
         }
         // App name Recite in bottom-left corner
         ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
@@ -4927,7 +5260,8 @@ Source: ${d.source}`;
           a.click();
         } catch(e){}
       };
-      cImg.src = g.img;
+      const _expDisp = typeof resolveGreetingDisplay === 'function' ? resolveGreetingDisplay(g) : { img: g.img, translit: g.translit };
+      cImg.src = _expDisp.img;
     };
     bgImg.src = bg.url;
   });
